@@ -1,6 +1,6 @@
 'use strict';
 /* Smart School — Offline-first PWA service worker */
-var VERSION = 'smart-school-v5';
+var VERSION = 'smart-school-v6';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var CORE = [
@@ -106,6 +106,35 @@ self.addEventListener('sync', function (event) {
       return Promise.all(clients.map(function (client) {
         return client.postMessage({ type: 'SS_SYNC_REQUEST' });
       }));
+    })
+  );
+});
+
+/* ===== Smart School — Web Push ===== */
+self.addEventListener('push', function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { title: 'Smart School', body: (event.data && event.data.text()) || '' }; }
+  var title = data.title || 'Smart School';
+  var options = {
+    body: data.body || '',
+    icon: data.icon || './icon-192.png',
+    badge: './icon-192.png',
+    tag: data.tag || 'smart-school',
+    data: { url: data.url || './index.html' }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var target = (event.notification.data && event.notification.data.url) || './index.html';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clients) {
+      for (var i = 0; i < clients.length; i++) {
+        var c = clients[i];
+        if ('focus' in c && c.url.indexOf(self.location.origin) > -1) { c.focus(); if ('navigate' in c) c.navigate(target); return; }
+      }
+      return self.clients.openWindow(target);
     })
   );
 });

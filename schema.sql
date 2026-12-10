@@ -1110,3 +1110,152 @@ revoke all on function public.provider_save_ai_settings(boolean,text,text,text) 
 grant execute on function public.provider_save_ai_settings(boolean,text,text,text) to authenticated;
 revoke all on function public.provider_set_school_ai(uuid,boolean) from public;
 grant execute on function public.provider_set_school_ai(uuid,boolean) to authenticated;
+
+-- ============================================================
+-- Smart School — التحديث 6: الجدول الذكي + الشهادات + Push
+-- (بيانات التطبيق نفسها تزامَن داخل app_state محليًا وسحابيًا؛
+--  هذه الجداول اختيارية للمزامنة العلائقية والتحقق السحابي)
+-- ============================================================
+
+-- إعداد الجدول لكل مدرسة
+create table if not exists public.timetable_config (
+  school_id uuid primary key references public.schools(id) on delete cascade,
+  days jsonb not null default '[0,1,2,3,4,5]'::jsonb,
+  periods int not null default 6,
+  start_time text not null default '07:30',
+  duration int not null default 45,
+  break_min int not null default 15,
+  rooms text[] not null default '{}',
+  updated_at timestamptz not null default now()
+);
+
+-- حصص الجدول: قيد (فصل، يوم، حصة) فريد
+create table if not exists public.timetable_entries (
+  school_id uuid not null references public.schools(id) on delete cascade,
+  class_id text not null,
+  day int not null,
+  period int not null,
+  subject_key int not null,
+  teacher_id text not null default '',
+  room text not null default '',
+  updated_at timestamptz not null default now(),
+  primary key (school_id, class_id, day, period)
+);
+create index if not exists idx_tt_entries_teacher on public.timetable_entries (school_id, teacher_id, day, period);
+
+-- الشهادات: رقم تسلسلي + توكن تحقق فريد لكل مدرسة
+create table if not exists public.certificates (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools(id) on delete cascade,
+  student_ref text not null,
+  type text not null,
+  title text not null,
+  note text not null default '',
+  issued_date date not null default current_date,
+  term text not null default '2',
+  school_year text not null default '2026-2027',
+  signer text not null default '',
+  serial text not null,
+  token text not null,
+  revoked boolean not null default false,
+  created_at timestamptz not null default now(),
+  unique (school_id, serial),
+  unique (school_id, token)
+);
+create index if not exists idx_cert_token on public.certificates (token);
+
+-- اشتراكات Web Push (endpoint فريد لكل جهاز)
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools(id) on delete cascade,
+  user_id uuid references public.profiles(id) on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null default '',
+  auth text not null default '',
+  expiration timestamptz,
+  user_agent text not null default '',
+  created_at timestamptz not null default now()
+);
+
+-- إعدادات Push (صف واحد — المزود فقط؛ المفتاح الخاص يبقى في أسرار Supabase)
+create table if not exists public.push_settings (
+  id int primary key check (id = 1),
+  enabled boolean not null default false,
+  vapid_public_key text not null default '',
+  subject text not null default 'mailto:creative@media.example',
+  updated_at timestamptz not null default now(),
+  updated_by uuid references public.profiles(id) on delete set null
+);
+insert into public.push_settings (id, enabled) values (1, false)
+on conflict (id) do nothing;
+
+-- مفاتيح صلاحيات الباقات الجديدة: timetable, certs, push
+update public.plan_permissions set perms = perms || '{"timetable":true,"certs":true,"push":false}'::jsonb where plan_code in ('trial','basic');
+update public.plan_permissions set perms = perms || '{"timetable":true,"certs":true,"push":true}'::jsonb where plan_code in ('advanced','full');
+
+alter table public.timetable_config enable row level security;
+alter table public.timetable_entries enable row level security;
+alter table public.certificates enable row level security;
+alter table public.push_subscriptions enable row level security;
+alter table public.push_settings enable row level security;
+
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='timetable_config' and policyname='school tc') then
+    create policy "school tc" on public.timetable_config for all
+      using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = timetable_config.school_id))
+      with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = timetable_config.school_id));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='timetable_entries' and policyname='school tt') then
+    create policy "school tt" on public.timetable_entries for all
+      using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = timetable_entries.school_id))
+      with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = timetable_entries.school_id));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='certificates' and policyname='school certs') then
+    create policy "school certs" on public.certificates for all
+      using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = certificates.school_id))
+      with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = certificates.school_id));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='push_subscriptions' and policyname='school push') then
+    create policy "school push" on public.push_subscriptions for all
+      using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = push_subscriptions.school_id))
+      with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = push_subscriptions.school_id));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='push_settings' and policyname='provider push') then
+    create policy "provider push" on public.push_settings for all
+      using (public.is_super_admin()) with check (public.is_super_admin());
+  end if;
+exception when others then null;
+end $$;
+
+-- التحقق العام من شهادة بالتوكن (بدون تسجيل دخول) — يعيد الحقول الأساسية فقط
+create or replace function public.verify_certificate(p_token text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v jsonb;
+begin
+  select jsonb_build_object('title', c.title, 'type', c.type, 'issued_date', c.issued_date,
+         'school_year', c.school_year, 'revoked', c.revoked, 'valid', not c.revoked,
+         'school', s.name)
+    into v
+    from public.certificates c join public.schools s on s.id = c.school_id
+   where c.token = p_token;
+  return coalesce(v, '{"valid": false}'::jsonb);
+end $$;
+revoke all on function public.verify_certificate(text) from public;
+grant execute on function public.verify_certificate(text) to anon, authenticated;
+
+-- حفظ إعدادات Push (super_admin فقط — المفتاح العام فقط، الخاص يبقى في الأسرار)
+create or replace function public.provider_save_push_settings(p_enabled boolean, p_vapid text, p_subject text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_super_admin() then raise exception 'صلاحية مزود خدمة فقط'; end if;
+  update public.push_settings
+     set enabled = p_enabled,
+         vapid_public_key = coalesce(nullif(btrim(p_vapid),''), ''),
+         subject = coalesce(nullif(btrim(p_subject),''), 'mailto:creative@media.example'),
+         updated_at = now(), updated_by = auth.uid()
+   where id = 1;
+  return true;
+end $$;
+revoke all on function public.provider_save_push_settings(boolean,text,text) from public;
+grant execute on function public.provider_save_push_settings(boolean,text,text) to authenticated;

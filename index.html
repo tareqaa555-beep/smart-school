@@ -346,9 +346,9 @@ var HWS=[[0,2,'hw','تمارين الكسور العشرية ص 45'],[1,4,'hw','
 var KIND={att:'الحضور',grade:'الدرجات',fee:'الرسوم',hw:'الواجبات',msg:'الرسائل',ann:'الإعلانات'};
 var ROLE={parent:'ولي أمر',teacher:'معلم',admin:'مدير المدرسة',vice_principal:'وكيل المدرسة',class_supervisor:'مشرف الفصل',manager:'وكيل المدرسة',student:'طالب',cm:'مزود الخدمة — Creative Media'};
 /* ---------- granular permissions + role promotion ---------- */
-var PERM=[['classes.manage','الفصول والمواد'],['students.manage','إدارة الطلاب'],['teachers.manage','المعلمون'],['attendance.manage','تسجيل الحضور'],['grades.manage','رصد الدرجات'],['hw.manage','الواجبات والاختبارات'],['fees.manage','الرسوم والمدفوعات'],['announcements.manage','الإعلانات والإشعارات'],['lessons.approve','اعتماد تحضير الدروس'],['reports.view','التقارير والتصدير'],['users.manage','إدارة المستخدمين والطلبات'],['settings.manage','إعدادات المدرسة والهوية'],['slides.manage','إدارة شرائح الإعلانات']];
+var PERM=[['classes.manage','الفصول والمواد'],['students.manage','إدارة الطلاب'],['teachers.manage','المعلمون'],['attendance.manage','تسجيل الحضور'],['grades.manage','رصد الدرجات'],['hw.manage','الواجبات والاختبارات'],['fees.manage','الرسوم والمدفوعات'],['announcements.manage','الإعلانات والإشعارات'],['lessons.approve','اعتماد تحضير الدروس'],['reports.view','التقارير والتصدير'],['users.manage','إدارة المستخدمين والطلبات'],['settings.manage','إعدادات المدرسة والهوية'],['slides.manage','إدارة شرائح الإعلانات'],['timetable.view','عرض الجدول'],['timetable.manage','إدارة الجدول الذكي'],['certs.view','عرض الشهادات'],['certs.issue','إصدار وإلغاء الشهادات']];
 var PERM_KEYS=PERM.map(function(p){return p[0];});
-var PERM_DEF={admin:PERM_KEYS.slice(),vice_principal:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view'],manager:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view'],class_supervisor:['students.manage','teachers.manage','attendance.manage'],teacher:['attendance.manage','grades.manage','hw.manage'],parent:[],student:[]};
+var PERM_DEF={admin:PERM_KEYS.slice(),vice_principal:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue'],manager:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue'],class_supervisor:['students.manage','teachers.manage','attendance.manage','timetable.view','timetable.manage','certs.view'],teacher:['attendance.manage','grades.manage','hw.manage','timetable.view','certs.view'],parent:['timetable.view','certs.view'],student:['timetable.view','certs.view']};
 var ROLE_LAB={admin:'مدير المدرسة',vice_principal:'وكيل المدرسة',class_supervisor:'مشرف الفصل',manager:'وكيل المدرسة',teacher:'معلم',parent:'ولي أمر',student:'طالب',super_admin:'مدير مزود الخدمة'};
 function permLabel(k){var f=PERM.filter(function(p){return p[0]===k;})[0];return f?f[1]:k;}
 function effPerms(role,stored){if(Array.isArray(stored)&&stored.length)return stored.filter(function(k){return PERM_KEYS.indexOf(k)>-1;});return (PERM_DEF[role]||[]).slice();}
@@ -429,11 +429,11 @@ var SCR={parent:{},teacher:{},admin:{},student:{},cm:{}};
 var ACT={},FORM={};
 var RT='home';
 var NAVS={
- parent:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'النتائج',i:'book'},{r:'att',l:'الحضور',i:'check'},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt']},{r:'more',l:'المزيد',i:'dots',sub:['tt','hw','msgs','thread','newmsg','notif','profile','report','honor','cal','bus','rate','games','gres','ai']}],
- teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','gapprove','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres','ai']}],
- admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','importdata','slides','ai']}],
- student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres','ai']}],
- cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'}]
+ parent:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'النتائج',i:'book'},{r:'att',l:'الحضور',i:'check'},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt']},{r:'more',l:'المزيد',i:'dots',sub:['tt','hw','msgs','thread','newmsg','notif','profile','report','honor','cal','bus','rate','games','gres','ai','certs','push','verifycert']}],
+ teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','gapprove','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres','ai','tt','certs','push']}],
+ admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','importdata','slides','ai','certs','push']}],
+ student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres','ai','certs','push']}],
+ cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'push',l:'إشعارات Push',i:'bell'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'}]
 };
 var EXTRA='.accts button.card{width:100%;text-align:inherit;cursor:pointer;color:var(--ink);font:inherit;background:var(--surface)}'
 +'.accts .card b{font-size:1.05rem}.fld{display:grid;gap:.3rem;margin:.6rem 0}.fld>span{font-weight:700;font-size:.95rem}'
@@ -569,6 +569,7 @@ function load(){
   if(DB.cfg.fees)Object.keys(DB.cfg.fees).forEach(function(g){FEE[g]=DB.cfg.fees[g];});
   if(DB.cfg.subj)SUBJ=DB.cfg.subj;
   nfInit();
+  try{ssInit();ssSeed();}catch(e){}
   try{gmSeedDemo();}catch(e){}
 }
 function save(){
@@ -1357,7 +1358,7 @@ SCR.parent.profile=function(){
 SCR.parent.more=function(){
   var u=unreadNotif();
   var l=[['tt','الجدول الأسبوعي','cal',''],['hw','الواجبات والاختبارات','list',''],['msgs','الرسائل','msg',''],['notif','الإشعارات','bell',u?pill(u+' غير مقروء','warn'):''],
-    ['report','التقرير الشهري للطالب','list',''],['honor','لوحة الشرف للفصل','grad',''],['cal','رزنامة المدرسة','cal',''],['bus','باص المدرسة','cal',''],['rate','تقييم المعلمين','user',''],['games','الألعاب التعليمية','game',''],['profile','حسابي','user','']];
+    ['report','التقرير الشهري للطالب','list',''],['honor','لوحة الشرف للفصل','grad',''],['certs','شهاداتي','grad',''],['push','إشعارات Push','bell',''],['verifycert','التحقق من شهادة','check',''],['cal','رزنامة المدرسة','cal',''],['bus','باص المدرسة','cal',''],['rate','تقييم المعلمين','user',''],['games','الألعاب التعليمية','game',''],['profile','حسابي','user','']];
   return page('المزيد','',moreList(l.map(function(x){return [x[0],x[1],x[2],x[3]];})));
 };
 SCR.parent.msgs=msgsView;SCR.parent.thread=threadView;SCR.parent.newmsg=newMsgView;
@@ -2238,7 +2239,7 @@ SCR.admin.importdata=function(){
   return page('استيراد البيانات','معالج الاستيراد من ملفات المحاسب والأنظمة الأخرى — معاينة وربط أعمدة وفحص قبل الإدخال.',''+impWizardHTML(),'more');
 };
 SCR.admin.more=function(){
-  var l=[['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user'],['classes','الفصول والمواد','grad'],['timetable','الجداول','cal'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['gapprove','طلبات الاعتماد (تحضير وألعاب)','check'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check'],['payreq','طلبات الدفع','wallet'],['importdata','استيراد البيانات','list'],['slides','شرائح الإعلانات','megaphone']];
+  var l=[['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user'],['classes','الفصول والمواد','grad'],['timetable','الجداول الذكية','cal'],['certs','الشهادات','grad'],['push','إشعارات Push','bell'],['verifycert','التحقق من شهادة','check'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['gapprove','طلبات الاعتماد (تحضير وألعاب)','check'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check'],['payreq','طلبات الدفع','wallet'],['importdata','استيراد البيانات','list'],['slides','شرائح الإعلانات','megaphone']];
   return page('المزيد','',moreList(l)+contactCard());
 };
 
@@ -2993,10 +2994,10 @@ SCR.cm.log=function(){
 /* ===== المساعد الذكي Gemini + مصفوفة صلاحيات الباقات (برو فأعلى فقط للذكاء) ===== */
 /* AI-TEST-START */
 var PLAN_PERM_DEFAULT={
- trial:{students:1,attendance:1,grades:1,fees:1,wallets:0,games:0,identity:0,reports:0,slides:1,wa:1,import:0,export:1,backup:0,accounts:1,ai:0,unlim:0},
- basic:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:0,reports:0,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:0,unlim:0},
- advanced:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1},
- full:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1}
+ trial:{students:1,attendance:1,grades:1,fees:1,wallets:0,games:0,identity:0,reports:0,slides:1,wa:1,import:0,export:1,backup:0,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0},
+ basic:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:0,reports:0,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0},
+ advanced:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1},
+ full:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1}
 };
 var PERM_DEFS=[
  {k:'students',t:'إدارة الطلاب والفصول'},{k:'attendance',t:'الحضور والغياب'},{k:'grades',t:'الدرجات والنتائج'},
@@ -3005,7 +3006,8 @@ var PERM_DEFS=[
  {k:'reports',t:'التقارير المتقدمة'},{k:'slides',t:'إدارة السلايدات الإعلانية'},{k:'wa',t:'إرسال واتساب'},
  {k:'import',t:'استيراد Excel / CSV'},{k:'export',t:'تصدير PDF / Excel'},{k:'backup',t:'النسخ الاحتياطي الكامل'},
  {k:'accounts',t:'إنشاء الحسابات والترقية'},{k:'ai',t:'مساعد الذكاء الاصطناعي (برو فأعلى فقط)'},
- {k:'unlim',t:'بلا حدود للطلاب والمستخدمين'}
+ {k:'unlim',t:'بلا حدود للطلاب والمستخدمين'},{k:'timetable',t:'الجدول الذكي (توليد وتعديل)'},
+ {k:'certs',t:'الشهادات بتحقق QR'},{k:'push',t:'إشعارات Push الفورية (برو + الشراء الكامل افتراضيًا)'}
 ];
 var PLAN_CODES=[['trial','التجريبية'],['basic','التوفير (الأساسية)'],['advanced','برو (المتقدمة)'],['full','الشراء الكامل']];
 function planPerm(){
@@ -3516,7 +3518,7 @@ function lpItem(p,who){
     pill(LP_ST[p.st][0],LP_ST[p.st][1])+'<button class="link" data-a="go" data-r="lesson" data-id="'+p.id+'">فتح</button>');
 }
 SCR.teacher.more=function(){
-  return page('المزيد','',moreList([['lessons','تحضير الدروس','book'],['gapprove','طلبات الاعتماد','check'],['games','الألعاب التعليمية','game'],['notes','ملاحظات الطلاب للتقرير','list'],['cal','التقويم المدرسي','cal'],['msgs','الرسائل','msg']].concat(nfCanTeacher()?[['nsend','إرسال إشعار لفصلي','bell']]:[])));
+  return page('المزيد','',moreList([['tt','جدولي الأسبوعي','cal'],['certs','شهادات طلابي','grad'],['push','إشعارات Push','bell'],['lessons','تحضير الدروس','book'],['gapprove','طلبات الاعتماد','check'],['games','الألعاب التعليمية','game'],['notes','ملاحظات الطلاب للتقرير','list'],['cal','التقويم المدرسي','cal'],['msgs','الرسائل','msg']].concat(nfCanTeacher()?[['nsend','إرسال إشعار لفصلي','bell']]:[])));
 };
 SCR.teacher.lessons=function(){
   var mine=DB.lp.filter(function(p){return p.tid===ME.uid;}).sort(function(a,b){return a.d<b.d?1:-1;});
@@ -3613,7 +3615,7 @@ SCR.teacher.lesson=lessonView;SCR.admin.lesson=lessonView;
 
 /* ---------- student and parent more menus ---------- */
 SCR.student.more=function(){
-  return page('المزيد','',moreList([['att','الحضور','check'],['games','الألعاب التعليمية','game'],['honor','لوحة الشرف','grad'],['cal','التقويم المدرسي','cal'],['bus','الباص المدرسي','bus']]));
+  return page('المزيد','',moreList([['att','الحضور','check'],['certs','شهاداتي','grad'],['push','إشعارات Push','bell'],['games','الألعاب التعليمية','game'],['honor','لوحة الشرف','grad'],['cal','التقويم المدرسي','cal'],['bus','الباص المدرسي','bus']]));
 };
 /* ===== 8-notify: notification system (manual send, templates, automatic rules, log, settings) ===== */
 var NF_CSS='.nf-prev{border:2px dashed var(--gold);border-radius:14px;padding:.8rem 1rem;background:var(--surface);white-space:pre-wrap;line-height:1.8;font-size:1.02rem}'
@@ -4937,6 +4939,546 @@ function waBtn(uid,msg,label){var l=waLink(waPhoneOf(uid),msg);if(!l)return '';r
 window.HYV_WA={norm:waNorm,phoneOf:waPhoneOf,link:waLink,btn:waBtn,enabled:waEnabled};
 
 /* ---------- more menus: entries added by splice ---------- */
+
+/* ============================================================
+   SS3 — الجدول الذكي + الشهادات بـ QR + إشعارات Push
+   SS3-START
+   ============================================================ */
+EXTRA += '.ttgrid td{min-width:110px}.ttcell{display:block;width:100%;text-align:start;background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:.25rem;border-radius:8px;min-height:44px}.ttcell:hover{background:var(--soft)}.ttcell b{display:block;font-size:.92rem}.ttcell small{display:block;color:var(--muted);font-size:.8rem}.ttcell.bad{background:rgba(163,50,42,.12)}.cert-print{border:2px solid var(--gold);border-radius:18px;padding:1.4rem;text-align:center;background:var(--surface)}.cert-print h1{margin:.4rem 0}.cert-print .cert-qr{width:160px;height:160px;margin:.8rem auto;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden}.cert-print .cert-qr img,.cert-print .cert-qr canvas{max-width:100%;max-height:100%}@media print{.noprint,.exp-bar,.bnav,.top,.demo{display:none!important}body *{visibility:hidden}.cert-print,.cert-print *{visibility:visible}.cert-print{position:absolute;inset:0}}';
+
+var CERT_TPL=[
+ ['excellence','شهادة تفوق دراسي','تُمنح هذه الشهادة تقديرًا لتفوقه الدراسي وتميزه في التحصيل العلمي.'],
+ ['attendance','شهادة حضور منتظم','تُمنح هذه الشهادة نظير التزامه بالحضور المنتظم طوال العام الدراسي.'],
+ ['conduct','شهادة سلوك وحسن خلق','تُمنح هذه الشهادة تقديرًا لسلوكه الطيب وحسن خلقه مع زملائه ومعلميه.'],
+ ['quran','شهادة حفظ وتلاوة','تُمنح هذه الشهادة تقديرًا لتميزه في حفظ القرآن الكريم وتلاوته بأحكام التجويد.'],
+ ['appreciation','شهادة تقدير عام','تُمنح هذه الشهادة تقديرًا لمشاركته الفعّالة وجهوده المتميزة.'],
+ ['graduation','شهادة إنهاء مرحلة','تُمنح هذه الشهادة بمناسبة إتمامه المرحلة الدراسية بنجاح.']
+];
+function certTpl(k){for(var i=0;i<CERT_TPL.length;i++){if(CERT_TPL[i][0]===k)return CERT_TPL[i];}return ['custom','شهادة',''];}
+
+function ssInit(){
+  DB.ttc=DB.ttc||{days:[0,1,2,3,4,5],periods:6,start:'07:30',dur:45,brk:15,rooms:[],entries:{},seeded:false,updated:'',unplaced:[]};
+  if(!DB.ttc.days||!DB.ttc.days.length)DB.ttc.days=[0,1,2,3,4,5];
+  DB.ttc.periods=DB.ttc.periods||6; DB.ttc.rooms=DB.ttc.rooms||[]; DB.ttc.entries=DB.ttc.entries||{};
+  DB.certs=DB.certs||[]; DB.certSeq=DB.certSeq||0;
+  DB.cmPush=DB.cmPush||{on:false,vapid:'',subject:''};
+  DB.pushSubs=DB.pushSubs||{};
+}
+function ttCfg(){ssInit();return DB.ttc;}
+function ssSeed(){
+  ssInit(); if(DB.ttc.seeded)return;
+  ttGenerate(); DB.ttc.seeded=true;
+  if(!DB.certs.length&&DB.st.length>=2){
+    DB.certs.push(certMake(DB.st[0].id,'excellence','','','2026-12-01',String(DB.term||2),String(DB.cur||'2026-2027'),'إدارة المدرسة'));
+    DB.certs.push(certMake(DB.st[1].id,'attendance','','','2026-12-02',String(DB.term||2),String(DB.cur||'2026-2027'),'إدارة المدرسة'));
+  }
+  save();
+}
+
+function ttDays(){var d=ttCfg().days.slice();d.sort(function(a,b){return a-b;});return d;}
+function ttPeriods(){var n=+(ttCfg().periods||6);return Math.max(1,Math.min(10,n));}
+function ttTimeCalc(pi){
+  var p=String(ttCfg().start||'07:30').split(':'),m=(+p[0]||7)*60+(+p[1]||0);
+  var step=(+ttCfg().dur||45)+(+ttCfg().brk||15),dur=+ttCfg().dur||45;
+  function f(x){return ('0'+Math.floor(x/60)).slice(-2)+':'+('0'+(x%60)).slice(-2);}
+  var s=m+pi*step; return f(s)+' – '+f(s+dur);
+}
+function ttPerLabel(pi){return ttTimeCalc(pi);}
+function ttTeacherFor(cid,k){
+  var cands=DB.te.filter(function(t){return t.k===k;});
+  var inCls=cands.filter(function(t){return (t.cls||[]).indexOf(cid)>-1;});
+  return inCls[0]||cands[0]||null;
+}
+function ttKey(cid,d,p){return cid+'|'+d+'|'+p;}
+function ttEntry(cid,d,p){
+  var e=ttCfg().entries[ttKey(cid,d,p)]; if(e)return e;
+  var leg=DB.tt&&DB.tt[cid];
+  if(leg&&leg[d*6+p]!=null){var k=leg[d*6+p];var t=ttTeacherFor(cid,k);return {k:k,t:t?t.id:'',r:''};}
+  return null;
+}
+function ttConflicts(entries){
+  entries=entries||ttCfg().entries; var conf={},seenT={},seenR={};
+  Object.keys(entries).forEach(function(key){
+    var e=entries[key]; if(!e||e.k==null)return;
+    var parts=key.split('|'),cid=parts[0],d=parts[1],p=parts[2];
+    function add(m){conf[key]=conf[key]||[];conf[key].push(m);}
+    if(e.t){var tk='T|'+e.t+'|'+d+'|'+p;
+      if(seenT[tk]){add('المعلم مشغول في فصل آخر');conf[seenT[tk]]=conf[seenT[tk]]||[];conf[seenT[tk]].push('المعلم مشغول في '+cid);}
+      else seenT[tk]=cid;}
+    if(e.r){var rk='R|'+e.r+'|'+d+'|'+p;
+      if(seenR[rk]){add('القاعة مشغولة في فصل آخر');conf[seenR[rk]]=conf[seenR[rk]]||[];conf[seenR[rk]].push('القاعة مشغولة في '+cid);}
+      else seenR[rk]=cid;}
+  });
+  return conf;
+}
+function ttGenerate(){
+  var cfg=ttCfg(),days=ttDays(),np=ttPeriods(),entries={},unplaced=[],tBusy={},rBusy={};
+  function tFree(tid,d,p){return !tBusy[tid+'|'+d+'|'+p];}
+  function rFree(r,d,p){return !rBusy[r+'|'+d+'|'+p];}
+  DB.cl.forEach(function(c){
+    days.forEach(function(d){
+      for(var pi=0;pi<np;pi++){
+        var leg=(DB.tt&&DB.tt[c.id])?DB.tt[c.id][d*6+pi]:null;
+        var subs=(c.subs&&c.subs.length)?c.subs:[0],order=[];
+        if(leg!=null&&subs.indexOf(leg)>-1)order.push(leg);
+        subs.forEach(function(k){if(order.indexOf(k)<0)order.push(k);});
+        var placed=false;
+        for(var oi=0;oi<order.length&&!placed;oi++){
+          var k=order[oi];
+          var cands=DB.te.filter(function(t){return t.k===k&&tFree(t.id,d,pi);});
+          cands.sort(function(a,b){var ai=(a.cls||[]).indexOf(c.id)>-1?0:1,bi=(b.cls||[]).indexOf(c.id)>-1?0:1;return ai-bi;});
+          if(cands.length){
+            var t=cands[0]; tBusy[t.id+'|'+d+'|'+pi]=c.id;
+            var room='';
+            if(cfg.rooms&&cfg.rooms.length){
+              for(var ri=0;ri<cfg.rooms.length;ri++){if(rFree(cfg.rooms[ri],d,pi)){room=cfg.rooms[ri];rBusy[room+'|'+d+'|'+pi]=c.id;break;}}
+              if(!room)unplaced.push({cid:c.id,d:d,p:pi,why:'لا قاعة متاحة'});
+            }
+            entries[ttKey(c.id,d,pi)]={k:k,t:t.id,r:room}; placed=true;
+          }
+        }
+        if(!placed)unplaced.push({cid:c.id,d:d,p:pi,why:'لا معلم متاح في هذه الحصة'});
+      }
+    });
+  });
+  cfg.entries=entries; cfg.updated=NOW; cfg.unplaced=unplaced;
+  return {entries:entries,unplaced:unplaced,conflicts:ttConflicts(entries)};
+}
+function ttGridClass(cid,manage){
+  var cfg=ttCfg(),days=ttDays(),np=ttPeriods(),conf=ttConflicts(),c=CLS(cid);
+  if(!c)return empty('لا يوجد فصل.');
+  var head=['اليوم'].concat((function(){var a=[];for(var i=0;i<np;i++)a.push(ttPerLabel(i));return a;})());
+  var rows=days.map(function(d){
+    var cells=[DAYS[d]];
+    for(var pi=0;pi<np;pi++){
+      var e=ttEntry(cid,d,pi),key=ttKey(cid,d,pi),bad=conf[key];
+      var inner=e?('<b>'+h(SUBJ[e.k])+'</b><small>'+h(e.t&&TE(e.t)?TE(e.t).name:'— بدون معلم —')+(e.r?(' · '+h(e.r)):'')+'</small>'):'<small>—</small>';
+      if(bad)inner+='<small class="bad">⚠ تعارض</small>';
+      cells.push(manage?('<button type="button" class="ttcell'+(bad?' bad':'')+'" data-a="tt_edit" data-cid="'+cid+'" data-d="'+d+'" data-p="'+pi+'" title="تعديل الحصة">'+inner+'</button>'):(inner));
+    }
+    return cells;
+  });
+  return '<p class="small">جدول '+h(c.name)+' — '+ttDays().length+' أيام × '+np+' حصص. الأوقات: '+h(cfg.start)+' · الحصة '+cfg.dur+' دقيقة · استراحة '+cfg.brk+' دقيقة.</p>'+tbl(head,rows);
+}
+function ttGridTeacher(tid,manage){
+  var days=ttDays(),np=ttPeriods(),cfg=ttCfg(),conf=ttConflicts();
+  var t=TE(tid); if(!t)return empty('لا يوجد معلم.');
+  var bySlot={};
+  Object.keys(cfg.entries).forEach(function(key){
+    var e=cfg.entries[key]; if(!e||e.t!==tid)return;
+    var parts=key.split('|'); bySlot[parts[1]+'|'+parts[2]]={cid:parts[0],e:e,key:key};
+  });
+  var head=['اليوم'].concat((function(){var a=[];for(var i=0;i<np;i++)a.push(ttPerLabel(i));return a;})());
+  var rows=days.map(function(d){
+    var cells=[DAYS[d]];
+    for(var pi=0;pi<np;pi++){
+      var s=bySlot[d+'|'+pi],bad=s&&conf[s.key];
+      var inner=s?('<b>'+h(CLS(s.cid)?CLS(s.cid).name:'')+'</b><small>'+h(SUBJ[s.e.k])+(s.e.r?(' · '+h(s.e.r)):'')+'</small>'):'<small>—</small>';
+      if(bad)inner+='<small class="bad">⚠ تعارض</small>';
+      cells.push(inner);
+    }
+    return cells;
+  });
+  return '<p class="small">جدول المعلم '+h(t.name)+' — حصصه فقط.</p>'+tbl(head,rows);
+}
+function ttSettingsForm(){
+  var cfg=ttCfg();
+  var daysHtml=DAYS.map(function(d,i){
+    return '<label class="nf-row"><input type="checkbox" name="day'+i+'"'+(cfg.days.indexOf(i)>-1?' checked':'')+'> '+h(d)+(i===5?' (الجمعة إجازة افتراضيًا)':'')+'</label>';
+  }).join('');
+  var rooms=(cfg.rooms||[]).join('، ');
+  return '<form class="card" data-f="tt_cfg"><h2>إعدادات الجدول الذكي</h2>'
+    +'<p class="small">أيام الدراسة والحصص اليومية ومواعيدها والقاعات الاختيارية. تُحفظ محليًا وتُزامَن سحابيًا مع بقية البيانات.</p>'
+    +'<div class="fld"><span>أيام الدراسة</span>'+daysHtml+'</div>'
+    +'<div class="fld"><span>عدد الحصص في اليوم</span><input class="in num-in" type="number" min="1" max="10" name="periods" value="'+ttPeriods()+'"></div>'
+    +'<div class="fld"><span>بداية الدوام (HH:MM)</span><input class="in" dir="ltr" name="start" maxlength="5" value="'+h(cfg.start||'07:30')+'"></div>'
+    +'<div class="fld"><span>مدة الحصة (دقيقة)</span><input class="in num-in" type="number" min="15" max="90" name="dur" value="'+(cfg.dur||45)+'"></div>'
+    +'<div class="fld"><span>الاستراحة (دقيقة)</span><input class="in num-in" type="number" min="0" max="60" name="brk" value="'+(cfg.brk||15)+'"></div>'
+    +'<div class="fld"><span>القاعات الاختيارية (افصل بفاصلة ،)</span><input class="in" name="rooms" value="'+h(rooms)+'" placeholder="قاعة 1، قاعة 2، مختبر الحاسوب"></div>'
+    +btn('حفظ الإعدادات','type="submit"','block')
+    +'<div class="btn-row"><button type="button" class="btn block" data-a="tt_gen">توليد الجدول تلقائيًا</button>'
+    +'<button type="button" class="btn ghost" data-a="tt_clear">مسح كل الحصص</button></div>'
+    +(cfg.updated?'<p class="small">آخر توليد: '+h(cfg.updated)+' — تُعرض الحصص غير المُسندة أدناه بصدق بدل إخفائها.</p>':'')
+    +'</form>';
+}
+function ttEditForm(){
+  if(!UI.ttEdit)return '';
+  var cid=UI.ttCid||(curCls()&&curCls().id),d=+(UI.ttDay||0),p=+(UI.ttPer||0);
+  var c=CLS(cid); if(!c)return '';
+  var e=ttEntry(cid,d,p);
+  var subs=c.subs&&c.subs.length?c.subs:ALL8;
+  var sOpts=[['','— حذف الحصة —']].concat(subs.map(function(k){return [String(k),SUBJ[k]];}));
+  var tOpts=[['','— بدون معلم —']].concat(DB.te.map(function(t){return [t.id,t.name+' ('+SUBJ[t.k]+')'];}));
+  var cfg=ttCfg();
+  var roomFld=(cfg.rooms&&cfg.rooms.length)
+    ?sel('room',[['','— بدون قاعة —']].concat(cfg.rooms.map(function(r){return [r,r];})),e&&e.r?e.r:'')
+    :'<input class="in" name="room" maxlength="40" value="'+h(e&&e.r?e.r:'')+'" placeholder="اسم القاعة (اختياري)">';
+  return '<form class="card" data-f="tt_edit"><h2>تعديل حصة — '+h(c.name)+' · '+h(DAYS[d])+' · '+h(ttPerLabel(p))+'</h2>'
+    +'<input type="hidden" name="cid" value="'+cid+'"><input type="hidden" name="d" value="'+d+'"><input type="hidden" name="p" value="'+p+'">'
+    +fld('المادة',sel('k',sOpts,e?String(e.k):''))
+    +fld('المعلم',sel('tid',tOpts,e&&e.t?e.t:''))
+    +fld('القاعة',roomFld)
+    +'<p class="small">اختر «حذف الحصة» لمسح الخانة. إذا تسببت في تعارض (معلم أو قاعة مشغول) تُحفظ وتُعلَّم الخانات المتعارضة بعلامة ⚠.</p>'
+    +btn('حفظ الحصة','type="submit"','block')
+    +'<p style="margin:.5rem 0 0"><button type="button" class="link" data-a="tt_cancel">إلغاء</button></p></form>';
+}
+function ttWarnings(){
+  var cfg=ttCfg(),conf=ttConflicts(),out=[];
+  if(cfg.unplaced&&cfg.unplaced.length){
+    out.push(card('حصص تحتاج تدخلًا ('+cfg.unplaced.length+')',items(cfg.unplaced.slice(0,20).map(function(u){
+      var c=CLS(u.cid);return item(h(c?c.name:u.cid)+' — '+h(DAYS[u.d])+' · الحصة '+(u.p+1),h(u.why),'');
+    }))+(cfg.unplaced.length>20?'<p class="small">… و'+(cfg.unplaced.length-20)+' أخرى.</p>':'')));
+  }
+  var n=Object.keys(conf).length;
+  if(n)out.push(card('تعارضات حالية ('+n+')',items(Object.keys(conf).slice(0,20).map(function(key){
+    var parts=key.split('|'),c=CLS(parts[0]);
+    return item(h(c?c.name:parts[0])+' — '+h(DAYS[+parts[1]])+' · الحصة '+(+parts[2]+1),conf[key].join(' · '),'');
+  }))));
+  return out.join('');
+}
+/* --- الجدول: المدير (إدارة + عرض) --- */
+SCR.admin.timetable=function(){
+  var mode=UI.ttMode||'class';
+  var head='<div class="btn-row">'
+    +'<button type="button" class="btn ghost" data-a="set" data-k="ttMode" data-v="class">حسب الفصل</button>'
+    +'<button type="button" class="btn ghost" data-a="set" data-k="ttMode" data-v="teacher">حسب المعلم</button>'
+    +'<button type="button" class="btn ghost" data-a="tt_publish">نشر / تحديث الجدول</button></div>';
+  var grid='';
+  if(mode==='teacher'){
+    var opts=DB.te.map(function(t){return [t.id,t.name];});
+    grid='<div class="fld"><span>المعلم</span>'+sel('ttTid',opts,UI.ttTid||(DB.te[0]&&DB.te[0].id))+'</div>'
+      +ttGridTeacher(UI.ttTid||(DB.te[0]&&DB.te[0].id),true);
+    /* sel name=ttTid needs change handler: handled by data-c below */
+    grid=grid.replace('name="ttTid"','data-c="tt_tid"');
+  }else{
+    var c=curCls(); if(!c)return page('الجداول','',empty('لا توجد فصول.'),'more');
+    grid=clsChips(c)+ttGridClass(c.id,true);
+  }
+  return page('الجداول الذكية','توليد تلقائي يحترم تعارض المعلمين والقاعات، وتعديل يدوي بالنقر على أي حصة. النسخة القديمة محفوظة كاحتياط.',head+ttSettingsForm()+ttEditForm()+grid+ttWarnings(),'more');
+};
+ACT.tt_tid=function(el){UI.ttTid=el.value;render();};
+ACT.tt_gen=function(){var res=ttGenerate();save();toast('✅ وُلّد الجدول'+(res.unplaced.length?' — '+res.unplaced.length+' حصة تحتاج تدخلًا (لا معلم متاح)':' — بدون تعارضات معلمين'));render();};
+ACT.tt_clear=function(){var cfg=ttCfg();cfg.entries={};cfg.unplaced=[];save();toast('مُسحت الحصص. ولّد الجدول من جديد أو عدّل يدويًا.');render();};
+ACT.tt_edit=function(el){UI.ttEdit='1';UI.ttCid=el.dataset.cid;UI.ttDay=el.dataset.d;UI.ttPer=el.dataset.p;render();};
+ACT.tt_cancel=function(){UI.ttEdit='';render();};
+FORM.tt_cfg=function(f){
+  var cfg=ttCfg(),days=[];
+  for(var i=0;i<6;i++){var cb=f['day'+i];if(cb&&cb.checked)days.push(i);}
+  if(!days.length){toast('اختر يومًا دراسيًا واحدًا على الأقل.');return;}
+  cfg.days=days;
+  cfg.periods=Math.max(1,Math.min(10,+f.periods.value||6));
+  cfg.start=f.start.value.trim()||'07:30';
+  cfg.dur=Math.max(15,Math.min(90,+f.dur.value||45));
+  cfg.brk=Math.max(0,Math.min(60,+f.brk.value||15));
+  var rooms=String(f.rooms.value||'').split(/[،,]/).map(function(s){return s.trim();}).filter(Boolean);
+  cfg.rooms=rooms.slice(0,12);
+  save();toast('✅ حُفظت إعدادات الجدول');render();
+};
+FORM.tt_edit=function(f){
+  var cid=f.cid.value,d=+f.d.value,p=+f.p.value,cfg=ttCfg(),key=ttKey(cid,d,p);
+  var kv=f.k.value;
+  if(kv===''){delete cfg.entries[key];}
+  else{cfg.entries[key]={k:+kv,t:f.tid.value||'',r:String(f.room.value||'').trim()};}
+  save();UI.ttEdit='';
+  var conf=ttConflicts(cfg.entries);
+  toast(conf[key]?'حُفظت الحصة مع تنبيه تعارض ⚠ — راجع الخانات المعلّمة':'✅ حُفظت الحصة');
+  render();
+};
+ACT.tt_publish=function(){
+  var cfg=ttCfg(),n=Object.keys(cfg.entries||{}).length;
+  if(!n){toast('لا توجد حصص بعد — ولّد الجدول أولًا.');return;}
+  try{
+    var recs=[];
+    DB.cl.forEach(function(c){recs=recs.concat(nfClassRecs(c.id));});
+    nfSend({kind:'manual',t:'تم نشر الجدول الدراسي',tpl:'نُشر/حُدّث الجدول الدراسي للفصول — ادخل «الجدول الأسبوعي» لمشاهدة حصصك.',recs:recs});
+  }catch(e){}
+  save();toast('✅ نُشر الجدول وأُشعر الجميع داخل التطبيق (زر واتساب في شاشة الإشعارات)');render();
+};
+/* --- الجدول: المعلم / ولي الأمر / الطالب (عرض فقط) --- */
+SCR.teacher.tt=function(){
+  var t=TE(ME.uid); if(!t)return page('جدولي','',empty('لا يوجد سجل معلم مرتبط بحسابك.'),'more');
+  var list=myClasses(),c=curCls();
+  return page('جدولي الأسبوعي','حصصك في فصولك فقط.',(list.length>1&&c?clsChips(c):'')+ttGridTeacher(t.id,false),'more');
+};
+SCR.parent.tt=function(){
+  var k=curKid(); if(!k)return page('الجدول الأسبوعي','',empty('لا توجد بيانات.'));
+  var c=stCls(k.id); if(!c)return page('الجدول الأسبوعي','',empty('لا يوجد فصل مرتبط.'));
+  return page('الجدول الأسبوعي','جدول '+h(k.name)+' — الفصل '+h(c.name)+'.','<div class="noprint">'+btn('طباعة الجدول','data-a="print"','block ghost')+'</div>'+kidBar()+ttGridClass(c.id,false));
+};
+SCR.student.tt=SCR.parent.tt;
+
+/* ---------------- الشهادات مع QR ---------------- */
+function certToken(){
+  var a=new Uint8Array(16);
+  if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(a);
+  else for(var i=0;i<16;i++)a[i]=Math.floor(Math.random()*256);
+  var s=''; for(var j=0;j<16;j++)s+=('0'+a[j].toString(16)).slice(-2);
+  return s;
+}
+function certMake(sid,type,title,note,d,term,year,signer){
+  var t=certTpl(type);
+  DB.certSeq=(DB.certSeq||0)+1;
+  var serial='SS-'+String(year||DB.cur||'2026-2027').slice(0,4)+'-'+('0000'+DB.certSeq).slice(-4);
+  return {id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sid:sid,type:type,
+    title:String(title||'').trim()||t[1],note:String(note||'').trim()||t[2],
+    d:d||NOW,term:String(term||DB.term||2),year:String(year||DB.cur||'2026-2027'),
+    signer:String(signer||'').trim()||schoolName(),serial:serial,token:certToken(),revoked:false,ts:new Date().toISOString()};
+}
+function certIssue(o){var c=certMake(o.sid,o.type,o.title,o.note,o.d,o.term,o.year,o.signer);DB.certs.push(c);save();return c;}
+function certFind(q){
+  q=String(q||'').trim(); if(!q)return null;var lc=q.toLowerCase();
+  for(var i=0;i<DB.certs.length;i++){var c=DB.certs[i];if(c.token===q||c.serial===q||String(c.serial).toLowerCase()===lc)return c;}
+  return null;
+}
+function certVerify(q){var c=certFind(q);if(!c)return {ok:false,reason:'لا توجد شهادة بهذا الرمز'};if(c.revoked)return {ok:false,reason:'شهادة ملغاة',cert:c};return {ok:true,cert:c};}
+function certVerifyUrl(token){
+  var base=(location.origin&&location.origin!=='null')?(location.origin+location.pathname):location.href.split('#')[0];
+  return base+'#verify='+encodeURIComponent(token);
+}
+function certListRow(c,manage){
+  var s=ST(c.sid);
+  var acts='<button class="link" data-a="go" data-r="certview" data-id="'+c.id+'">عرض / طباعة</button>';
+  if(manage&&!c.revoked)acts+=' <button class="link" data-a="cert_revoke" data-id="'+c.id+'">إلغاء</button>';
+  return [h(s?s.name:'—'),h(c.title),h(c.d?dFull(c.d):'—'),h(c.serial),c.revoked?pill('ملغاة','bad'):pill('سارية','ok'),acts];
+}
+function certResultHTML(c){
+  var s=ST(c.sid);
+  return kvRows([['الطالب',h(s?s.name:'—')],['الشهادة',h(c.title)],['التاريخ',h(c.d?dFull(c.d):'—')],['المدرسة',h(schoolName())],['رقم الشهادة',h(c.serial)],['الحالة',c.revoked?'<span class="bad">ملغاة</span>':'<span class="ok">سارية ✓</span>']]);
+}
+/* إصدار الشهادات (الإدارة) */
+SCR.admin.certs=function(){
+  var c=curCls(); if(!c)return page('الشهادات','',empty('لا توجد فصول.'),'more');
+  var st=classStudents(c.id);
+  var form='<form class="card" data-f="cert_issue"><h2>إصدار شهادة</h2>'
+    +fld('نوع الشهادة',sel('type',CERT_TPL.map(function(t){return [t[0],t[1]];}).concat([['custom','نص مخصص']]),'excellence'))
+    +'<!-- STUDENT SELECT -->'
+    +fld('الطالب','<select class="in" name="sid">'+st.map(function(x){return '<option value="'+x.id+'">'+h(x.name)+'</option>';}).join('')+'</select>')
+    +fld('عنوان مخصص (اختياري)','<input class="in" name="title" maxlength="80" placeholder="يُترك فارغًا لاستخدام عنوان النوع">')
+    +fld('نص الشهادة (اختياري)','<textarea class="in" name="note" rows="2" maxlength="300"></textarea>')
+    +fld('التاريخ','<input class="in" type="date" name="d" value="'+NOW+'">')
+    +fld('الفصل الدراسي',sel('term',[['1','الفصل الأول'],['2','الفصل الثاني']],String(DB.term||2)))
+    +fld('العام الدراسي','<input class="in" name="year" maxlength="20" value="'+h(DB.cur||'2026-2027')+'">')
+    +fld('توقيع الإصدار','<input class="in" name="signer" maxlength="80" value="'+h(schoolName())+'">')
+    +'<p class="small">تُنشأ لكل شهادة رقم تسلسلي فريد ورمز تحقق (توكن) محفوظ في سجل المدرسة — يظهر في QR على الشهادة للتحقق من صحتها.</p>'
+    +btn('إصدار الشهادة','type="submit"','block')+'</form>';
+  var list=(DB.certs||[]).slice().reverse();
+  return page('الشهادات','إصدار وطباعة شهادات قابلة للتحقق بـ QR. المحلي يتحقق محليًا؛ التحقق السحابي الكامل يحتاج المزامنة.',clsChips(c)+form
+    +sec('سجل الشهادات ('+list.length+')',list.length?tbl(['الطالب','الشهادة','التاريخ','الرقم','الحالة','إجراء'],list.map(function(x){return certListRow(x,true);})):empty('لا شهادات بعد.')),'more');
+};
+FORM.cert_issue=function(f){
+  var sid=f.sid.value; if(!ST(sid)){toast('اختر طالبًا.');return;}
+  var c=certIssue({sid:sid,type:f.type.value,title:f.title.value,note:f.note.value,d:f.d.value,term:f.term.value,year:f.year.value,signer:f.signer.value});
+  try{nfSend({kind:'manual',t:'شهادة جديدة: '+c.title,tpl:'حصل '+ST(sid).name+' على «'+c.title+'» من '+schoolName()+' — ادخل «شهاداتي» للعرض والطباعة.',recs:nfKidRecs(sid)});}catch(e){}
+  save();toast('✅ أُصدرت الشهادة — الرقم '+c.serial);render();
+};
+ACT.cert_revoke=function(el){
+  var c=by(DB.certs,el.dataset.id); if(!c)return;
+  c.revoked=true; save();
+  try{var s=ST(c.sid); nfSend({kind:'manual',t:'أُلغيت شهادة',tpl:'أُلغيت شهادة «'+c.title+'» برقم '+c.serial+' — تواصل مع الإدارة لمزيد من التفاصيل.',recs:s?nfKidRecs(s.id):[]});}catch(e){}
+  toast('أُلغيت الشهادة — ستظهر «غير صالحة» عند التحقق.');render();
+};
+/* شهاداتي (ولي الأمر / الطالب / المعلم) */
+function certOwnList(){
+  var kids=myKids();
+  if(ME.role==='parent'||ME.role==='student'){
+    if(!kids.length)return page('شهاداتي','',empty('لا توجد بيانات.'));
+    var k=curKid(); if(!k)return page('شهاداتي','',empty('لا توجد بيانات.'));
+    var list=(DB.certs||[]).filter(function(c){return c.sid===k.id;}).slice().reverse();
+    return page('شهاداتي','شهادات '+h(k.name)+'. اطبعها أو تحقق منها بـ QR.',kidBar()
+      +sec('الشهادات ('+list.length+')',list.length?tbl(['الطالب','الشهادة','التاريخ','الرقم','الحالة','إجراء'],list.map(function(x){return certListRow(x,false);})):empty('لا شهادات بعد.')));
+  }
+  var list2=(DB.certs||[]).filter(function(c){return canSee(c.sid);}).slice().reverse();
+  return page('شهادات طلابي','شهادات طلاب فصولك.',sec('الشهادات ('+list2.length+')',list2.length?tbl(['الطالب','الشهادة','التاريخ','الرقم','الحالة','إجراء'],list2.map(function(x){return certListRow(x,false);})):empty('لا شهادات بعد.')),'more');
+}
+SCR.parent.certs=certOwnList; SCR.student.certs=certOwnList; SCR.teacher.certs=certOwnList;
+SCR.admin.certs=SCR.admin.certs; /* keep manager list */
+/* عرض الشهادة + QR */
+SCR.certview=function(){
+  var c=by(DB.certs,UI.certId||UI.id);
+  if(!c)return page('الشهادة','',empty('لا توجد شهادة.'));
+  if(ME&&!(ME.role==='admin'||ME.role==='cm'||canSee(c.sid)))return page('الشهادة','',empty('لا صلاحية لعرض هذه الشهادة.'));
+  var s=ST(c.sid),t=certTpl(c.type);
+  var cert='<div class="cert-print" id="certPrint">'+brandHead()
+    +'<h1>'+h(c.title)+'</h1>'
+    +'<p>تُمنح هذه الشهادة إلى</p><h2 style="margin:.2rem 0">'+h(s?s.name:'—')+'</h2>'
+    +'<p>'+h(c.note||t[2])+'</p>'
+    +'<p class="small">التاريخ: '+h(c.d?dFull(c.d):'—')+' · الفصل الدراسي: '+h(termName(c.term))+' · العام: '+h(c.year)+'</p>'
+    +'<div class="cert-qr" id="certQr"><span class="small">رمز التحقق<br><span dir="ltr">'+h(c.token.slice(0,16))+'…</span></span></div>'
+    +'<p class="small">امسح الرمز أو أدخله للتحقق — الرقم: <b dir="ltr">'+h(c.serial)+'</b></p>'
+    +'<p class="small">توقيع: '+h(c.signer||schoolName())+'</p>'
+    +'</div>';
+  return page('الشهادة','', '<div class="noprint btn-row"><button type="button" class="btn block" data-a="cert_printbtn">طباعة</button>'
+    +'<button type="button" class="btn ghost" data-a="cert_qr">إنشاء رمز QR</button></div>'+cert
+    +'<p class="small noprint">رمز QR يُنشأ عند الطلب فقط (مكتبة خارجية). بدون إنترنت يبقى الرمز النصي ظاهرًا.</p>','more');
+};
+ACT.cert_printbtn=function(){try{window.print();}catch(e){}};
+ACT.cert_qr=function(el){
+  var c=by(DB.certs,UI.certId||UI.id); if(!c)return;
+  var url=certVerifyUrl(c.token),box=document.getElementById('certQr');
+  function draw(){ if(!box)return; box.innerHTML=''; if(window.QRCode){new QRCode(box,{text:url,width:156,height:156});} else box.innerHTML='<span class="small">رمز التحقق<br><span dir="ltr">'+h(c.token)+'</span></span>'; }
+  if(window.QRCode){draw();return;}
+  var sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  sc.onload=draw; sc.onerror=function(){ toast('تعذّر تحميل مكتبة QR — الرمز النصي في الشهادة يكفي للتحقق.'); draw(); };
+  document.head.appendChild(sc);
+};
+/* التحقق داخل التطبيق */
+SCR.verifycert=function(){
+  var q=UI.vq||'',r=q?certVerify(q):null;
+  var form='<form class="card" data-f="cert_verify"><h2>التحقق من شهادة</h2>'
+    +fld('رمز التحقق أو رقم الشهادة','<input class="in" dir="ltr" name="q" maxlength="40" value="'+h(q)+'" placeholder="مثال: SS-2026-0001 أو التوكن">')
+    +btn('تحقق','type="submit"','block')
+    +'<p class="small">يحقق من سجل هذه المدرسة على هذا الجهاز (يعمل دون إنترنت). التحقق السحابي الكامل يحتاج مزامنة البيانات.</p></form>';
+  var res=r?(r.ok?('<div class="card"><h2>✅ شهادة صالحة</h2>'+certResultHTML(r.cert)+'</div>')
+    :('<div class="card"><h2>❌ غير صالحة — '+h(r.reason)+'</h2>'+(r.cert?certResultHTML(r.cert):'' )+'</div>')):'';
+  return page('التحقق من شهادة','أدخل الرقم أو امسح QR.',form+res,'more');
+};
+FORM.cert_verify=function(f){UI.vq=f.q.value.trim();render();};
+/* التحقق العام بدون تسجيل دخول: ?#verify=TOKEN على نفس الصفحة */
+var _loginView3=loginView;
+loginView=function(){
+  try{
+    var m=/[#&]verify=([^&]+)/.exec(location.hash||'');
+    if(m&&!ME){
+      var r=certVerify(decodeURIComponent(m[1]));
+      return '<div class="demo">Smart School — التحقق من شهادة</div><div class="auth"><div class="hero login-hero">'+logoBadge('lg')+'<b class="hero-name">التحقق من شهادة</b><small>تحقق عام — بدون تسجيل دخول</small></div>'
+        +(r.ok?('<div class="card"><h2>✅ شهادة صالحة</h2>'+certResultHTML(r.cert)+'</div>'):( '<div class="card"><h2>❌ شهادة غير صالحة</h2><p>'+h(r.reason)+'</p>'+(r.cert?certResultHTML(r.cert):'')+'</div>'))
+        +'<p class="small" style="text-align:center">ملاحظة: هذا التحقق من سجل المدرسة على هذا الجهاز/النسخة؛ التحقق السحابي يحتاج المزامنة.</p></div>';
+    }
+  }catch(e){}
+  return _loginView3();
+};
+
+/* ---------------- إشعارات Push الحقيقية (Web Push) ---------------- */
+function cmPush(){DB.cmPush=DB.cmPush||{on:false,vapid:'',subject:''};return DB.cmPush;}
+function pushPlanOK(){if(!ME)return false;if(ME.role==='cm')return true;return hasPerm('push');}
+function pushConfigured(){var g=cmPush();return !!(g.on&&String(g.vapid||'').trim());}
+function pushSupported(){try{return !!(navigator&&navigator.serviceWorker&&window.PushManager&&window.Notification);}catch(e){return false;}}
+function pushSubSave(uid,subJson){
+  DB.pushSubs=DB.pushSubs||{};
+  DB.pushSubs[uid]={sub:subJson,ts:new Date().toISOString(),ua:(navigator&&navigator.userAgent)||''};
+  save(); return DB.pushSubs[uid];
+}
+function urlB64ToBytes(b64){
+  b64=String(b64||'').replace(/-/g,'+').replace(/_/g,'/');
+  var pad=b64.length%4; if(pad)b64+=new Array(5-pad).join('=');
+  var raw=atob(b64),out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+function pushStatusHTML(){
+  var g=cmPush(),sup=pushSupported(),perm=(window.Notification?Notification.permission:'unknown');
+  var have=ME&&DB.pushSubs&&DB.pushSubs[ME.uid]&&DB.pushSubs[ME.uid].sub;
+  var lines=[
+    ['الدعم في هذا المتصفح',sup?'مدعوم':'غير مدعوم — استخدم Chrome/Edge على جهازك'],
+    ['إذن الإشعارات',perm],
+    ['تهيئة المزود (VAPID)',pushConfigured()?'مهيأة ✓':'غير مهيأة بعد — الإشعارات داخل التطبيق وواتساب تعمل كبديل'],
+    ['اشتراك هذا الجهاز',have?'مفعّل ✓':'غير مفعّل'],
+    ['الباقة',pushPlanOK()?'مشمولة في خطتك':'إشعارات Push للباقات المؤهلة — رقِّ خطتك لفتحها']
+  ];
+  return kvRows(lines);
+}
+function pushScreen(){
+  var sup=pushSupported(),cfg=pushConfigured(),plan=pushPlanOK(),have=ME&&DB.pushSubs&&DB.pushSubs[ME.uid];
+  var btns='';
+  if(ME&&ME.role!=='cm'){
+    btns='<div class="btn-row">'
+      +'<button type="button" class="btn block" data-a="push_sub"'+((sup&&cfg&&plan)?'':' disabled')+'>تفعيل إشعارات Push على هذا الجهاز</button>'
+      +'<button type="button" class="btn ghost" data-a="push_test">تجربة إشعار فوري</button>'
+      +(have?'<button type="button" class="btn ghost" data-a="push_unsub">إيقاف Push على هذا الجهاز</button>':'')
+      +'</div>';
+    if(!sup)btns+='<p class="err">هذا المتصفح/الجهاز لا يدعم Web Push. جرّب Chrome على أندرويد.</p>';
+    else if(!cfg)btns+='<p class="nf-warn">إشعارات Push غير مهيأة من مزود الخدمة بعد (تحتاج مفاتيح VAPID ونشر دالة الإرسال) — الإشعارات داخل التطبيق وواتساب تعمل كبديل كامل.</p>';
+    else if(!plan)btns+='<p class="nf-warn">خطتك الحالية لا تشمل Push — رقِّ إلى باقة مؤهلة لفتحها.</p>';
+  }
+  return page('إشعارات Push','إشعارات فورية تصل حتى مع إغلاق التطبيق — بعد تهيئة المزود. داخل التطبيق وواتساب تعملان دائمًا.',
+    card('حالة هذا الجهاز',pushStatusHTML())+btns
+    +card('كيف تعمل؟','<p>تُرسل الإشعارات داخل التطبيق فور حدوثها (غياب، رسوم، درجات…) كما هي الآن. Push طبقة إضافية: اشتراك بالضغط أعلاه، وإرسال من السحابة عبر دالة Supabase Edge Function.<br>الإرسال التلقائي يحتاج من مزود الخدمة: توليد مفاتيح VAPID + ضبط الأسرار + نشر دالة send-push + لصق المفتاح العام في لوحة Creative Media. الخطوات مفصّلة في لوحة المزود ← «إشعارات Push» وفي README.</p>'),'more');
+}
+SCR.push=pushScreen; SCR.parent.push=pushScreen; SCR.teacher.push=pushScreen; SCR.admin.push=pushScreen; SCR.student.push=pushScreen;
+ACT.push_sub=function(){
+  if(!pushSupported()){toast('هذا المتصفح لا يدعم Push.');return;}
+  if(!pushConfigured()){toast('Push غير مهيّأ من مزود الخدمة بعد — الإشعارات داخل التطبيق وواتساب تعمل.');return;}
+  if(!pushPlanOK()){toast('خطتك لا تشمل Push — رقِّ خطتك لفتحها.');return;}
+  toast('جارٍ طلب إذن الإشعارات…');
+  Notification.requestPermission().then(function(perm){
+    if(perm!=='granted'){toast('رُفض إذن الإشعارات. اسمح به من إعدادات المتصفح ثم حاول.');return;}
+    return navigator.serviceWorker.ready.then(function(reg){
+      return reg.pushManager.getSubscription().then(function(old){
+        if(old){pushSubSave(ME.uid,old.toJSON());toast('✅ هذا الجهاز مشترك أصلًا في Push');render();return;}
+        return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToBytes(cmPush().vapid)})
+          .then(function(sub){pushSubSave(ME.uid,sub.toJSON());toast('✅ فُعّلت إشعارات Push على هذا الجهاز');render();})
+          .catch(function(e){console.warn(e);toast('تعذّر الاشتراك — تأكد من المفتاح العام وبكاء الاتصال.');});
+      });
+    });
+  }).catch(function(e){console.warn(e);toast('تعذّر تفعيل Push.');});
+};
+ACT.push_unsub=function(){
+  var done=function(){delete DB.pushSubs[ME.uid];save();toast('أُوقف Push على هذا الجهاز — داخل التطبيق وواتساب يعملان.');render();};
+  try{navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription();}).then(function(s){if(s)return s.unsubscribe();}).then(done).catch(done);}catch(e){done();}
+};
+ACT.push_test=function(){
+  if(!pushSupported()){toast('المتصفح لا يدعم Push.');return;}
+  navigator.serviceWorker.ready.then(function(reg){
+    return reg.showNotification('تجربة — Smart School',{body:'الإشعارات الفورية تصل هنا. هذا إشعار تجريبي من هذا الجهاز.',icon:'icon-192.png',data:{url:'./index.html'}});
+  }).then(function(){toast('✅ أُرسل الإشعار التجريبي');}).catch(function(){toast('اسمح بالإشعارات أولًا.');});
+};
+/* لوحة المزود: تهيئة Push (super_admin فقط) */
+SCR.cm.push=function(){
+  if(!cmGuiard())return cmGuardPage();
+  var g=cmPush(),nSubs=Object.keys(DB.pushSubs||{}).length;
+  var form='<form class="card" data-f="cm_push"><h2>تهيئة إشعارات Push (VAPID)</h2>'
+    +'<p class="small">هذه الشاشة لمزود الخدمة فقط. لن تُفعَّل Push لأي مدرسة حتى تضبط كل الخطوات أدناه — الواجهة تُظهر «غير مهيأة» بصدق قبل ذلك.</p>'
+    +'<label class="fld"><span><input type="checkbox" name="on"'+(g.on?' checked':'')+'> تشغيل Push عالميًا للمدارس المؤهلة</span></label>'
+    +fld('المفتاح العام VAPID (Public Key)','<input class="in" dir="ltr" name="vapid" maxlength="200" value="'+h(g.vapid||'')+'" placeholder="B…">')
+    +fld('موضوع الإرسال (Subject)','<input class="in" dir="ltr" name="subject" maxlength="120" value="'+h(g.subject||'')+'" placeholder="mailto:you@example.com">')
+    +btn('حفظ إعدادات Push','type="submit"','block')+'</form>';
+  var steps=card('خطوات التهيئة للمرة الأولى (مطلوبة قبل أي إرسال حقيقي)','<ol style="line-height:1.9">'
+    +'<li>ولّد المفاتيح على جهازك: <code dir="ltr">npx web-push generate-vapid-keys</code> — احتفظ بالمفتاحين.</li>'
+    +'<li>في Supabase ← Project Settings ← Edge Functions (أو CLI): اضبط الأسرار <code dir="ltr">VAPID_PUBLIC_KEY</code> و<code dir="ltr">VAPID_PRIVATE_KEY</code> و<code dir="ltr">VAPID_SUBJECT</code>.</li>'
+    +'<li>انشر دالة الإرسال: <code dir="ltr">supabase functions deploy send-push</code> (الملف جاهز في <code>supabase/functions/send-push/</code>).</li>'
+    +'<li>الصق <b>المفتاح العام فقط</b> هنا واضغط حفظ — المفتاح الخاص يبقى في أسرار Supabase ولا يُلصق هنا أبدًا.</li>'
+    +'<li>في مصفوفة صلاحيات الباقات فعّل <b>إشعارات Push</b> للباقات المطلوبة (افتراضيًا برو + الشراء الكامل).</li></ol>'
+    +'<p class="small">وثائق web-push: <a href="https://github.com/web-push-libs/web-push" target="_blank" rel="noopener">github.com/web-push-libs/web-push</a> · عدد الاشتراكات المحفوظة: '+nSubs+'</p>');
+  return page('إشعارات Push — الإدارة','ضبط VAPID + خطوات النشر.',cmModeNote()+form+steps,'home');
+};
+FORM.cm_push=function(f){
+  if(!cmGuiard())return;
+  var g=cmPush();
+  g.on=!!(f.on&&f.on.checked);
+  g.vapid=f.vapid.value.trim();
+  g.subject=f.subject.value.trim()||'mailto:creative@media.example';
+  cmOps('حفظ إعدادات Push: التشغيل '+(g.on?'مفعّل':'موقوف')+' · المفتاح '+(g.vapid?'مضبوط':'غير مضبوط'));
+  save();toast(g.vapid?'✅ حُفظت إعدادات Push':'⚠ حُفظ بدون مفتاح — لن تُرسل Push حقيقية حتى تضبط VAPID');render();
+};
+/* إرسال Push عند إنشاء أي إشعار (fire-and-forget؛ داخل التطبيق يبقى دائمًا) */
+var _nfSend3=nfSend;
+nfSend=function(o){
+  var lg=_nfSend3(o);
+  try{pushFire(o);}catch(e){}
+  return lg;
+};
+function pushFire(o){
+  if(!o||!o.recs||!pushConfigured())return;
+  var title=o.t||'Smart School',body=String(o.tpl||'').replace(/<[^>]+>/g,'').slice(0,220);
+  try{
+    if(window.SS&&window.SS.configured&&window.SUPABASE_URL){
+      var ids=o.recs.map(function(r){return r.u;});
+      fetch(window.SUPABASE_URL+'/functions/v1/send-push',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':window.SUPABASE_ANON_KEY||'','Authorization':'Bearer '+(window.SUPABASE_ANON_KEY||'')},
+        body:JSON.stringify({user_ids:ids,title:title,body:body,url:'./index.html'})
+      }).catch(function(e){console.warn('send-push failed',e);});
+    }
+    if(ME&&o.recs.some(function(r){return r.u===ME.uid;})&&window.Notification&&Notification.permission==='granted'){
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(function(reg){reg.showNotification(title,{body:body,icon:'icon-192.png',data:{url:'./index.html'}});}).catch(function(){});
+      }else{new Notification(title,{body:body});}
+    }
+  }catch(e){}
+}
+window.HYV_SS3={ttGenerate:ttGenerate,ttConflicts:ttConflicts,certVerify:certVerify,certFind:certFind,pushSubSave:pushSubSave,certMake:certMake,certIssue:certIssue,ttCfg:ttCfg};
+if(window.addEventListener)window.addEventListener('hashchange',function(){if(!ME)render();});
+/* SS3-END */
 boot();
 })();
 </script>
