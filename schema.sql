@@ -822,3 +822,135 @@ revoke all on function public.set_user_role(uuid,text,jsonb) from public;
 grant execute on function public.set_user_role(uuid,text,jsonb) to authenticated;
 revoke all on function public.set_user_permissions(uuid,jsonb) from public;
 grant execute on function public.set_user_permissions(uuid,jsonb) to authenticated;
+
+-- ============================================================
+-- تحديث 4 (إضافي، آمن التكرار): لوحة مزود الخدمة — Creative Media
+-- دوال super_admin فقط — مدير المدرسة لا يراها ولا يستدعيها.
+-- أعد تشغيل هذا القسم كاملًا عند الربط السحابي.
+-- ============================================================
+
+do $$
+begin
+  alter table public.profiles drop constraint if exists profiles_role_check;
+  alter table public.profiles add constraint profiles_role_check
+    check (role in ('super_admin','admin','manager','vice_principal','class_supervisor','teacher','parent','student'));
+exception when others then null;
+end $$;
+
+create or replace function public.is_super_admin()
+returns boolean language sql security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'super_admin');
+$$;
+
+-- قائمة مزود الخدمة: كل المدارس + خطتها + حالة الاشتراك (super_admin فقط)
+create or replace function public.provider_schools()
+returns table (school_id uuid, school_name text, phone text, is_active boolean,
+               plan_code text, plan_name text, sub_status text, expires_at timestamptz, created_at timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_super_admin() then raise exception 'صلاحية مزود خدمة فقط'; end if;
+  return query
+    select s.id, s.name, s.phone, s.is_active, p.code, p.name, su.status, su.expires_at, s.created_at
+    from public.schools s
+    left join lateral (
+      select * from public.subscriptions
+       where school_id = s.id order by created_at desc limit 1
+    ) su on true
+    left join public.plans p on p.id = su.plan_id
+    order by s.created_at desc;
+end $$;
+
+-- الطلبات المعلّقة لمزود الخدمة: اشتراكات pending (تسجيل مدرسة مدفوعة/ترقية) + حسابات pending
+create or replace function public.provider_pending()
+returns table (kind text, kind_label text, ref_id uuid, school_id uuid, school_name text,
+               person_name text, phone text, detail text, created_at timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_super_admin() then raise exception 'صلاحية مزود خدمة فقط'; end if;
+  return query
+    select 'plan'::text, 'طلب اشتراك / ترقية'::text, su.id, s.id, s.name,
+           null::text, s.phone,
+           'الخطة: ' || coalesce(p.name,'—') || ' · الحالة: ' || su.status,
+           su.created_at
+    from public.subscriptions su
+    join public.schools s on s.id = su.school_id
+    left join public.plans p on p.id = su.plan_id
+    where su.status = 'pending'
+    order by su.created_at;
+  return query
+    select 'account'::text, 'طلب حساب'::text, pr.id, pr.school_id, s.name,
+           pr.full_name, pr.phone,
+           'الدور: ' || pr.role,
+           pr.created_at
+    from public.profiles pr
+    left join public.schools s on s.id = pr.school_id
+    where pr.approval_status = 'pending'
+    order by pr.created_at;
+end $$;
+
+-- قرار مزود الخدمة: قبول/رفض طلب اشتراك أو حساب (super_admin فقط)
+create or replace function public.provider_decide(p_kind text, p_ref uuid, p_approve boolean)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare v_school uuid;
+begin
+  if not public.is_super_admin() then raise exception 'صلاحية مزود خدمة فقط'; end if;
+  if p_kind = 'plan' then
+    update public.subscriptions
+       set status = case when p_approve then 'active' else 'suspended' end,
+           expires_at = case when p_approve then now() + interval '30 days' else expires_at end
+     where id = p_ref and status = 'pending'
+     returning school_id into v_school;
+    if not found then return false; end if;
+  elsif p_kind = 'account' then
+    update public.profiles
+       set approval_status = case when p_approve then 'active' else 'rejected' end,
+           is_active = p_approve
+     where id = p_ref and approval_status = 'pending'
+     returning school_id into v_school;
+    if not found then return false; end if;
+  else
+    raise exception 'نوع طلب غير معروف';
+  end if;
+  insert into public.notifications (school_id, title, body)
+  values (v_school,
+          case when p_approve then 'تم قبول طلبك' else 'لم يُقبل طلبك' end,
+          case when p_approve then 'تم قبول طلبك في Smart School — يمكنك الدخول الآن.'
+               else 'نعتذر، لم يتم قبول طلبك حاليًا. تواصل مع Creative Media عبر واتساب.' end);
+  insert into public.activity_log (school_id, user_id, action, details)
+  values (v_school, auth.uid(), case when p_approve then 'provider_approve' else 'provider_reject' end,
+          jsonb_build_object('kind', p_kind, 'ref', p_ref));
+  return true;
+end $$;
+
+-- إضافة مدرسة مباشرة من لوحة المزود (super_admin): تُنشئ المدرسة + الاشتراك، ثم ينشئ التطبيق حساب المدير
+create or replace function public.provider_create_school(p_school_name text, p_plan_code text)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare
+  v_school uuid; v_plan record; v_status text; v_expires timestamptz;
+begin
+  if not public.is_super_admin() then raise exception 'صلاحية مزود خدمة فقط'; end if;
+  if p_school_name is null or btrim(p_school_name) = '' then raise exception 'اسم المدرسة مطلوب'; end if;
+  select * into v_plan from public.plans where code = coalesce(nullif(p_plan_code,''),'basic');
+  if not found then raise exception 'الخطة غير موجودة'; end if;
+  insert into public.schools (name, is_active) values (btrim(p_school_name), true) returning id into v_school;
+  if v_plan.price_monthly = 0 then v_status := 'active'; v_expires := now() + interval '30 days';
+  else v_status := 'pending'; v_expires := null; end if;
+  insert into public.subscriptions (school_id, plan_id, status, starts_at, expires_at, paid_until)
+  values (v_school, v_plan.id, v_status, now(), v_expires, v_expires);
+  insert into public.app_state (school_id, data) values (v_school, '{}'::jsonb)
+  on conflict (school_id) do nothing;
+  insert into public.activity_log (school_id, user_id, action, details)
+  values (v_school, auth.uid(), 'provider_create_school', jsonb_build_object('plan', v_plan.code));
+  return v_school;
+end $$;
+
+revoke all on function public.is_super_admin() from public;
+grant execute on function public.is_super_admin() to authenticated;
+revoke all on function public.provider_schools() from public;
+grant execute on function public.provider_schools() to authenticated;
+revoke all on function public.provider_pending() from public;
+grant execute on function public.provider_pending() to authenticated;
+revoke all on function public.provider_decide(text,uuid,boolean) from public;
+grant execute on function public.provider_decide(text,uuid,boolean) to authenticated;
+revoke all on function public.provider_create_school(text,text) from public;
+grant execute on function public.provider_create_school(text,text) to authenticated;

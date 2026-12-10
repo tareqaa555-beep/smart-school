@@ -433,7 +433,7 @@ var NAVS={
  teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','gapprove','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres']}],
  admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','importdata','slides']}],
  student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres']}],
- cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'subs',l:'الاشتراكات',i:'crown'}]
+ cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'}]
 };
 var EXTRA='.accts button.card{width:100%;text-align:inherit;cursor:pointer;color:var(--ink);font:inherit;background:var(--surface)}'
 +'.accts .card b{font-size:1.05rem}.fld{display:grid;gap:.3rem;margin:.6rem 0}.fld>span{font-weight:700;font-size:.95rem}'
@@ -550,6 +550,17 @@ function load(){
   DB.payreq=DB.payreq||[];
   DB.slides=DB.slides||[];
   DB.cmsch=DB.cmsch||[{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}];
+  DB.cmusers=DB.cmusers||[];
+  DB.cmbc=DB.cmbc||[];
+  if(!DB.cmreq){DB.cmreq=[
+    {id:'mr1',kind:'school',name:'مدارس المستقبل الحديثة',manager:'عبدالله الحاشدي',phone:'777222333',plan:'متقدمة',status:'pending',d:'2026-12-09',ts:1765123200000},
+    {id:'mr2',kind:'plan',schoolId:'m2',name:'مدارس البيان الحديثة',fromPlan:'أساسية',plan:'advanced',phone:'777333444',status:'pending',d:'2026-12-10',ts:1765209600000},
+    {id:'mr3',kind:'account',name:'سارة الشامي',role:'parent',phone:'777444555',school:'مدارس الريان الأهلية',status:'pending',d:'2026-12-10',ts:1765210000000}
+  ];}
+  (DB.cmsch||[]).forEach(function(x,i){
+    if(x.plan==='متقدمة')x.plan='advanced'; if(x.plan==='أساسية')x.plan='basic'; if(x.plan==='تجريبية')x.plan='trial';
+    if(!x.mphone)x.mphone='77700000'+(i+1);
+  });
   if(DB.cfg.fees)Object.keys(DB.cfg.fees).forEach(function(g){FEE[g]=DB.cfg.fees[g];});
   if(DB.cfg.subj)SUBJ=DB.cfg.subj;
   nfInit();
@@ -2739,29 +2750,226 @@ ACT.rq_dec=function(el){
 
 /* --- provider admin (Creative Media) --- */
 ACT.cm_in=function(){login('cm','cm');render();};
+function cmIsCloud(){return !!(window.SS&&window.SS.configured);}
+function cmModeNote(){return cmIsCloud()?'<p class=\"lead\">☁️ الوضع السحابي مفعّل: تُستدعى دوال مزود الخدمة (provider_*) وتُحفظ القرارات والإشعارات في قاعدة البيانات.</p>':'<p class=\"lead\">وضع تجريبي محلي: البيانات وهمية على هذا الجهاز. عند ربط Supabase تُستبدل تلقائيًا ببيانات حقيقية.</p>';}
+function cmGuiard(){if(!isCm()){toast('هذه الشاشة خاصة بمزود الخدمة.');return false;}return true;}
+function cmGuardPage(){return page('غير متاح','هذه الشاشة خاصة بمزود الخدمة فقط.',empty('ليس لديك صلاحية الوصول هنا.'));}
+function cmSchoolById(id){return by(DB.cmsch||[],id);}
+function cmPlanLab(code){return code==='trial'?'تجريبية':code==='advanced'?'متقدمة':'أساسية';}
+function cmPlanCode(lab){return lab==='تجريبية'?'trial':lab==='متقدمة'?'advanced':'basic';}
+function cmOps(body){DB.ops=DB.ops||[];DB.ops.push({t:'مزود الخدمة',body:body,d:NOW});}
+function cmSchoolsFiltered(){
+  var q=(UI.cmsq||'').trim(),pl=UI.cmsplan||'all',st=UI.cmsst||'all';
+  return (DB.cmsch||[]).filter(function(x){
+    if(q&&x.name.indexOf(q)<0)return false;
+    if(pl!=='all'&&x.plan!==pl)return false;
+    if(st==='on'&&!x.on)return false;
+    if(st==='off'&&x.on)return false;
+    if(st==='late'&&x.pay!=='متأخر')return false;
+    return true;
+  });
+}
+function cmSchoolRow(x){
+  var wl=waLink(waNorm(x.mphone),'مرحبًا، معك فريق Creative Media — بخصوص اشتراك مدرستك في Smart School.');
+  return [h(x.name),'الخطة: '+h(cmPlanLab(x.plan))+' · السداد: '+h(x.pay)+' · الحالة: '+(x.on?'مفعّلة':'موقوفة'),
+    '<span class=\"st-btns\"><button type=\"button\" data-a=\"cms_tog\" data-id=\"'+x.id+'\">'+(x.on?'إيقاف':'تفعيل')+'</button>'
+    +'<button type=\"button\" data-a=\"cms_pay\" data-id=\"'+x.id+'\">'+(x.pay==='مسدد'?'تعليم كمتأخر':'تعليم كمسدد')+'</button>'
+    +(wl?'<a class=\"btn ghost\" href=\"'+wl+'\" target=\"_blank\" rel=\"noopener\">واتساب</a>':'')+'</span>'];
+}
+function cmSchoolsTable(list){
+  return tbl(['المدرسة','الخطة · السداد · الحالة','إجراءات'],list.map(cmSchoolRow));
+}
 SCR.cm.home=function(){
+  if(!cmGuiard())return cmGuardPage();
   var list=DB.cmsch||[];
   var on=list.filter(function(x){return x.on;}).length;
   var late=list.filter(function(x){return x.pay==='متأخر';}).length;
-  var adv=list.filter(function(x){return x.plan==='متقدمة';}).length;
-  return page('لوحة مزود الخدمة — Creative Media','محاكاة تجريبية لعرض المدارس المشتركة وخططها وحالة السداد. البيانات وهمية.',
-    tiles([['المدارس',list.length,'مدارس مشتركة'],['مفعّلة',on,'يعمل حسابها'],['بخطط متقدمة',adv,'خطة أعلى'],['سداد متأخر',late,'تحتاج متابعة',late?'warn':'']])
-    +sec('المدارس المشتركة',items(list.map(function(x){
-      return item(h(x.name),'الخطة: '+h(x.plan)+' · السداد: '+h(x.pay)+' · الحالة: '+(x.on?'مفعّلة':'موقوفة'),
-        pill(x.on?'مفعّلة':'موقوفة',x.on?'ok':'bad')+'<button class="link" data-a="cms_tog" data-id="'+x.id+'">'+(x.on?'إيقاف':'تفعيل')+'</button>');
-    })))
+  var adv=list.filter(function(x){return x.plan==='advanced';}).length;
+  var pend=(DB.cmreq||[]).filter(function(x){return x.status==='pending';}).length;
+  var filt=cmSchoolsFiltered();
+  var search='<form class=\"card noprint\" data-f=\"cmq\"><label class=\"fld\"><span>بحث باسم المدرسة</span><input class=\"in\" name=\"q\" value=\"'+h(UI.cmsq||'')+'\"></label>'+btn('بحث','type=\"submit\"','block ghost')+'</form>';
+  var filters='<div class=\"chips noprint\">'+[['all','كل الخطط'],['trial','تجريبية'],['basic','أساسية'],['advanced','متقدمة']].map(function(x){return '<button class=\"chip'+((UI.cmsplan||'all')===x[0]?' on':'')+'\" data-a=\"set\" data-k=\"cmsplan\" data-v=\"'+x[0]+'\">'+x[1]+'</button>';}).join('')+'</div>'
+    +'<div class=\"chips noprint\">'+[['all','كل الحالات'],['on','مفعّلة'],['off','موقوفة'],['late','متأخرة السداد']].map(function(x){return '<button class=\"chip'+((UI.cmsst||'all')===x[0]?' on':'')+'\" data-a=\"set\" data-k=\"cmsst\" data-v=\"'+x[0]+'\">'+x[1]+'</button>';}).join('')+'</div>';
+  return page('لوحة مزود الخدمة — Creative Media','إدارة المدارس المشتركة: إضافة المدراء، الموافقة على الطلبات، الإشعارات، العروض والباقات.',
+    cmModeNote()
+    +tiles([['المدارس',list.length,'مدارس مشتركة'],['مفعّلة',on,'يعمل حسابها'],['بخطط متقدمة',adv,'خطة أعلى'],['متأخرة السداد',late,'تحتاج متابعة',late?'warn':''],['طلبات معلّقة',pend,'بانتظار قرارك',pend?'warn':'']])
+    +'<div class=\"btn-row noprint\">'+btn('إضافة مدير مدرسة','data-a="go" data-r="addm"')+btn('طلبات تحتاج قرارًا','data-a="go" data-r="appr"','ghost')+btn('إرسال إشعار','data-a="go" data-r="send"','ghost')+btn('العروض والباقات','data-a="go" data-r="offers"','ghost')+'</div>'
+    +search+filters
+    +sec('المدارس المشتركة ('+filt.length+')',filt.length?cmSchoolsTable(filt):empty('لا توجد مدارس مطابقة للفلتر.'))
     +btn('تفاصيل الاشتراكات','data-a="go" data-r="subs"','block ghost'));
 };
+FORM.cmq=function(f){UI.cmsq=f.q.value;render();};
 SCR.cm.subs=function(){
+  if(!cmGuiard())return cmGuardPage();
   var list=DB.cmsch||[];
-  return page('اشتراكات المدارس','محاكاة تجريبية — لتجربة التفعيل والإيقاف وتسجيل السداد.',
-    card('',items(list.map(function(x){
-      return item(h(x.name),'الخطة: '+h(x.plan)+' · السداد: '+h(x.pay)+' · الحالة: '+(x.on?'مفعّلة':'موقوفة'),
-        '<button class="link" data-a="cms_pay" data-id="'+x.id+'">'+(x.pay==='مسدد'?'تعليم كمتأخر':'تعليم كمسدد')+'</button>');
-    }))),'home');
+  return page('اشتراكات المدارس','تفعيل/إيقاف وتسجيل السداد، وإيقاف سريع عند التأخر.',
+    cmModeNote()+card('',cmSchoolsTable(list)),'home');
 };
-ACT.cms_tog=function(el){var x=by(DB.cmsch,el.dataset.id);if(!x)return;x.on=!x.on;DB.ops.push({t:'مزود الخدمة',body:(x.on?'تفعيل ':'إيقاف ')+x.name,d:NOW});save();toast(x.on?'فُعّلت المدرسة (محاكاة)':'أُوقفت المدرسة (محاكاة)');render();};
-ACT.cms_pay=function(el){var x=by(DB.cmsch,el.dataset.id);if(!x)return;x.pay=x.pay==='مسدد'?'متأخر':'مسدد';save();toast('حُدث السداد (محاكاة)');render();};
+ACT.cms_tog=function(el){if(!cmGuiard())return;var x=cmSchoolById(el.dataset.id);if(!x)return;x.on=!x.on;cmOps((x.on?'تفعيل ':'إيقاف ')+x.name);save();toast(x.on?'فُعّلت المدرسة':'أُوقفت المدرسة');render();};
+ACT.cms_pay=function(el){if(!cmGuiard())return;var x=cmSchoolById(el.dataset.id);if(!x)return;x.pay=x.pay==='مسدد'?'متأخر':'مسدد';cmOps('تحديث سداد '+x.name+' → '+x.pay);save();toast('حُدث السداد');render();};
+ACT.cms_suspend_late=function(){if(!cmGuiard())return;(DB.cmsch||[]).forEach(function(x){if(x.pay==='متأخر'&&x.on){x.on=false;}});cmOps('إيقاف سريع لكل المدارس متأخرة السداد');save();toast('أُوقفت المدارس متأخرة السداد');render();};
+
+/* --- 1) إضافة مدير مدرسة / مستخدم --- */
+SCR.cm.addm=function(){
+  if(!cmGuiard())return cmGuardPage();
+  var users=DB.cmusers||[];
+  var form='<form class="card" data-f="cm_addm"><h2>إضافة مدير مدرسة جديد</h2>'
+    +'<p class=\"small\">يُنشأ حساب المدير مباشرة من لوحة مزود الخدمة (بدون انتظار طلب). رقم الهاتف هو اسم الدخول وكلمة المرور تختارها أنت وتسلّمها للمدير.</p>'
+    +fld('اسم المدرسة','<input class="in" name="sname" required maxlength="120">')
+    +fld('اسم المدير','<input class="in" name="mname" required maxlength="120">')
+    +fld('رقم هاتف المدير — اسم الدخول','<input class="in" name="phone" inputmode="tel" dir="ltr" required maxlength="20" placeholder="7xxxxxxxx">')
+    +fld('كلمة المرور (6 أحرف على الأقل)','<input class="in" name="pw" type="password" required minlength="6" autocomplete="new-password">')
+    +fld('الخطة',sel('plan',[['تجريبية','تجريبية مجانية (30 يومًا)'],['أساسية','الأساسية — 15,000 ر.ي/شهر'],['متقدمة','المتقدمة — 30,000 ر.ي/شهر']],'أساسية'))
+    +fld('واتساب المدير (اختياري)','<input class="in" name="mphone" inputmode="tel" dir="ltr" maxlength="20" placeholder="9677xxxxxxx">')
+    +btn('إنشاء المدرسة وحساب المدير','type="submit"','block')+'</form>';
+  var ul=users.length?tbl(['المدرسة','المدير','الهاتف','الخطة','الحالة'],users.slice().reverse().map(function(u){return [h(u.school),h(u.name),h(u.phone),h(cmPlanLab(u.plan)),u.status==='active'?'مفعّل':'معلّق'];})):empty('لا يوجد مدراء أُضيفوا من اللوحة بعد (المدارس الافتراضية للتجربة).');
+  return page('إضافة مدير مدرسة','إضافة مباشرة من لوحة مزود الخدمة.',form+sec('مدراء أُضيفوا من هذه اللوحة',ul),'home');
+};
+FORM.cm_addm=function(f){
+  if(!cmGuiard())return;
+  var sname=f.sname.value.trim(),mname=f.mname.value.trim(),phone=normPhone(f.phone.value),pw=f.pw.value,plan=cmPlanCode(f.plan.value),mphone=f.mphone.value.trim();
+  if(!sname||!mname){toast('أدخل اسم المدرسة والمدير.');return;}
+  if(!/^\d{9}$/.test(phone)){toast('أدخل رقم هاتف صحيح (9 أرقام تبدأ بـ7).');return;}
+  if(pw.length<6){toast('كلمة المرور 6 أحرف على الأقل.');return;}
+  if(cmIsCloud()&&window.SS.createSchoolManagerCloud){window.SS.createSchoolManagerCloud({sname:sname,mname:mname,phone:phone,pw:pw,plan:plan,mphone:mphone});return;}
+  var id='m'+Date.now().toString(36);
+  DB.cmsch.push({id:id,name:sname,plan:plan,pay:plan==='trial'?'مسدد':'متأخر',on:true,mphone:mphone||phone,manager:mname});
+  DB.cmusers.push({id:'u'+id,school:sname,schoolId:id,name:mname,phone:phone,plan:plan,status:'active',d:NOW,ts:Date.now()});
+  cmOps('إضافة مدير مدرسة: '+sname+' ('+mname+'، خطة '+cmPlanLab(plan)+')');
+  try{nfSend({kind:'manual',t:'أهلاً بك في Smart School',tpl:'تم إنشاء حساب مدير مدرستك «'+sname+'» بنجاح. رقم دخولك هو '+phone+' — احتفظ بكلمة المرور التي سلّمها لك فريق Creative Media.',recs:[{u:'adm',r:'admin',n:mname}]});}catch(e){}
+  save();toast('✅ أُنشئت المدرسة وحساب المدير — ظهرت في قائمة مدارسنا');render();
+};
+
+/* --- 2) صندوق موافقات موحّد --- */
+function cmReqLabel(x){
+  if(x.kind==='school')return 'طلب تسجيل مدرسة جديدة';
+  if(x.kind==='plan')return 'طلب ترقية خطة';
+  return 'طلب إنشاء حساب';
+}
+function cmReqSub(x){
+  if(x.kind==='school')return 'المدرسة: '+x.name+' · المدير: '+x.manager+' · هاتف: '+x.phone+' · الخطة المطلوبة: '+cmPlanLab(x.plan);
+  if(x.kind==='plan')return 'المدرسة: '+x.name+' · من '+x.fromPlan+' إلى '+cmPlanLab(x.plan)+' · هاتف: '+(x.phone||'');
+  return 'الاسم: '+x.name+' · الصفة: '+({teacher:'معلم',student:'طالب',parent:'ولي أمر'}[x.role]||x.role)+' · هاتف: '+x.phone+' · المدرسة: '+(x.school||'');
+}
+SCR.cm.appr=function(){
+  if(!cmGuiard())return cmGuardPage();
+  var cloudHtml='';
+  if(cmIsCloud()&&window.SS.providerRequestsHTML)cloudHtml=window.SS.providerRequestsHTML();
+  var pend=(DB.cmreq||[]).filter(function(x){return x.status==='pending';}).slice().reverse();
+  var done=(DB.cmreq||[]).filter(function(x){return x.status!=='pending';}).slice().reverse().slice(0,10);
+  var listHtml=pend.length?items(pend.map(function(x){
+    var wl=waLink(waNorm(x.phone||''),'مرحبًا، معك فريق Creative Media — بخصوص طلبك في Smart School.');
+    return item(h(cmReqLabel(x))+' — '+h(x.name),h(cmReqSub(x))+' · '+dStr(x.d),
+      '<span class="st-btns"><button type="button" data-a="cmreq_dec" data-ok="1" data-id="'+x.id+'">قبول</button>'
+      +'<button type="button" data-a="cmreq_dec" data-ok="0" data-id="'+x.id+'">رفض</button>'
+      +(wl?'<a class="btn ghost" href="'+wl+'" target="_blank" rel="noopener">واتساب</a>':'')+'</span>');
+  })):empty('لا توجد طلبات معلّقة.');
+  var doneHtml=done.length?items(done.map(function(x){return item(h(cmReqLabel(x))+' — '+h(x.name),h(cmReqSub(x)),pill(x.status==='approved'?'مقبول':'مرفوض',x.status==='approved'?'ok':'bad'));}) ):empty('لا قرارات سابقة بعد.');
+  return page('طلبات تحتاج قرارًا','صندوق موحّد: تسجيل مدارس جديدة + ترقيات خطط + طلبات حسابات — قبول/رفض بضغطة، مع إشعار لصاحب الطلب وسجل نشاط.',
+    cmModeNote()+cloudHtml+sec('معلّقة الآن ('+pend.length+')',listHtml)+sec('قرارات سابقة',doneHtml),'home');
+};
+ACT.cmreq_dec=function(el){
+  if(!cmGuiard())return;
+  var id=el.dataset.id,ok=el.dataset.ok==='1',x=null,i;
+  for(i=0;i<(DB.cmreq||[]).length;i++){if(DB.cmreq[i].id===id){x=DB.cmreq[i];break;}}
+  if(!x||x.status!=='pending'){toast('لم يتم العثور على الطلب أو سبق البت فيه.');return;}
+  x.status=ok?'approved':'rejected';
+  var note=x.kind==='school'?'تسجيل المدرسة':x.kind==='plan'?'ترقية الخطة':'إنشاء الحساب';
+  if(ok){
+    if(x.kind==='school'){
+      DB.cmsch.push({id:'m'+Date.now().toString(36)+x.id,name:x.name,plan:x.plan,pay:x.plan==='trial'?'مسدد':'متأخر',on:true,mphone:x.phone,manager:x.manager});
+      DB.cmusers.push({id:'u'+x.id,school:x.name,name:x.manager,phone:x.phone,plan:x.plan,status:'active',d:NOW,ts:x.ts});
+    }else if(x.kind==='plan'){
+      var s=cmSchoolById(x.schoolId);if(s){s.plan=x.plan;}
+    }else{
+      DB.cmusers.push({id:'u'+x.id,school:x.school||'',name:x.name,phone:x.phone,plan:'basic',status:'active',d:NOW,ts:x.ts});
+    }
+  }else if(x.kind==='account'){
+    DB.cmusers.push({id:'u'+x.id,school:x.school||'',name:x.name,phone:x.phone,plan:'basic',status:'rejected',d:NOW,ts:x.ts});
+  }
+  cmOps((ok?'قبول ':'رفض ')+note+': '+x.name);
+  try{nfSend({kind:'manual',t:(ok?'تم قبول طلبك':'لم يُقبل طلبك'),tpl:(ok?'تم قبول ':'لم يتم قبول ')+note+' ('+x.name+'). '+(ok?'يمكنك الدخول الآن إلى Smart School.':'تواصل مع فريق Creative Media عبر واتساب لمزيد من التفاصيل.'),recs:[{u:'adm',r:'admin',n:x.manager||x.name}]});}catch(e){}
+  save();toast(ok?'✅ قُبِل الطلب — وصل صاحبُه إشعار داخل التطبيق':'رُفض الطلب — وصل صاحبُه إشعار بالرفض');render();
+};
+
+/* --- 3) إرسال إشعارات (بث مزود الخدمة) --- */
+SCR.cm.send=function(){
+  if(!cmGuiard())return cmGuardPage();
+  var schools=DB.cmsch||[];
+  var form='<form class="card" data-f="cm_bcast"><h2>بث إشعار لمدراء المدارس</h2>'
+    +fld('الجمهور',sel('aud',[['all','كل المدارس'],['trial','الخطة التجريبية'],['basic','الخطة الأساسية'],['advanced','الخطة المتقدمة'],['one','مدرسة واحدة…']],'all'))
+    +'<div id="cm-bc-school">'+fld('المدرسة',sel('sid',schools.map(function(s){return [s.id,s.name];}),schools.length?schools[0].id:''))+'</div>'
+    +fld('عنوان الإشعار','<input class="in" name="t" required maxlength="100" placeholder="مثال: عرض خاص — خصم 20% على الخطة المتقدمة">')
+    +fld('نص الإشعار','<textarea class="in" name="body" rows="3" maxlength="600" required>يسعدنا إخباركم بأن Smart School أضافت ميزات جديدة: ألعاب تعليمية، إشعارات واتساب، وتقارير متقدمة. ترقّوا خطتكم الآن!</textarea>')
+    +fld('رابط (اختياري)','<input class="in" name="link" dir="ltr" maxlength="200" placeholder="https://...">')
+    +btn('إرسال الإشعار الآن','type="submit"','block')+'</form>';
+  var hist=DB.cmbc||[];
+  var hHtml=hist.length?tbl(['الإشعار','الجمهور','مستلمون','التاريخ'],hist.slice().reverse().slice(0,15).map(function(b){return [h(b.t),h(b.audLabel),b.n,dStr(b.d)];})):empty('لا بث سابق — أرسل أول إشعار من النموذج أعلاه.');
+  return page('إرسال إشعارات','إشعارات مزود الخدمة تصل إلى مدراء المدارس داخل التطبيق (جرس الإشعارات) مع سجل كامل.',
+    cmModeNote()+form+sec('سجل البث المُرسل',hHtml),'home');
+};
+FORM.cm_bcast=function(f){
+  if(!cmGuiard())return;
+  var aud=f.aud.value,t=f.t.value.trim(),body=f.body.value.trim(),link=f.link.value.trim();
+  if(!t||!body){toast('أدخل العنوان والنص.');return;}
+  var schools=DB.cmsch||[],targets=[],audLabel='';
+  if(aud==='one'){var s=cmSchoolById(f.sid.value);if(s){targets=[s];audLabel='مدرسة: '+s.name;}}
+  else if(aud==='all'){targets=schools;audLabel='كل المدارس';}
+  else{targets=schools.filter(function(x){return x.plan===aud;});audLabel='الخطة: '+cmPlanLab(aud);}
+  if(!targets.length){toast('لا مدارس ضمن هذا الجمهور.');return;}
+  var fullBody=body+(link?'\nرابط: '+link:'');
+  var recs=[];
+  targets.forEach(function(s){recs.push({u:'adm',r:'admin',n:(s.manager||s.name)});});
+  var lg=null;
+  try{lg=nfSend({kind:'manual',t:t,tpl:fullBody,recs:recs});}catch(e){}
+  DB.cmbc.push({id:'bc'+Date.now().toString(36),t:t,aud:audLabel,body:fullBody,n:recs.length,d:NOW,ts:Date.now()});
+  cmOps('بث إشعار «'+t+'» إلى '+recs.length+' مدير ('+audLabel+')');
+  save();toast('✅ أُرسل الإشعار إلى '+recs.length+' مدير مدرسة — سيُرى في جرس الإشعارات');render();
+};
+
+/* --- 4) العروض والباقات + التنزيل --- */
+var CM_OFFERS=[
+  {code:'trial',name:'الخطة التجريبية',price:'مجانية — 30 يومًا',feats:'حتى 30 طالبًا · الحضور والغياب · الدرجات · الرسوم · إشعارات أساسية · تجربة كل شيء قبل الشراء'},
+  {code:'basic',name:'الخطة الأساسية',price:'15,000 ر.ي / شهريًا',feats:'طلاب بلا حد عملي · فصول ومواد بلا حدود · الحضور والدرجات والرسوم · إشعارات تلقائية + واتساب · استيراد/تصدير Excel · نسخ احتياطي كامل · تقارير المستحقات'},
+  {code:'advanced',name:'الخطة المتقدمة',price:'30,000 ر.ي / شهريًا',feats:'كل مزايا الأساسية + الألعاب التعليمية (6 قوالب) · تحضير دروس باعتماد المشرف · صلاحيات دقيقة (وكيل/مشرف فصل) · تقارير متقدمة وأداء المعلمين · أولوية الدعم الفني'}
+];
+function cmOfferText(){
+  return 'Smart School — نظام إدارة المدارس\n'+CM_OFFERS.map(function(o){return '• '+o.name+': '+o.price+'\n  '+o.feats;}).join('\n')+'\nللاشتراك أو الترقية: واتساب Creative Media 967773201030';
+}
+SCR.cm.offers=function(){
+  if(!cmGuiard())return cmGuardPage();
+  var rows=CM_OFFERS.map(function(o){return [h(o.name),h(o.price),h(o.feats)];});
+  var wa='https://wa.me/967773201030?text='+encodeURIComponent('مرحبًا، أريد الاستفسار عن خطط اشتراك Smart School.');
+  var ot=cmOfferText();
+  return page('العروض والباقات','جدول العروض الحالي — نزّله PDF أو Excel أو انسخ نصه وشاركه مع المدارس.',
+    cmModeNote()
+    +card('',tbl(['الباقة','السعر','أبرز المزايا'],rows))
+    +'<div class="btn-row noprint"><a class="btn block" href="'+wa+'" target="_blank" rel="noopener">طلب عبر واتساب Creative Media</a></div>'
+    +fld('نص العرض (جاهز للنسخ والمشاركة)','<textarea class="in" readonly rows="6" id="cm-offer-txt">'+h(ot)+'</textarea>')
+    +'<div class="btn-row noprint">'+btn('نسخ نص العرض','data-a="cm_offers_copy"')+btn('تقرير المدارس والاشتراكات','data-a="go" data-r="subs"','ghost')+'</div>'
+    +'<p class=\"small\">زرّا «تصدير PDF» و«تصدير Excel» في أعلى الصفحة ينزّلان جدول العروض هذا.</p>','home');
+};
+ACT.cm_offers_copy=function(){
+  var ta=document.getElementById('cm-offer-txt');
+  var txt=ta?ta.value:cmOfferText();
+  function done(){toast('✅ نُسخ نص العرض — الصقه في واتساب أو أي مكان');}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback();});}
+  else fallback();
+  function fallback(){if(ta){ta.focus();ta.select();try{document.execCommand('copy');done();}catch(e){toast('انسخ النص يدويًا من الحقل.');}}else toast('انسخ النص يدويًا.');}
+};
+
+/* --- 5) سجل عمليات مزود الخدمة --- */
+SCR.cm.log=function(){
+  if(!cmGuiard())return cmGuardPage();
+  var ops=(DB.ops||[]).filter(function(o){return o.t==='مزود الخدمة';}).slice().reverse().slice(0,40);
+  var bc=(DB.cmbc||[]).slice().reverse().slice(0,10);
+  return page('سجل عمليات مزود الخدمة','كل قراراتك هنا: تفعيل/إيقاف، سداد، إضافة مدير، قبول/رفض طلبات، وبث إشعارات.',
+    cmModeNote()
+    +'<div class="btn-row noprint">'+btn('إيقاف سريع: كل متأخرة السداد','data-a="cms_suspend_late"','ghost')+'</div>'
+    +(ops.length?tbl(['الإجراء','التاريخ'],ops.map(function(o){return [h(o.body),dStr(o.d)];})):empty('لا عمليات بعد.'))
+    +sec('بث الإشعارات المُرسل',bc.length?tbl(['العنوان','الجمهور','التاريخ'],bc.map(function(b){return [h(b.t),h(b.audLabel),dStr(b.d)];})):empty('لا بث بعد.'))
+    ,'home');
+};
 
 SCR.admin.report=function(){
   var rows=DB.cl.map(function(c){
@@ -4606,8 +4814,65 @@ boot();
       loadSchoolUsers();
     }).catch(function(e){ status('⚠️ تعذّر الحفظ: '+String(e&&e.message||e)); });
   }
+  /* ===== لوحة مزود الخدمة (super_admin فقط — دوال provider_* في schema.sql تحديث 4) ===== */
+  function providerRequestsHTML(){
+    return '<section class="card"><h2>طلبات حقيقية من قاعدة البيانات</h2>'
+      + '<div class="btn-row"><button type="button" class="btn block" data-ss="provider-load">جلب الطلبات المعلّقة</button></div>'
+      + '<div id="ss-provider-list"><p class="lead">اضغط «جلب الطلبات المعلّقة» لعرض الاشتراكات المعلّقة وطلبات الحسابات المعلّقة من كل المدارس.</p></div></section>';
+  }
+  function renderProviderList(list){
+    var root=document.getElementById('ss-provider-list');if(!root)return;
+    if(!list||!list.length){root.innerHTML='<p class="empty">لا توجد طلبات معلّقة حاليًا.</p>';return;}
+    root.innerHTML='<div class="items">'+list.map(function(x){
+      return '<div class="item"><span><b>'+esc(x.kind_label||x.kind)+'</b><small>'+esc(x.detail||'')+(x.school_name?' · '+esc(x.school_name):'')+(x.person_name?' · '+esc(x.person_name):'')+(x.phone?' · '+esc(x.phone):'')+'</small></span>'
+      +'<span><button type="button" class="btn" data-ss-pdecide="1" data-kind="'+esc(x.kind)+'" data-ref="'+esc(x.ref_id)+'">قبول</button> '
+      +'<button type="button" class="btn ghost" data-ss-pdecide="0" data-kind="'+esc(x.kind)+'" data-ref="'+esc(x.ref_id)+'">رفض</button></span></div>';
+    }).join('')+'</div>';
+  }
+  function loadProviderPending(){
+    var root=document.getElementById('ss-provider-list');
+    var btn=document.querySelector('[data-ss="provider-load"]');
+    if(!root)return;if(btn)btn.disabled=true;
+    sb.rpc('provider_pending').then(function(r){
+      if(btn)btn.disabled=false;
+      if(r.error){root.innerHTML='<p class="err">تعذّر جلب الطلبات: '+esc(r.error.message)+' — تأكد من تشغيل «تحديث 4» في schema.sql.</p>';return;}
+      renderProviderList(r.data||[]);
+    }).catch(function(e){if(btn)btn.disabled=false;root.innerHTML='<p class="err">تعذّر جلب الطلبات: '+esc(String(e&&e.message||e))+'</p>';});
+  }
+  function createSchoolManagerCloud(o){
+    var doIt=function(){
+      sb.rpc('provider_create_school',{p_school_name:o.sname,p_plan_code:o.plan}).then(function(r){
+        if(r.error){status('⚠️ تعذّر إنشاء المدرسة: '+r.error.message);return;}
+        var schoolId=r.data;
+        var tmp=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+        return tmp.auth.signUp({email:authEmail(o.phone),password:o.pw}).then(function(su){
+          if(su.error){status('⚠️ أُنشئت المدرسة لكن تعذّر إنشاء حساب المدير: '+su.error.message);return;}
+          var uid=su.data&&su.data.user?su.data.user.id:null;
+          if(!uid){status('⚠️ أُنشئت المدرسة لكن لم يُرجع معرّف المدير — جرّب مرة أخرى.');return;}
+          return sb.from('profiles').insert({id:uid,school_id:schoolId,full_name:o.mname,phone:o.phone,role:'admin'}).then(function(ins){
+            if(ins.error){status('⚠️ أُنشئ الحساب لكن تعذّر ربط الملف: '+ins.error.message);return;}
+            sb.from('notifications').insert({school_id:schoolId,user_id:uid,title:'أهلاً بك في Smart School',body:'تم إنشاء حساب مدير مدرستك. دخولك برقم هاتفك وكلمة المرور التي سلّمها لك فريق Creative Media.'}).then(function(){},function(){});
+            status('✅ أُنشئت المدرسة «'+o.sname+'» وحساب مديرها بنجاح (سحابي).');
+          });
+        });
+      }).catch(function(e){status('⚠️ تعذّر إنشاء المدرسة: '+String(e&&e.message||e));});
+    };
+    if(window.confirm)doIt();else doIt();
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target:null;if(!t)return;
+    var lb=t.closest('[data-ss="provider-load"]');if(lb){loadProviderPending();return;}
+    var db2=t.closest('[data-ss-pdecide]');if(!db2)return;
+    var approve=db2.getAttribute('data-ss-pdecide')==='1';
+    db2.disabled=true;
+    sb.rpc('provider_decide',{p_kind:db2.getAttribute('data-kind'),p_ref:db2.getAttribute('data-ref'),p_approve:approve}).then(function(r){
+      if(r.error){status('⚠️ تعذّر القرار: '+r.error.message);return;}
+      status(approve?'✅ قُبِل الطلب.':'رُفض الطلب.');
+      loadProviderPending();
+    }).catch(function(e){status('⚠️ تعذّر تنفيذ القرار: '+String(e&&e.message||e));});
+  });
   window.SS = {configured: true, createAccount: createAccount, loginPhone: loginPhone, submitSelfReg: submitSelfReg, normPhone: normPhone, authEmail: authEmail,
-    schoolId: function(){ return SCHOOL; }, requestsHTML: requestsHTML, usersHTML: usersHTML};
+    schoolId: function(){ return SCHOOL; }, requestsHTML: requestsHTML, usersHTML: usersHTML, providerRequestsHTML: providerRequestsHTML, createSchoolManagerCloud: createSchoolManagerCloud};
   function renderPendingList(list){
     var root = document.getElementById('ss-pending-list');
     if(!root) return;
