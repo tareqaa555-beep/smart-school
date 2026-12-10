@@ -295,6 +295,8 @@ h1{padding-inline-start:.65rem;border-inline-start:5px solid var(--gold-hi);bord
 .barrow b{flex:none;min-width:76px;text-align:end;font-variant-numeric:tabular-nums}
 </style>
 <meta name="theme-color" content="#1F5FA8">
+<script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
@@ -3096,5 +3098,58 @@ boot();
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+
+<script>
+/* ===== Smart School: وضع السحابة (Supabase) — اختياري =====
+   بدون SUPABASE_URL/ANON_KEY حقيقيين يبقى التطبيق تجريبيًا محليًا كما هو.
+   مع الإعداد: تسجيل دخول حقيقي + مزامنة لقطة الحالة إلى جدول app_state. */
+(function(){
+  var CFG_OK = window.SUPABASE_URL && window.SUPABASE_ANON_KEY &&
+    /^https:\/\//.test(window.SUPABASE_URL) && window.SUPABASE_ANON_KEY.length > 20 &&
+    window.supabase && window.supabase.createClient;
+  var bar = document.createElement('div');
+  bar.id = 'ss-cloud-bar';
+  bar.style.cssText = 'position:fixed;bottom:0;right:0;left:0;z-index:50;display:flex;gap:.5rem;align-items:center;justify-content:center;padding:.45rem .75rem;background:rgba(31,95,168,.96);color:#fff;font-size:.85rem';
+  document.body.appendChild(bar);
+  if(!CFG_OK){
+    bar.innerHTML = '<span>وضع تجريبي محلي — لم تُضبط قاعدة البيانات السحابية بعد</span>';
+    return;
+  }
+  var sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+  var SCHOOL = '00000000-0000-0000-0000-000000000001';
+  function status(t){ bar.innerHTML = '<span>'+t+'</span>'; }
+  function push(){
+    sb.auth.getSession().then(function(r){
+      if(!r.data.session) return;
+      sb.from('app_state').upsert({school_id: SCHOOL, data: DB, updated_at: new Date().toISOString()})
+        .then(function(){ status('☁️ متصل بالسحابة — البيانات محفوظة'); });
+    });
+  }
+  function pull(){
+    sb.auth.getSession().then(function(r){
+      if(!r.data.session) return;
+      sb.from('app_state').select('data').eq('school_id', SCHOOL).maybeSingle().then(function(res){
+        if(res.data && res.data.data){ DB = res.data.data; try{ LS.set(KEY, JSON.stringify(DB)); }catch(e){} render(); }
+      });
+    });
+  }
+  var _save = save;
+  save = function(){ _save(); push(); };
+  function login(){
+    var em = prompt('بريد الدخول السحابي:');
+    if(!em) return;
+    var pw = prompt('كلمة المرور:');
+    if(!pw) return;
+    sb.auth.signInWithPassword({email: em, password: pw}).then(function(r){
+      if(r.error){ status('⚠️ تعذّر الدخول: ' + r.error.message); return; }
+      pull();
+      status('☁️ تم الدخول — جارٍ تحميل البيانات…');
+    });
+  }
+  bar.innerHTML = '<button id="ss-cloud-login" style="background:#fff;color:#1F5FA8;border:0;border-radius:8px;padding:.35rem .9rem;font-weight:700;cursor:pointer">دخول سحابي</button><span>وضع السحابة مفعّل</span>';
+  document.getElementById('ss-cloud-login').addEventListener('click', login);
+  sb.auth.getSession().then(function(r){ if(r.data.session){ pull(); status('☁️ متصل بالسحابة'); } });
+})();
+</script>
 </body>
 </html>
