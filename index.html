@@ -429,11 +429,11 @@ var SCR={parent:{},teacher:{},admin:{},student:{},cm:{}};
 var ACT={},FORM={};
 var RT='home';
 var NAVS={
- parent:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'النتائج',i:'book'},{r:'att',l:'الحضور',i:'check'},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt']},{r:'more',l:'المزيد',i:'dots',sub:['tt','hw','msgs','thread','newmsg','notif','profile','report','honor','cal','bus','rate','games','gres']}],
- teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','gapprove','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres']}],
- admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','importdata','slides']}],
- student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres']}],
- cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'}]
+ parent:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'النتائج',i:'book'},{r:'att',l:'الحضور',i:'check'},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt']},{r:'more',l:'المزيد',i:'dots',sub:['tt','hw','msgs','thread','newmsg','notif','profile','report','honor','cal','bus','rate','games','gres','ai']}],
+ teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','gapprove','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres','ai']}],
+ admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','importdata','slides','ai']}],
+ student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres','ai']}],
+ cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'}]
 };
 var EXTRA='.accts button.card{width:100%;text-align:inherit;cursor:pointer;color:var(--ink);font:inherit;background:var(--surface)}'
 +'.accts .card b{font-size:1.05rem}.fld{display:grid;gap:.3rem;margin:.6rem 0}.fld>span{font-weight:700;font-size:.95rem}'
@@ -552,6 +552,11 @@ function load(){
   DB.cmsch=DB.cmsch||[{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}];
   DB.cmusers=DB.cmusers||[];
   DB.cmbc=DB.cmbc||[];
+  DB.cmAI=DB.cmAI||{on:true,provider:'gemini',apiKey:'',model:'gemini-2.0-flash'};
+  DB.planPerm=DB.planPerm||JSON.parse(JSON.stringify(PLAN_PERM_DEFAULT));
+  DB.aiLog=DB.aiLog||[];
+  if(DB.aiOn===undefined)DB.aiOn=true;
+  (DB.cmsch||[]).forEach(function(x){if(x.aiOn===undefined)x.aiOn=canAIPlan(x.plan)?true:false;});
   if(!DB.cmreq){DB.cmreq=[
     {id:'mr1',kind:'school',name:'مدارس المستقبل الحديثة',manager:'عبدالله الحاشدي',phone:'777222333',plan:'متقدمة',status:'pending',d:'2026-12-09',ts:1765123200000},
     {id:'mr2',kind:'plan',schoolId:'m2',name:'مدارس البيان الحديثة',fromPlan:'أساسية',plan:'advanced',phone:'777333444',status:'pending',d:'2026-12-10',ts:1765209600000},
@@ -800,7 +805,7 @@ function shell(body){
     +'<div class="hd-act"><button class="ib" data-a="theme" aria-label="تبديل الوضع" title="تبديل الوضع">'+ico(isDark()?'sun':'moon')+'</button>'
     +'<button class="ib" data-a="logout" aria-label="خروج" title="خروج">'+ico('out')+'</button>'
     +'<button class="ib bell" data-a="go" data-r="notif" aria-label="الإشعارات" title="الإشعارات">'+ico('bell')+(bellCount()?'<span class="bdg">'+bellCount()+'</span>':'')+'</button></div></header>';
-  var bn='<nav class="bnav" aria-label="القائمة">'+nav.map(function(n){
+  var bn='<nav class="bnav" aria-label="القائمة">'+nav.filter(function(n){return !(n.r==='ai'&&ME.role!=='cm'&&!aiEnabled());}).map(function(n){
     var on=n.r===RT||(n.sub&&n.sub.indexOf(RT)>-1);
     return '<a href="#" data-a="go" data-r="'+n.r+'"'+(on?' class="on" aria-current="page"':'')+'>'+ico(n.i)+'<span>'+n.l+'</span></a>';
   }).join('')+'</nav>';
@@ -1945,6 +1950,7 @@ function expTablesHTML(sets){
   }).join('');
 }
 ACT.exp_xls=function(){
+  if(!isCm()&&ME&&!hasPerm('export')){toast('التصدير خاص بباقة برو والشراء الكامل — رقِّ خطتك أولاً.');return;}
   var sets=expCollect();
   if(!sets.length){toast('لا توجد بيانات قابلة للتصدير في هذه الشاشة.');return;}
   var html='<html xmlns:x="urn:schemas-microsoft-com:office:excel" dir="rtl" lang="ar"><head><meta charset="utf-8"><title>'+h(expTitle())+'</title></head><body>'
@@ -1960,6 +1966,7 @@ ACT.exp_xls=function(){
   toast('تم تنزيل Excel: '+expFileName('xls'));
 };
 ACT.exp_pdf=function(){
+  if(!isCm()&&ME&&!hasPerm('export')){toast('التصدير خاص بباقة برو والشراء الكامل — رقِّ خطتك أولاً.');return;}
   var sets=expCollect();
   if(!sets.length){toast('لا توجد بيانات قابلة للتصدير في هذه الشاشة.');return;}
   toast('جارٍ تجهيز PDF - اختر "حفظ كـ PDF" في نافذة الطباعة.');
@@ -2227,6 +2234,7 @@ function impWizardHTML(){
   return out;
 }
 SCR.admin.importdata=function(){
+  if(!hasPerm('import'))return page('استيراد البيانات','استيراد Excel خاص بباقة برو والشراء الكامل.',aiUpgradeHTML('import'),'more');
   return page('استيراد البيانات','معالج الاستيراد من ملفات المحاسب والأنظمة الأخرى — معاينة وربط أعمدة وفحص قبل الإدخال.',''+impWizardHTML(),'more');
 };
 SCR.admin.more=function(){
@@ -2252,9 +2260,14 @@ SCR.admin.settings=function(){
     return '<button class="chip'+(br===x[0]?' on':'')+'" data-a="brand" data-v="'+x[0]+'">'+x[1]+'</button>';
   }).join('');
   var idn0=DB.cfg.identity||{logo:'',slogan:'',phone:'',whatsapp:'',email:'',website:'',facebook:'',x:'',instagram:'',youtube:'',telegram:''};
+  var idOk=hasPerm('identity');
+  var idLock=idOk?'':'<section class="card"><h2>هوية المدرسة</h2>'+aiUpgradeHTML('identity')+'</section>';
+  var idForm=idOk?'<form class="card" data-f="cfgidentity"><h2>هوية المدرسة</h2>':'';
+  var walletSec=hasPerm('wallets')?'<form class="card" data-f="wallet"><h2>محافظ التحويل (هوية دفع ولي الأمر)</h2>':'<section class="card"><h2>محافظ التحويل</h2>'+aiUpgradeHTML('wallets')+'</section>';
+  var backupSec=hasPerm('backup')?'':'<section class="card"><h2>النسخ الاحتياطي</h2>'+aiUpgradeHTML('backup')+'</section>';
+  var backupOn=hasPerm('backup');
   return page('إعدادات المدرسة','بيانات المدرسة الأساسية والتخصيص والاشتراك.',
-    '<form class="card" data-f="cfgidentity"><h2>هوية المدرسة</h2>'
-    +'<p class="id-note">الشعار والعبارة وبيانات التواصل تظهر فقط لمستخدمي مدرستك (المدير والمعلمون وأولياء الأمور والطلاب)، ولا تظهر للمدارس الأخرى ولا في صفحة الدخول العامة ولا في لوحة مزود الخدمة.</p>'
+    idLock+(idOk?(idForm+'<p class="id-note">الشعار والعبارة وبيانات التواصل تظهر فقط لمستخدمي مدرستك (المدير والمعلمون وأولياء الأمور والطلاب)، ولا تظهر للمدارس الأخرى ولا في صفحة الدخول العامة ولا في لوحة مزود الخدمة.</p>'
     +fld('الشعار الحالي','<div class="row"><img class="id-logo-prev" id="id-logo-preview" src="'+(idn0.logo?h(idn0.logo):LOGO_SVG_ICON())+'" alt="معاينة الشعار"></div><p class="id-note">ارفع صورة شعار (PNG/JPG/WebP، الأفضل مربعة 512×512) أو الصق رابطها في الحقل التالي.</p>')
     +'<label class="fld"><span>رفع شعار من الجهاز</span><input class="in" type="file" name="logofile" accept="image/png,image/jpeg,image/webp" data-c="logo_pick"></label>'
     +fld('رابط الشعار (أو يُملأ تلقائيًا عند الرفع)','<input class="in" name="logourl" dir="ltr" placeholder="https://..." value="'+(idn0.logo?h(idn0.logo):'')+'">')
@@ -2270,7 +2283,7 @@ SCR.admin.settings=function(){
     +fld('إنستغرام','<input class="in" name="instagram" dir="ltr" placeholder="https://instagram.com/school" value="'+h(idn0.instagram||'')+'">')
     +fld('يوتيوب','<input class="in" name="youtube" dir="ltr" placeholder="https://youtube.com/@school" value="'+h(idn0.youtube||'')+'">')
     +fld('تيليجرام','<input class="in" name="telegram" dir="ltr" placeholder="https://t.me/school" value="'+h(idn0.telegram||'')+'">')
-    +btn('حفظ الهوية','type="submit"','block')+'</form>'
+    +btn('حفظ الهوية','type="submit"','block')+'</form>'):'')
     +'<form class="card" data-f="cfgschool"><h2>بيانات المدرسة</h2>'
     +'<label class="check" style="margin:.4rem 0"><input type="checkbox" name="waon"'+((DB.cfg.waOn===false)?'':' checked')+'> تفعيل إرسال واتساب (روابط wa.me بأرقام المستلمين)</label>'
     +fld('اسم المدرسة','<input class="in" name="sname" maxlength="60" value="'+h(cfg.name)+'">')
@@ -2282,10 +2295,11 @@ SCR.admin.settings=function(){
     +'<form class="card" data-f="cfgsubj"><h2>مادة جديدة</h2>'
     +fld('اسم المادة','<input class="in" name="sname2" maxlength="40" placeholder="مثال: التربية البدنية">')
     +btn('إضافة المادة','type="submit"','block ghost')+'</form>'
-    +'<form class="card" data-f="wallet"><h2>محافظ التحويل (هوية دفع ولي الأمر)</h2>'
-    +'<p class="small">أرقام محافظ المدرسة التي يستقبل عليها ولي الأمر التحويلات: جيب، ون كاش، فلوسي، محفظتي. تظهر المحافظ المفعّلة فقط في شاشة الرسوم لولي الأمر.</p>'
-    +walletSettingsHTML()+'</form>'
-    +'<section class="card"><h2>النسخ الاحتياطي واستعادة البيانات</h2>'
+    +walletSec
+    +(hasPerm('wallets')?('<p class="small">أرقام محافظ المدرسة التي يستقبل عليها ولي الأمر التحويلات: جيب، ون كاش، فلوسي، محفظتي. تظهر المحافظ المفعّلة فقط في شاشة الرسوم لولي الأمر.</p>'+walletSettingsHTML()+'</form>'):'')
+    +backupSec
+    +(backupOn?'<section class="card"><h2>النسخ الاحتياطي واستعادة البيانات</h2>':'')
+    +(backupOn?'':'<section style="display:none"><h2>النسخ الاحتياطي واستعادة البيانات</h2>')
     +'<p class="small">تنزيل نسخة كاملة بضغطة واحدة: الطلاب والفصول والمعلمون وأولياء الأمور والحضور والغياب والدرجات والرسوم والمدفوعات وطلبات الدفع والمستخدمون والأدوار والصلاحيات وهوية المدرسة والمحافظ والإشعارات — ملف JSON واحد. الاستعادة تستبدل بيانات هذا الجهاز بالكامل، وفي الوضع السحابي تُرفع إلى لقطة مدرستك فقط (محدودة بمدرستك). تصدير Excel/PDF موجود في أعلى كل شاشة؛ هذه النسخة للنسخ الكامل والاستعادة.</p>'
     +'<div class="btn-row"><button type="button" class="btn block" data-a="backup_export">تنزيل نسخة كاملة (JSON)</button></div>'
     +'<label class="fld"><span>استعادة من ملف نسخ احتياطي</span><input class="in" type="file" name="backupfile" accept="application/json,.json" data-c="backup_import"></label>'
@@ -2309,6 +2323,7 @@ function backupSummaryHTML(){
     +'<button type="button" class="btn ghost" data-a="backup_cancel">إلغاء</button></div>';
 }
 ACT.backup_export=function(){
+  if(!hasPerm('backup')){toast('النسخ الاحتياطي خاص بباقة برو والشراء الكامل.');return;}
   var snap={app:'smart-school',v:2,exported_at:new Date().toISOString(),school:(DB.cfg&&DB.cfg.name)||'Smart School',data:DB};
   var blob=new Blob([JSON.stringify(snap,null,2)],{type:'application/json'});
   var a=document.createElement('a');
@@ -2333,6 +2348,7 @@ ACT.backup_import=function(inp){
   rd.readAsText(file);
 };
 ACT.backup_confirm=function(){
+  if(!hasPerm('backup')){toast('النسخ الاحتياطي خاص بباقة برو والشراء الكامل.');return;}
   var snap=UI.backup;if(!snap||!snap.data){toast('لا توجد نسخة جاهزة.');return;}
   DB=snap.data;DB.v=2;
   DB.cfg=DB.cfg||{name:'Smart School',fees:{'الرابع':150000,'الخامس':160000,'السادس':180000}};
@@ -2388,6 +2404,7 @@ FORM.cfgschool=function(f){
 };
 function normUrl(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\//i.test(v))return v;return 'https://'+v;}
 FORM.cfgidentity=function(f){
+  if(!hasPerm('identity')){toast('هوية المدرسة خاصة بباقة برو والشراء الكامل.');return;}
   var logo=String(f.logourl.value||'').trim();
   if(logo&&!/^(https?:\/\/|data:image\/)/.test(logo)){toast('رابط الشعار غير صحيح — استخدم رابط https أو ارفع صورة.');return;}
   if(logo&&logo.length>1200000){toast('حجم الشعار كبير — استخدم صورة أصغر.');return;}
@@ -2450,6 +2467,7 @@ ACT.brand=function(el){LS.set('smart-school-brand',el.dataset.v);document.docume
 
 /* --- visual reports --- */
 SCR.admin.reports=function(){
+  if(!hasPerm('reports'))return page('التقارير المرئية','التقارير المتقدمة خاصة بباقة برو والشراء الكامل.',aiUpgradeHTML('reports'),'more');
   var byM={},mx=0;
   Object.keys(DB.fe).forEach(function(sid){(DB.fe[sid].pay||[]).forEach(function(p){var m=p.d.slice(0,7);byM[m]=(byM[m]||0)+p.a;if(byM[m]>mx)mx=byM[m];});});
   var months=Object.keys(byM).sort();
@@ -2597,6 +2615,7 @@ function slideFormHTML(){
     +'<div class="btn-row"><button type="button" class="btn ghost" data-a="slide_new">إلغاء / شريحة جديدة</button></div></form>';
 }
 SCR.admin.slides=function(){
+  if(!hasPerm('slides'))return page('شرائح الإعلانات','إدارة السلايدات خاصة بباقة برو والشراء الكامل كما ضبطها مزود الخدمة.',aiUpgradeHTML('slides'),'more');
   if(!can('slides.manage')) return page('شرائح الإعلانات','',empty('ليس لديك صلاحية إدارة شرائح الإعلانات. اطلب من مدير المدرسة إضافة صلاحية «إدارة شرائح الإعلانات» لك من شاشة ترقية المستخدمين.'),'more');
   return page('شرائح الإعلانات','شرائح بانرات الرئيسية بكل ترتيبها: تعديل، حذف، تقديم/تأخير، تفعيل/إيقاف. تُحفظ في بيانات مدرستك فقط وتظهر لمستخدمي مدرستك في الرئيسية. الإيقاف الكامل لكل الشرائح يخفي البانر.',''+sec('الشرائح الحالية',slideListHTML())+sec('إضافة / تعديل',slideFormHTML()),'more');
 };
@@ -2970,6 +2989,267 @@ SCR.cm.log=function(){
     +sec('بث الإشعارات المُرسل',bc.length?tbl(['العنوان','الجمهور','التاريخ'],bc.map(function(b){return [h(b.t),h(b.audLabel),dStr(b.d)];})):empty('لا بث بعد.'))
     ,'home');
 };
+
+/* ===== المساعد الذكي Gemini + مصفوفة صلاحيات الباقات (برو فأعلى فقط للذكاء) ===== */
+/* AI-TEST-START */
+var PLAN_PERM_DEFAULT={
+ trial:{students:1,attendance:1,grades:1,fees:1,wallets:0,games:0,identity:0,reports:0,slides:1,wa:1,import:0,export:1,backup:0,accounts:1,ai:0,unlim:0},
+ basic:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:0,reports:0,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:0,unlim:0},
+ advanced:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1},
+ full:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1}
+};
+var PERM_DEFS=[
+ {k:'students',t:'إدارة الطلاب والفصول'},{k:'attendance',t:'الحضور والغياب'},{k:'grades',t:'الدرجات والنتائج'},
+ {k:'fees',t:'الرسوم والأقساط'},{k:'wallets',t:'المحافظ الإلكترونية (جيب، ون كاش، فلوسي، محفظتي)'},
+ {k:'games',t:'الألعاب التعليمية'},{k:'identity',t:'هوية المدرسة (شعار وعبارة وتواصل)'},
+ {k:'reports',t:'التقارير المتقدمة'},{k:'slides',t:'إدارة السلايدات الإعلانية'},{k:'wa',t:'إرسال واتساب'},
+ {k:'import',t:'استيراد Excel / CSV'},{k:'export',t:'تصدير PDF / Excel'},{k:'backup',t:'النسخ الاحتياطي الكامل'},
+ {k:'accounts',t:'إنشاء الحسابات والترقية'},{k:'ai',t:'مساعد الذكاء الاصطناعي (برو فأعلى فقط)'},
+ {k:'unlim',t:'بلا حدود للطلاب والمستخدمين'}
+];
+var PLAN_CODES=[['trial','التجريبية'],['basic','التوفير (الأساسية)'],['advanced','برو (المتقدمة)'],['full','الشراء الكامل']];
+function planPerm(){
+ DB.planPerm=DB.planPerm||JSON.parse(JSON.stringify(PLAN_PERM_DEFAULT));
+ PLAN_CODES.forEach(function(pc){
+  DB.planPerm[pc[0]]=DB.planPerm[pc[0]]||{};
+  var d=PLAN_PERM_DEFAULT[pc[0]];
+  PERM_DEFS.forEach(function(x){ if(DB.planPerm[pc[0]][x.k]===undefined && d[x.k]!==undefined) DB.planPerm[pc[0]][x.k]=d[x.k]; });
+ });
+ return DB.planPerm;
+}
+function normPlan(code){var m={'متقدمة':'advanced','المتقدمة':'advanced','برو':'advanced','أساسية':'basic','الأساسية':'basic','التوفير':'basic','تجريبية':'trial','التجريبية':'trial','الشراء الكامل':'full','full':'full','advanced':'advanced','basic':'basic','trial':'trial'};return m[code]||code||'basic';}
+function planCode(){var s=(DB&&DB.sub)||{plan:'basic'};var p=normPlan(s.plan);return (p==='advanced'||p==='full'||p==='trial')?p:'basic';}
+function planLabel(code){var m={trial:'التجريبية',basic:'التوفير (الأساسية)',advanced:'برو (المتقدمة)',full:'الشراء الكامل'};return m[code]||m.basic;}
+function canAIPlan(code){code=normPlan(code||planCode());return code==='advanced'||code==='full';}
+function hasPerm(k){
+ if(!ME)return false; if(ME.role==='cm')return true;
+ var p=planPerm()[planCode()]; return !!(p&&p[k]);
+}
+function cmAI(){DB.cmAI=DB.cmAI||{on:true,provider:'gemini',apiKey:'',model:'gemini-2.0-flash'};return DB.cmAI;}
+function aiConfigured(){return !!String(cmAI().apiKey||'').trim();}
+function aiEnabled(){
+ if(!ME)return false; if(ME.role==='cm')return true;
+ return canAIPlan() && hasPerm('ai') && !!cmAI().on && DB.aiOn!==false;
+}
+function aiUpgradeHTML(feat){
+ var wa='https://wa.me/967773201030?text='+encodeURIComponent('مرحبًا، أريد ترقية اشتراك مدرستنا في Smart School إلى باقة برو لتفعيل هذه الميزة.');
+ return '<p class="lead">هذه الميزة خاصة بباقة برو (30,000 ر.ي/شهر) وباقة الشراء الكامل. خطتك الحالية: '+planLabel(planCode())+'. رقِّ خطتك لفتحها فورًا.</p>'
+  +'<div class="btn-row"><a class="btn block" href="'+wa+'" target="_blank" rel="noopener">ترقية إلى باقة برو عبر واتساب Creative Media</a></div>'
+  +'<p class="small">المساعد الذكي يعمل عبر Gemini ويُدار مركزيًا من لوحة مزود الخدمة — باقة التوفير لا تشمله أبدًا.</p>';
+}
+function aiCtx(kind){
+ var late=0,paidN=0,absToday=0;
+ try{
+  Object.keys(DB.fe||{}).forEach(function(sid){var fo=feeOf(sid);if(fo.rem>0)late++;else paidN++;});
+  var a=DB.at[NOW]||{};Object.keys(a).forEach(function(sid){if(a[sid]==='a')absToday++;});
+ }catch(e){}
+ var k=null;try{k=curKid();}catch(e){}
+ return {
+  students:(DB.st||[]).length, classes:(DB.cl||[]).length, lateFees:late, absToday:absToday,
+  name:k?k.name:(myName()||''), school:schoolName()
+ };
+}
+function aiLocal(kind,txt){
+ var c=aiCtx(kind),t=String(txt||'').trim(),out='';
+ if(kind==='q'){
+  var sub=t||'المادة';
+  out='بنك أسئلة مقترح عن «'+sub+'» (وضع محلي — قواعد بدون إنترنت، راجع الأسئلة قبل النشر):\n'
+  +'1) ما الفكرة الأساسية في موضوع «'+sub+'»؟ (اختيار من متعدد)\n'
+  +'2) صح/خطأ: «'+sub+'» يعتمد على خطوات متتابعة بينما «'+sub+'» خطوة واحدة. (أيمكن مراجعة كيفية صياغة السؤال مع المعلم)\n'
+  +'3) أكمل الفراغ: تعلمت اليوم أن «'+sub+'» يساعدنا في …\n'
+  +'4) مطابقة: طابق كل مصطلح في «'+sub+'» مع تعريفه.\n'
+  +'أضف هذه الأسئلة من شاشة الألعاب ← إنشاء لعبة، واعرضها على المشرف للاعتماد قبل النشر للطلاب.';
+ } else if(kind==='summary'){
+  out='ملخص تحضير لموضوع «'+(t||'الدرس')+'» (وضع محلي):\n'
+  +'- الهدف: أن يعدد الطالب الفكرة الرئيسية ويطبقها على مثال من بيئته.\n'
+  +'- التهيئة (5 دقائق): سؤال يربط الدرس بالحياة اليومية.\n'
+  +'- العرض (20 دقيقة): ثلاث نقاط مرتبة مع مثالين ونشاط قصير.\n'
+  +'- التطبيق (15 دقيقة): سؤالان قصيران + تصحيح فوري.\n'
+  +'- التقويم: سؤال خروج واحد + واجب بيت قصير. اربطه بتحضير الدرس في التطبيق ثم أرسله للمشرف للاعتماد.';
+ } else if(kind==='tutor'){
+  out='مرحبا '+c.name+'! أنا مساعدك الدراسي. ابدأ من هنا:\n'
+  +'- اكتب اسم الدرس الذي يصعب عليك، وسأساعدك خطوة بخطوة بأمثلة قصيرة.\n'
+  +'- لو رغبت بتدريب، اطلب: «درّبني بثلاثة أسئلة». \n'
+  +'ملاحظة: الوضع المحلي — عند إعداد مفتاح Gemini من مزود الخدمة أستطيع شرح الدرس كاملًا من المنهج (أونلاين فقط).';
+ } else if(kind==='parent'){
+  var k=null;try{k=curKid();}catch(e){}
+  var line='لا يوجد ابن مربوط بحسابك — اطلب من إدارة المدرسة تفعيل الربط.';
+  if(k){var fo=feeOf(k.id),at=attStats(k.id);
+   line='حالة «'+k.name+'» الآن من بيانات التطبيق: المتبقي من الرسوم '+money(fo.rem)+'، وغياب هذا الشهر '+at.a+' أيام، ونسبة حضوره '+(at.rate==null?'—':Math.round(at.rate)+'%')+'.';
+  }
+  out='إجابة محلية من بيانات مدرستك: '+line+' اكتب سؤالًا آخر (رسوم/حضور/درجات) وسأجيب من بيانات '+c.school+' فورًا دون إنترنت.';
+ } else if(kind==='report'){
+  out='تقرير محلي سريع للمدرسة ('+c.school+'):\n'
+  +'- الطلاب: '+c.students+' في '+c.classes+' فصول.\n'
+  +'- المتأخرون في سداد الرسوم: '+c.lateFees+' طالبًا يحتاجون متابعة.\n'
+  +'- غياب اليوم: '+c.absToday+' طالبًا غائبًا — يُقترح إرسال تنبيه واتساب لأولياء أمورهم من شاشة الإشعارات.\n'
+  +'لتحليل أعمق بالصياغة العربية، فعّل المساعد الذكي (Gemini) من مزود الخدمة.';
+ } else if(kind==='announce'){
+  out='مسودة إعلان مقترحة عن «'+(t||'النشاط')+'»:\n'
+  +'يسرّ إدارة '+c.school+' أن تعلن عن «'+(t||'النشاط')+'». يرجى من أولياء الأمور متابعة التفاصيل داخل التطبيق واتساب المدرسة. نبذل قصارى جهدنا لخدمة أبنائكم — الإدارة.';
+ } else {
+  out='أنت في وضع محلي (دون مفتاح Gemini أو دون اتصال). أستطيع إرشادك بلا إنترنت بخطوات قصيرة. للحصول على توليد ذكي كامل أونلاين، أضف مفتاح Gemini من لوحة مزود الخدمة (برو).';
+ }
+ return out+'\n\n(سجل الاستخدام: '+c.students+' طالبًا · '+c.lateFees+' متأخرًا في الرسوم · '+c.absToday+' غائبًا اليوم)';
+}
+function aiGemini(kind,txt,ctx){
+ var g=cmAI(),model=g.model||'gemini-2.0-flash';
+ var sys='أنت مساعد ذكي عربي تخدم نظام Smart School اليمني. أجب بالعربية الفصيحة المبسطة، قصيرًا وعمليًا، واستخدم بيانات المدرسة المعطاة فقط. نوع الطلب: '+kind+'.';
+ var user=(txt||'')+'\n\nبيانات المدرسة الحالية: الطلاب '+ctx.students+'، الفصول '+ctx.classes+'، متأخرون بالرسوم '+ctx.lateFees+'، غائبون اليوم '+ctx.absToday+'، المدرسة '+ctx.school+'.';
+ var url='https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(g.apiKey);
+ return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+  systemInstruction:{parts:[{text:sys}]},
+  contents:[{parts:[{text:user}]}],
+  generationConfig:{temperature:0.4,maxOutputTokens:900}
+ })}).then(function(r){
+  if(!r.ok)throw new Error('Gemini HTTP '+r.status+' — تحقق من المفتاح أو النموذج.');
+  return r.json();
+ }).then(function(j){
+  var t=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0]&&j.candidates[0].content.parts[0].text;
+  if(!t)throw new Error('لم يرجع Gemini نصًا صالحًا.');
+  return t;
+ });
+}
+function aiRun(kind,txt){
+ var ctx=aiCtx(kind);
+ var done=function(r){logAi(kind,txt,r);return r;};
+ if(!aiEnabled())return Promise.resolve(done({ok:false,msg:'المساعد الذكي غير مفعّل لخطتك. رقِّ إلى باقة برو.'}));
+ if(!navigator.onLine) return Promise.resolve(done({ok:true,local:true,text:aiLocal(kind,txt),msg:'أنت دون اتصال — إجابة محلية من بيانات جهازك.'}));
+ if(!aiConfigured()) return Promise.resolve(done({ok:true,local:true,text:aiLocal(kind,txt),msg:'لم يُضبط مفتاح Gemini بعد من مزود الخدمة — هذا الوضع المحلي (قواعد وبيانات حقيقية).'}));
+ return aiGemini(kind,txt,ctx).then(function(t){return done({ok:true,text:t,remote:true});})
+  .catch(function(e){return done({ok:false,msg:'فشل Gemini: '+String(e&&e.message||e)+' — جرّب الوضع المحلي.'});});
+}
+function logAi(kind,txt,r){
+ DB.aiLog=DB.aiLog||[];
+ DB.aiLog.push({k:kind,q:String(txt||'').slice(0,120),ok:!!r.ok,local:!!r.local,remote:!!r.remote,msg:r.msg||'',d:NOW,ts:Date.now(),by:myName()});
+ if(DB.aiLog.length>80)DB.aiLog=DB.aiLog.slice(-80);
+ save();
+}
+var AI_TOOLS={
+ admin:[['report','تقرير إداري عربي','ملخص المدرسة: متأخرات الرسوم، الغياب، المتعثرون'],['announce','كتابة إعلان','صياغة إعلان أو إشعار من سطر واحد'],['summary','تلخيص درس','تلخيص عنوان درس في خطة تحضير']],
+ teacher:[['q','توليد أسئلة','أسئلة اختيار/صح-خطأ/أكمل الفراغ للعبة أو الاختبار'],['summary','تلخيص درس','عنوان الدرس → خطة تحضير مختصرة']],
+ parent:[['parent','اسأل عن ابنك','أسئلة عن الرسوم والحضور والدرجات من بيانات التطبيق'],['tutor','مساعدة دراسية','شرح مبسط لأبنائكم بنسخة محلية']],
+ student:[['tutor','المدرس الذكي','اشرح لي هذا الدرس خطوة بخطوة'],['q','تدريب ذاتي','ثلاثة أسئلة تدريبية على الدرس']]
+};
+function aiScreen(role){
+ if(!aiEnabled())return page('المساعد الذكي','مساعد الذكاء الاصطناعي عبر Gemini — لباقة برو والشراء الكامل فقط.',aiUpgradeHTML('ai'),'home');
+ var tools=AI_TOOLS[role]||AI_TOOLS.teacher;
+ var tOpts=tools.map(function(t){return ['t.'+t[0],t[1]];});
+ var kindSel=sel('kind',tOpts,'t.'+tools[0][0]);
+ var form='<form class="card" data-f="ai_tool"><h2>اسأل المساعد</h2>'
+  +'<p class="small">يعمل أونلاين عبر Gemini عند ضبط المفتاح من مزود الخدمة، ودون إنترنت يُجيب محليًا من بيانات مدرستك. لا بيانات تُرسل لغير Gemini.</p>'
+  +fld('الأداة',kindSel)
+  +fld('السؤال / عنوان الدرس / نص الإعلان','<input class="in" name="q" required maxlength="200" placeholder="مثال: درس الكسور — فصل الرياضيات">')
+  +'<div class="btn-row"><button type="submit" class="btn" '+(UI.aiLoading?'disabled':'')+'>'+(UI.aiLoading?'جاري التوليد…':'توليد')+'</button>'
+  +'<button type="button" class="btn ghost" data-a="ai_local">إجابة محلية دون إنترنت</button></div></form>';
+ var out='';
+ if(UI.aiOut){
+  var r=UI.aiOut;
+  out='<section class="card"><h2>النتيجة</h2>'+(r.ok?('<div style="white-space:pre-wrap">'+h(r.text)+'</div>'+(r.remote?pill('Gemini مباشر','ok'):'')+(r.local?pill('محلي','ok'):'')):'<p class="err">'+h(r.msg||'تعذر التوليد.')+'</p>')
+  +(r.msg&&r.ok?'<p class="small">'+h(r.msg)+'</p>':'')
+  +'<div class="btn-row noprint">'+(r.ok?btn('نسخ النتيجة','data-a="ai_copy\"'):'')+(r.ok&&UI.aiKind==='q'?btn('فتح الألعاب لإضافة الأسئلة','data-a="ai_games"','ghost'):'')+'</div></section>';
+ }
+ var hist=(DB.aiLog||[]).slice(-6).reverse().map(function(l){
+  return item(h('‏'+(l.k||'')+' — '+String(l.q||'').slice(0,60)),h((l.remote?'Gemini':l.local?'محلي':'—')+' · '+dStr(l.d||NOW)+(l.by?' · '+l.by:'')));
+ }).join('');
+ return page('المساعد الذكي','خطة '+planLabel(planCode())+' · Gemini '+(aiConfigured()?'مضبوط ومتصل':'غير مضبوط — الوضع المحلي يعمل')+'.',
+  form+out+sec('آخر الاستخدامات',hist||empty('لا استخدامات بعد.')), 'home');
+}
+SCR.admin.ai=function(){return aiScreen('admin');};
+SCR.teacher.ai=function(){return aiScreen('teacher');};
+SCR.parent.ai=function(){return aiScreen('parent');};
+SCR.student.ai=function(){return aiScreen('student');};
+FORM.ai_tool=function(f){
+ if(!aiEnabled()){toast('المساعد الذكي يحتاج باقة برو.');return;}
+ var kind=String(f.kind.value||'').replace(/^t\./,''),q=f.q.value.trim();
+ if(!q){toast('اكتب السؤال أو الموضوع أولاً.');return;}
+ UI.aiKind=kind;UI.aiLoading=true;UI.aiOut=null;render();
+ aiRun(kind,q).then(function(r){UI.aiLoading=false;UI.aiOut=r;render();});
+};
+ACT.ai_local=function(){
+ if(!aiEnabled()){toast('المساعد الذكي يحتاج باقة برو.');return;}
+ var f=document.querySelector('form[data-f="ai_tool"]'); if(!f)return;
+ var kind=String(f.kind.value||'').replace(/^t\./,''),q=f.q.value.trim()||'';
+ UI.aiKind=kind;UI.aiOut={ok:true,local:true,msg:'إجابة محلية — دون إنترنت.',text:aiLocal(kind,q)};logAi(kind,q,UI.aiOut);render();
+};
+ACT.ai_copy=function(){
+ var t=UI.aiOut&&UI.aiOut.text||''; if(!t)return;
+ function done(){toast('✅ نُسخت النتيجة');}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){toast('انسخ النص يدويًا.');});}
+ else toast('انسخ النص يدويًا.');
+};
+ACT.ai_games=function(){RT='games';render();};
+/* --- لوحة مزود الخدمة: الذكاء الاصطناعي --- */
+SCR.cm.ai=function(){
+ if(!cmGuiard())return cmGuardPage();
+ var g=cmAI(),schools=DB.cmsch||[],useN=(DB.aiLog||[]).length;
+ var form='<form class="card" data-f="cm_ai"><h2>إعدادات المساعد الذكي (Gemini)</h2>'
+  +'<p class="small">المفتاح يضعه مالك المنصة فقط هنا. يُحفظ على الجهاز في الوضع المحلي، وفي السحابة داخل إعدادات المزود. المجموعة: باقة برو والشراء الكامل فقط — باقة التوفير لا يمكن تفعيل المساعد لها أبدًا.</p>'
+  +fld('المزود',sel('provider',[['gemini','Google Gemini (تجريبي مجاني)']],g.provider))
+  +fld('مفتاح Gemini API','<input class="in" name="apiKey" type="password" dir="ltr" autocomplete="off" value="'+h(g.apiKey||'')+'" placeholder="AIza…">')
+  +fld('النموذج',sel('model',[['gemini-2.0-flash','Gemini 2.0 Flash'],['gemini-1.5-flash','Gemini 1.5 Flash']],g.model))
+  +'<label class="fld"><span><input type="checkbox" name="on"'+(g.on?' checked':'')+'> تشغيل المساعد عالميًا للمدارس المؤهلة (برو + الشراء الكامل)</span></label>'
+  +btn('حفظ الإعدادات','type="submit"','block')+'</form>';
+ var rows=schools.map(function(x){
+  var okPlan=canAIPlan(x.plan);
+  var btns=okPlan?'<button type="button" data-a="cms_ai_tog" data-id="'+x.id+'">'+(x.aiOn!==false?'إيقاف المساعد':'تفعيل المساعد')+'</button>'
+   :'<button type="button" disabled title="رقِّ المدرسة إلى برو لتفعيل المساعد">لا يمكن — يحتاج برو</button>';
+  return [h(x.name),'الخطة: '+h(planLabel(x.plan))+' · المساعد: '+(x.aiOn!==false?'مفعّل':'موقوف'),' <span class="st-btns">'+btns+'</span>'];
+ });
+ var uRows=(DB.aiLog||[]).slice(-8).reverse().map(function(l){return [h(String(l.q||'').slice(0,50)),h(l.remote?'Gemini':l.local?'محلي':'—'),h(l.by||''),dStr(l.d||NOW)];});
+ return page('المساعد الذكي — الإدارة','ضبط Gemini + تفعيله لكل مدرسة من برو والشراء الكامل فقط.',
+  cmModeNote()+form+sec('التفعيل لكل مدرسة ('+schools.length+')',schools.length?tbl(['المدرسة','الخطة · حالة المساعد','إجراء'],rows):empty('لا مدارس بعد.'))
+  +sec('الاستخدام المسجل ('+useN+')',uRows.length?tbl(['الطلب','المصدر','المستخدم','التاريخ'],uRows):empty('لا استخدامات بعد.')),'home');
+};
+FORM.cm_ai=function(f){
+ if(!cmGuiard())return;
+ var g=cmAI();
+ g.provider=f.provider.value;g.apiKey=f.apiKey.value.trim();g.model=f.model.value;
+ g.on=!!(f.on&&f.on.checked);
+ cmOps('حفظ إعدادات المساعد الذكي: '+g.model+' · التشغيل '+(g.on?'مفعّل':'موقوف')+' · المفتاح '+(g.apiKey?'مضبوط':'غير مضبوط'));
+ save();toast('✅ حُفظت إعدادات المساعد');render();
+};
+ACT.cms_ai_tog=function(el){
+ if(!cmGuiard())return;
+ var x=cmSchoolById(el.dataset.id);if(!x)return;
+ if(!canAIPlan(x.plan)){toast('لا يمكن — باقة التوفير لا تشمل المساعد. رقِّ إلى برو أولًا.');return;}
+ x.aiOn=x.aiOn===false?true:false;
+ cmOps((x.aiOn?'تفعيل':'إيقاف')+' المساعد الذكي لـ '+x.name);
+ save();toast(x.aiOn?'فُعّل المساعد للمدرسة':'أُوقف المساعد للمدرسة');render();
+};
+/* --- لوحة مزود الخدمة: مصفوفة صلاحيات الباقات --- */
+SCR.cm.perms=function(){
+ if(!cmGuiard())return cmGuardPage();
+ var pp=planPerm();
+ var head=['الميزة'].concat(PLAN_CODES.map(function(p){return p[1];}));
+ var rows=PERM_DEFS.map(function(d){
+  var cells=PLAN_CODES.map(function(p){
+   var on=!!pp[p[0]][d.k];
+   return '<input type="checkbox" name="p_'+p[0]+'_'+d.k+'"'+(on?' checked':'')+' aria-label="'+d.t+' ('+p[1]+')">';
+  });
+  return ['<b>'+d.t+'</b>'].concat(cells);
+ });
+ var tblHtml='<div class="tbl-wrap"><table><thead><tr>'+head.map(function(t){return '<th>'+t+'</th>';}).join('')+'</tr></thead><tbody>'
+  +rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')
+  +'</tbody></table></div>';
+ var form='<form class="card" data-f="cm_perms"><h2>مصفوفة صلاحيات الباقات (قابلة للتحرير)</h2>'
+  +'<p class="small">علّم الميزة التي تفتح داخل كل باقة. تُطبّق فورًا: تُخفى/تُعطّل الميزات غير المُعلّمة وتظهر رسالة ترقية. فارق إجباري: المساعد الذكي يبقى محصورًا ببرو والشراء الكامل حتى لو علّمته هنا.</p>'
+  +tblHtml+btn('حفظ الصلاحيات','type="submit"','block')+'</form>';
+ return page('صلاحيات الباقات','حُرّر افتح كل ميزة في كل باقة — مرآة لصفحة العروض التسويقية.',cmModeNote()+form,'home');
+};
+FORM.cm_perms=function(f){
+ if(!cmGuiard())return;
+ var pp=planPerm();
+ PLAN_CODES.forEach(function(p){
+  PERM_DEFS.forEach(function(d){
+   var inp=f['p_'+p[0]+'_'+d.k];
+   pp[p[0]][d.k]=inp&&inp.checked?1:0;
+  });
+ });
+ cmOps('حفظ مصفوفة صلاحيات الباقات (التجريبية/التوفير/برو/الشراء الكامل)');
+ save();toast('✅ حُفظت صلاحيات الباقات');render();
+};
+/* AI-TEST-END */
 
 SCR.admin.report=function(){
   var rows=DB.cl.map(function(c){
@@ -4287,6 +4567,7 @@ function gpResBody(){
     +card('',gmRows(r.rows,GP.tpl));
 }
 function gmPlayView(){
+  if(!hasPerm('games'))return page('الألعاب التعليمية','الألعاب التعليمية خاصة بباقة برو والشراء الكامل.',aiUpgradeHTML('games'),'games');
   var gid=UI.id,back='games';
   if(GP&&GP.uid!==ME.uid){clearInterval(GP.timer);GP=null;}
   if(GP&&GP.gid===gid){
@@ -4376,6 +4657,7 @@ ACT.gnext=function(){
 /* ---------- student and parent screens ---------- */
 function gmTitle(g){return h(g.title||'بدون عنوان');}
 SCR.student.games=function(){
+  if(!hasPerm('games'))return page('الألعاب التعليمية','الألعاب التعليمية خاصة بباقة برو والشراء الكامل.',aiUpgradeHTML('games'),'more');
   var list=GM_STORE.listFor();
   var mine=GMDB().at.filter(function(a){return a.sid===ME.uid;});
   if(!list.length)return page('الألعاب التعليمية','ألعاب يُنشرها معلمو فصلك.',card('',empty('لا توجد ألعاب منشورة لفصلك الآن.')),'more');
@@ -4404,6 +4686,7 @@ function gmResView(){
   return page('نتيجة اللعبة','',card('',info)+card('تفاصيل الإجابات',gmRows(a.rows,a.tp)),'games');
 }
 SCR.parent.games=function(){
+  if(!hasPerm('games'))return page('الألعاب التعليمية','الألعاب التعليمية خاصة بباقة برو والشراء الكامل.',aiUpgradeHTML('games'),'more');
   var k=curKid();
   if(!k)return page('الألعاب التعليمية','',empty('لا يوجد طالب مرتبط بحسابك.'),'more');
   var cl=stCls(k.id);
@@ -4423,6 +4706,7 @@ SCR.parent.games=function(){
 
 /* ---------- teacher screens ---------- */
 SCR.teacher.games=function(){
+  if(!hasPerm('games'))return page('الألعاب التعليمية','الألعاب التعليمية خاصة بباقة برو والشراء الكامل.',aiUpgradeHTML('games'),'more');
   var list=GM_STORE.listFor().slice().sort(function(a,b){return b.ts-a.ts;});
   return page('الألعاب التعليمية','أنشئ لعبة لفصولك. الطلاب يلعبونها داخل التطبيق، وولي الأمر يرى النتيجة فقط.',
     btn('لعبة جديدة','data-a="go" data-r="gedit" data-id="new"','block')
@@ -4563,6 +4847,7 @@ function gmGView(admin){
 
 /* ---------- admin screens ---------- */
 SCR.admin.games=function(){
+  if(!hasPerm('games'))return page('الألعاب التعليمية','الألعاب التعليمية خاصة بباقة برو والشراء الكامل.',aiUpgradeHTML('games'),'more');
   var f=UI.gf||'all',c=UI.gc||'all';
   var fl=[['all','الكل'],['pub','منشورة'],['off','متوقفة'],['draft','مسودات']];
   var cl=[['all','كل الفصول']].concat(DB.cl.map(function(x){return [x.id,x.name];}));
@@ -4629,7 +4914,7 @@ SCR.teacher.gapprove=gappScreen;SCR.admin.gapprove=gappScreen;
    prefilled message to the recipient's own stored phone, and the sender confirms.
    Recipient phone comes from the profile (teacher/parent phones, or the parent
    of a student); no phone = button hidden (graceful skip). Toggle: DB.cfg.waOn. */
-function waEnabled(){return !DB||!DB.cfg||DB.cfg.waOn!==false;}
+function waEnabled(){if(DB&&DB.cfg&&DB.cfg.waOn===false)return false;if(DB&&DB.planPerm&&!hasPerm('wa'))return false;return true;}
 function waNorm(p){
   var d=String(p||'').replace(/[^0-9]/g,'');if(!d)return '';
   if(d.indexOf('967')===0&&d.length===12)return d;

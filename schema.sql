@@ -954,3 +954,159 @@ revoke all on function public.provider_decide(text,uuid,boolean) from public;
 grant execute on function public.provider_decide(text,uuid,boolean) to authenticated;
 revoke all on function public.provider_create_school(text,text) from public;
 grant execute on function public.provider_create_school(text,text) to authenticated;
+
+-- ============================================================
+-- تحديث 5: المساعد الذكي (Gemini) + مصفوفة صلاحيات الباقات
+-- آمنة التكرار: يمكن إعادة تشغيل هذا المقطع بأكمله بأمان.
+-- القاعدة المطلقة: الذكاء الاصطناعي لباقة برو (advanced) والشراء
+-- الكامل (full) فقط — باقة التوفير (basic) والتجريبية لا تحصل عليه أبدًا،
+-- وتُفرض هذه القاعدة في التطبيق أيضًا (canAIPlan).
+-- ============================================================
+
+-- خطة الشراء الكامل (مرة واحدة 1,500$ — price_monthly 0 لأنها ليست شهرية)
+insert into public.plans (code, name, price_monthly) values
+  ('full', 'الشراء الكامل', 0)
+on conflict (code) do nothing;
+
+-- تفعيل المساعد لكل مدرسة (يحفظه المزود من لوحة Creative Media)
+alter table public.schools add column if not exists ai_enabled boolean not null default false;
+
+-- مصفوفة صلاحيات الباقات: صف لكل خطة + خريطة ميزات JSONB
+-- المفاتيح: students, attendance, grades, fees, wallets, games, identity,
+-- reports, slides, wa, import, export, backup, accounts, ai, unlim
+create table if not exists public.plan_permissions (
+  plan_code text not null references public.plans(code) on delete cascade,
+  perms jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references public.profiles(id) on delete set null,
+  primary key (plan_code)
+);
+
+-- القيم الافتراضية المعتمدة (تطابق التطبيق تمامًا)
+insert into public.plan_permissions (plan_code, perms) values
+  ('trial',    '{"students":true,"attendance":true,"grades":true,"fees":true,"wallets":false,"games":false,"identity":false,"reports":false,"slides":true,"wa":true,"import":false,"export":true,"backup":false,"accounts":true,"ai":false,"unlim":false}'::jsonb),
+  ('basic',    '{"students":true,"attendance":true,"grades":true,"fees":true,"wallets":true,"games":true,"identity":false,"reports":false,"slides":true,"wa":true,"import":true,"export":true,"backup":true,"accounts":true,"ai":false,"unlim":false}'::jsonb),
+  ('advanced', '{"students":true,"attendance":true,"grades":true,"fees":true,"wallets":true,"games":true,"identity":true,"reports":true,"slides":true,"wa":true,"import":true,"export":true,"backup":true,"accounts":true,"ai":true,"unlim":true}'::jsonb),
+  ('full',     '{"students":true,"attendance":true,"grades":true,"fees":true,"wallets":true,"games":true,"identity":true,"reports":true,"slides":true,"wa":true,"import":true,"export":true,"backup":true,"accounts":true,"ai":true,"unlim":true}'::jsonb)
+on conflict (plan_code) do nothing;
+
+-- إعدادات المزود العالمية للذكاء الاصطناعي (صف واحد id=1) — المفتاح يُقرأ
+-- من متغيرات بيئة الخادم أفضليًا؛ هذا العمود بديل محلي/تجهيز فقط.
+create table if not exists public.ai_settings (
+  id int primary key check (id = 1),
+  enabled boolean not null default true,
+  provider text not null default 'gemini' check (provider in ('gemini')),
+  api_key text,                              -- NULL في الإنتاج: يُؤخذ من GEMINI_API_KEY
+  model text not null default 'gemini-2.0-flash',
+  updated_at timestamptz not null default now(),
+  updated_by uuid references public.profiles(id) on delete set null
+);
+
+insert into public.ai_settings (id, enabled, provider, model)
+values (1, true, 'gemini', 'gemini-2.0-flash')
+on conflict (id) do nothing;
+
+-- سجل استخدام المساعد (قراءة للمزود فقط — لا تُعرض لأي مدرسة أخرى)
+create table if not exists public.ai_usage_log (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid references public.schools(id) on delete set null,
+  user_id uuid references public.profiles(id) on delete set null,
+  kind text not null,                        -- q / summary / tutor / parent / report / announce
+  source text not null check (source in ('gemini','local','error')),
+  ok boolean not null default true,
+  message text,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_ai_usage_school on public.ai_usage_log (school_id, created_at desc);
+
+-- ============ RLS: الكتابة للمزود فقط (super_admin) ============
+alter table public.plan_permissions enable row level security;
+alter table public.ai_settings enable row level security;
+alter table public.ai_usage_log enable row level security;
+
+-- القراءة: المزود + أعضاء أي مدرسة (يحتاج التطبيق معرفة حدوده)
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='plan_permissions' and policyname='plan perms readable') then
+    create policy "plan perms readable" on public.plan_permissions for select using (true);
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='plan_permissions' and policyname='provider manages plan perms') then
+    create policy "provider manages plan perms" on public.plan_permissions for all
+      using (public.is_super_admin()) with check (public.is_super_admin());
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='ai_settings' and policyname='ai settings provider only') then
+    create policy "ai settings provider only" on public.ai_settings for all
+      using (public.is_super_admin()) with check (public.is_super_admin());
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='ai_usage_log' and policyname='ai usage provider read') then
+    create policy "ai usage provider read" on public.ai_usage_log for select
+      using (public.is_super_admin());
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='ai_usage_log' and policyname='school inserts own usage') then
+    create policy "school inserts own usage" on public.ai_usage_log for insert
+      with check (exists (select 1 from public.profiles p
+                           where p.id = auth.uid() and p.school_id = ai_usage_log.school_id
+                             and p.is_active and coalesce(p.approval_status,'active') = 'active'));
+  end if;
+exception when others then null;
+end $$;
+
+-- ============ RPC: حفظ مصفوفة الصلاحيات + إعدادات الذكاء (super_admin) ============
+create or replace function public.provider_save_plan_perms(p_plan_code text, p_perms jsonb)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_super_admin() then raise exception 'صلاحية مزود خدمة فقط'; end if;
+  if p_plan_code not in ('trial','basic','advanced','full') then raise exception 'خطة غير معروفة'; end if;
+  -- القاعدة المطلقة: ai يبقى false لباقة التوفير والتجريبية مهما حُفظ
+  if p_plan_code in ('trial','basic') then
+    p_perms := p_perms || '{"ai": false}'::jsonb;
+  end if;
+  insert into public.plan_permissions (plan_code, perms, updated_at, updated_by)
+  values (p_plan_code, p_perms, now(), auth.uid())
+  on conflict (plan_code) do update set perms = excluded.perms, updated_at = now(), updated_by = auth.uid();
+  insert into public.activity_log (school_id, user_id, action, details)
+  values (null, auth.uid(), 'provider_save_plan_perms', jsonb_build_object('plan', p_plan_code));
+  return true;
+end $$;
+
+create or replace function public.provider_save_ai_settings(p_enabled boolean, p_provider text, p_api_key text, p_model text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_super_admin() then raise exception 'صلاحية مزود خدمة فقط'; end if;
+  if p_provider not in ('gemini') then raise exception 'مزود ذكاء غير مدعوم'; end if;
+  update public.ai_settings
+     set enabled = p_enabled, provider = p_provider,
+         api_key = nullif(btrim(coalesce(p_api_key,'')), ''),
+         model = coalesce(nullif(btrim(p_model), ''), 'gemini-2.0-flash'),
+         updated_at = now(), updated_by = auth.uid()
+   where id = 1;
+  insert into public.activity_log (school_id, user_id, action, details)
+  values (null, auth.uid(), 'provider_save_ai_settings',
+          jsonb_build_object('enabled', p_enabled, 'provider', p_provider, 'model', coalesce(nullif(btrim(p_model),''),'gemini-2.0-flash')));
+  return true;
+end $$;
+
+-- تفعيل/إيقاف المساعد لمدرسة: يُرفض لباقة التوفير/التجريبية (برو فأعلى فقط)
+create or replace function public.provider_set_school_ai(p_school uuid, p_enabled boolean)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare v_plan text;
+begin
+  if not public.is_super_admin() then raise exception 'صلاحية مزود خدمة فقط'; end if;
+  select p.code into v_plan
+    from public.subscriptions su join public.plans p on p.id = su.plan_id
+   where su.school_id = p_school order by su.created_at desc limit 1;
+  if v_plan not in ('advanced','full') then
+    raise exception 'المساعد الذكي لباقة برو والشراء الكامل فقط';
+  end if;
+  update public.schools set ai_enabled = p_enabled where id = p_school;
+  insert into public.activity_log (school_id, user_id, action, details)
+  values (p_school, auth.uid(), 'provider_set_school_ai', jsonb_build_object('enabled', p_enabled));
+  return true;
+end $$;
+
+revoke all on function public.provider_save_plan_perms(text,jsonb) from public;
+grant execute on function public.provider_save_plan_perms(text,jsonb) to authenticated;
+revoke all on function public.provider_save_ai_settings(boolean,text,text,text) from public;
+grant execute on function public.provider_save_ai_settings(boolean,text,text,text) to authenticated;
+revoke all on function public.provider_set_school_ai(uuid,boolean) from public;
+grant execute on function public.provider_set_school_ai(uuid,boolean) to authenticated;
