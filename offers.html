@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>باقات اشتراك Smart School — نظام إدارة المدارس</title>
-<meta name="description" content="باقات اشتراك Smart School: التوفير، برو، والشراء الكامل — نظام إدارة مدرسي متكامل لولي الأمر والمعلم والطالب والإدارة.">
+<title>Smart School — نظام إدارة المدارس | تعريف التطبيق والباقات والأسعار</title>
+<meta name="description" content="Smart School: نظام إدارة مدرسي متكامل (مدير، وكيل، مشرف، معلم، ولي أمر، طالب) — حضور ودرجات ورسوم وواجبات وألعاب وإشعارات ومساعد ذكاء صناعي. يعمل دون إنترنت. الباقات: التوفير 15,000 / برو 30,000 / الشراء الكامل 1,500$.">
 <style>
 :root{--navy:#08122B;--navy2:#12244d;--gold:#D4A52E;--gold2:#F0C65A;--bg:#F7F8FB;--card:#fff;--ink:#16203a;--mut:#5c6577;--line:#e6e9f0}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -12,9 +12,32 @@ body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg
 header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:2.2rem 1rem 2.6rem;text-align:center;border-bottom:4px solid var(--gold)}
 header img{width:90px;height:90px;object-fit:contain;background:#fff;border-radius:22px;padding:6px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
 header h1{margin:.8rem 0 .2rem;font-size:1.7rem;color:var(--gold2)}
-header p{margin:.3rem auto 0;max-width:640px;color:#dbe4f7}
+header p{margin:.3rem auto 0;max-width:680px;color:#dbe4f7}
+.hero-btns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+.hero-btns a{font-weight:800;text-decoration:none;padding:.6rem 1.1rem;border-radius:14px}
+.hero-btns .w{background:linear-gradient(135deg,#1FA855,#178a45);color:#fff}
+.hero-btns .g{background:transparent;color:var(--gold2);border:2px solid var(--gold)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 1rem 4rem}
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.1rem;margin-top:2.4rem}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.5rem 1.3rem;box-shadow:0 10px 26px -18px rgba(8,18,43,.35);margin-top:2rem}
+.sec h2{margin:0 0 .2rem;font-size:1.45rem;color:var(--navy)}
+.sec .lead{color:var(--mut);margin:0 0 1rem;font-size:.98rem}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0 0}
+.chips span{background:#f1f4fb;border:1px solid var(--line);border-radius:999px;padding:.25rem .8rem;font-size:.88rem;font-weight:700;color:var(--navy)}
+.probs{margin:0;padding-inline-start:1.1rem;font-size:.97rem}
+.probs li{margin:.4rem 0}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.9rem}
+.role{border:1px solid var(--line);border-radius:16px;padding:1rem 1.05rem;background:#fff}
+.role h3{margin:0 0 .25rem;font-size:1.05rem;color:var(--navy)}
+.role p{margin:0;color:#34405a;font-size:.93rem;line-height:1.7}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem}
+.shot{margin:0;text-align:center}
+.shot img{width:100%;max-width:240px;border-radius:18px;border:1px solid var(--line);box-shadow:0 12px 26px -16px rgba(8,18,43,.4);background:#fff}
+.shot figcaption{font-size:.9rem;font-weight:700;color:var(--navy);margin-top:.45rem}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.9rem}
+.feat{border:1px solid var(--line);border-radius:16px;padding:1rem 1.05rem;background:#fff}
+.feat h3{margin:0 0 .25rem;font-size:1.02rem;color:var(--navy)}
+.feat p{margin:0;color:#34405a;font-size:.93rem;line-height:1.7}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.1rem;margin-top:1.4rem}
 .plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.4rem 1.3rem;box-shadow:0 10px 26px -18px rgba(8,18,43,.35);display:flex;flex-direction:column}
 .plan.featured{border:2px solid var(--gold);position:relative}
 .plan.featured::before{content:"الأكثر طلبًا";position:absolute;top:-14px;inset-inline-start:22px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#26200a;font-weight:800;font-size:.85rem;padding:.15rem .9rem;border-radius:999px;box-shadow:0 6px 14px -6px rgba(212,165,46,.8)}
@@ -28,17 +51,8 @@ header p{margin:.3rem auto 0;max-width:640px;color:#dbe4f7}
 .btn{display:block;text-align:center;background:linear-gradient(135deg,#1FA855,#178a45);color:#fff;font-weight:800;text-decoration:none;padding:.75rem 1rem;border-radius:14px;box-shadow:0 10px 20px -10px rgba(23,138,69,.7)}
 .btn:active{transform:scale(.98)}
 .note{background:#fff;border:1px solid var(--line);border-inline-start:5px solid var(--gold);border-radius:14px;padding:1rem 1.2rem;margin-top:1.6rem;font-size:.95rem}
-.tech{margin-top:3rem;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.5rem 1.3rem;box-shadow:0 10px 26px -18px rgba(8,18,43,.35)}
-.tech h2{margin:0 0 .2rem;font-size:1.5rem;color:var(--navy)}
-.tech .lead{color:var(--mut);margin:0 0 1rem;font-size:.98rem}
-.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.9rem}
-.feat{border:1px solid var(--line);border-radius:16px;padding:1rem 1.05rem;background:#fff}
-.feat h3{margin:0 0 .25rem;font-size:1.02rem;color:var(--navy)}
-.feat p{margin:0;color:#34405a;font-size:.93rem;line-height:1.7}
-.badge{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#26200a;border-radius:999px;padding:.05rem .6rem;font-size:.75rem;font-weight:800;margin-inline-start:.35rem;vertical-align:middle}
 .smallnote{color:var(--mut);font-size:.9rem;margin-top:1rem}
 .cta{margin-top:1.8rem;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:20px;padding:1.6rem 1.3rem;text-align:center}
-
 .cta h3{margin:0 0 .4rem;color:var(--gold2)}
 .cta p{margin:0 auto 1rem;max-width:600px;color:#dbe4f7}
 footer{margin-top:2.4rem;text-align:center;color:var(--mut);font-size:.9rem}
@@ -48,11 +62,93 @@ footer b{color:var(--navy)}
 <body>
 <header>
   <img src="logo-sm.png" alt="Smart School">
-  <h1>باقات اشتراك Smart School</h1>
+  <h1>Smart School — نظام إدارة المدارس</h1>
   <p>نظام إدارة مدرسي متكامل يجمع ولي الأمر والمعلم والطالب والإدارة في تطبيق واحد — مدرستك أذكى… وإدارتك أسهل.</p>
+  <div class="hero-btns">
+    <a class="w" href="https://wa.me/967773201030?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D9%83%D8%B1%D9%8A%D8%AA%D9%8A%D9%81%20%D9%85%D9%8A%D8%AF%D9%8A%D8%A7%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A8%D8%A7%D9%82%D8%A7%D8%AA%20Smart%20School">راسلنا واتساب</a>
+    <a class="g" href="#plans">شاهد الباقات والأسعار</a>
+  </div>
 </header>
 <div class="wrap">
-  <div class="plans">
+
+  <section class="sec" id="what">
+    <h2>ما هو Smart School؟</h2>
+    <p class="lead">Smart School هو تطبيق إدارة مدرسية متكامل (PWA) يجمع كل أدوار المدرسة الستة في نظام واحد: المدير والوكيل ومشرف الفصل والمعلم وولي الأمر والطالب. يحوّل الكشوفات الورقية والدفاتر والمتابعة اليدوية إلى لوحات رقمية: الحضور والغياب، الدرجات والنتائج، الرسوم والأقساط والدفع بالمحافظ، الواجبات والاختبارات، الألعاب التعليمية، الإعلانات والإشعارات، والتقارير والتصدير — كلها ببيانات محفوظة على جهازك وفي السحابة، ومساعد ذكاء صناعي يولّد الأسئلة ويجهّز التقارير ويشرح لطلابك.</p>
+    <div class="chips">
+      <span>يعمل دون إنترنت ويزامن تلقائيًا</span>
+      <span>خفيف وسريع على كل الجوالات</span>
+      <span>بياناتك على جهازك وفي السحابة</span>
+      <span>تسجيل برقم الهاتف وموافقة المدير</span>
+    </div>
+  </section>
+
+  <section class="sec" id="problems">
+    <h2>مشاكل يحلّها Smart School</h2>
+    <p class="lead">مشاكل يومية تعيشها كل مدرسة — والحل في تطبيق واحد:</p>
+    <ul class="probs">
+      <li>كشوفات ورقية تضيع أو تتخربط بين الفصول والمواد — كل بيانات الطلاب والفصول والمواد في مكان واحد منظم.</li>
+      <li>غياب الطالب ولا يُبلَّغ ولي الأمر إلا متأخرًا — تنبيه تلقائي لأولياء الأمور عند تسجيل الغياب.</li>
+      <li>متابعة الرسوم والأقساط يدويًا والمتأخرون يضيعون — تتبع كامل للمبالغ المستحقة والمدفوعة، ودفع بالمحافظ وصورة إشعار باعتماد الإدارة.</li>
+      <li>درجات لا تصل لأولياء الأمور أو تُكتب بخطأ — رصد درجات موحّد ونشر النتائج لأولياء الأمور بشكل واضح.</li>
+      <li>واجبات واختبارات بلا متابعة — واجبات واختبارات تُنشر للطلاب وتُرصد نتائجها.</li>
+      <li>إعلانات لا تصل لأحد — إعلانات وإشعارات داخل التطبيق + إرسال واتساب لكل مستخدم.</li>
+      <li>دون إنترنت تتوقف المدرسة — يعمل Smart School كاملًا دون إنترنت ويرفع التعديلات تلقائيًا عند عودة الاتصال.</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="roles">
+    <h2>الميزات حسب الدور</h2>
+    <p class="lead">لكل مستخدم في المدرسة دور وصلاحيات ولوحة تناسبه — المدير يرقّي المستخدمين ويمنح الصلاحيات برؤيته:</p>
+    <div class="roles">
+      <article class="role"><h3>المدير</h3><p>لوحة إدارة شاملة: الطلاب والفصول والمواد والمعلمون، الرسوم والمدفوعات، التقارير والتصدير، الإعلانات والسلايدات، ترقية المستخدمين وصلاحياتهم (13 صلاحية)، واعتماد طلبات الحسابات. نظرة عامة على المدرسة بالأرقام.</p></article>
+      <article class="role"><h3>الوكيل</h3><p>نائب المدير بصلاحيات يختارها المدير: الفصول والطلاب والمعلمون والحضور والدرجات والواجبات والرسوم والإعلانات واعتماد الدروس والتقارير — بلا إدارة المستخدمين أو الإعدادات إلا إذا منحها المدير.</p></article>
+      <article class="role"><h3>مشرف الفصل</h3><p>متابعة طلاب ومعلمي فصله والحضور والغياب، واعتماد تحضير الدروس والألعاب قبل النشر — جودة أكاديمية بلا تجاوزات.</p></article>
+      <article class="role"><h3>المعلم</h3><p>تسجيل الحضور، رصد الدرجات، الواجبات والاختبارات، الألعاب التعليمية (6 قوالب)، تحضير الدرس وتحويله إلى لعبة، ومراسلة أولياء الأمور — مع اختصارات سريعة في لوحته.</p></article>
+      <article class="role"><h3>ولي الأمر</h3><p>نتائج أبنائه وحضورهم وواجباتهم، الرسوم والأقساط مع الدفع بالمحافظ (جيب، ون كاش، فلوسي، محفظتي) ورفع صورة الإشعار، وتنبيهات الغياب والدرجات فور صدورها.</p></article>
+      <article class="role"><h3>الطالب</h3><p>درجاته وجدوله وواجباته وحضوره، والألعاب التعليمية ولوحة الشرف — تعلّم تفاعلي يحفّزه، مع مساعد ذكاء صناعي يساعده خطوة بخطوة.</p></article>
+    </div>
+  </section>
+
+  <section class="sec" id="shots">
+    <h2>لقطات حقيقية من التطبيق</h2>
+    <p class="lead">هذه شاشات فعلية من التطبيق نفسه (بيانات تجريبية) — ما ستراه أنت على جوالك:</p>
+    <div class="shots">
+      <figure class="shot"><img src="shots/01-login.jpg" alt="صفحة الدخول" loading="lazy"><figcaption>صفحة الدخول بهوية المدرسة</figcaption></figure>
+      <figure class="shot"><img src="shots/02-admin.jpg" alt="لوحة الإدارة" loading="lazy"><figcaption>لوحة الإدارة: أرقام المدرسة في لمحة</figcaption></figure>
+      <figure class="shot"><img src="shots/03-games.jpg" alt="الألعاب التعليمية" loading="lazy"><figcaption>الألعاب التعليمية: لعب وتعلّم</figcaption></figure>
+      <figure class="shot"><img src="shots/04-fees.jpg" alt="الرسوم والدفع" loading="lazy"><figcaption>الرسوم: المحصّل والمتبقي والمتأخرون</figcaption></figure>
+      <figure class="shot"><img src="shots/05-ai.jpg" alt="المساعد الذكي" loading="lazy"><figcaption>المساعد الذكي Gemini (برو والشراء الكامل)</figcaption></figure>
+      <figure class="shot"><img src="shots/06-provider.jpg" alt="لوحة مزود الخدمة" loading="lazy"><figcaption>لوحة مزود الخدمة — Creative Media</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="sec" id="tech-features">
+    <h2>المميزات التقنية — لماذا Smart School؟</h2>
+    <p class="lead">تقنية خفيفة، سريعة، وتعمل في بيئة اليمن: إنترنت ضعيف أو بدون إنترنت — بياناتك محفوظة دائمًا، وتتزامن تلقائيًا فور عودة الاتصال.</p>
+    <div class="feats">
+      <article class="feat"><h3>تصدير واستيراد الملفات أسبوعيًا</h3><p>نسخ احتياطي كامل واستعادة بضغطة واحدة، تصدير إلى PDF / Excel، واستيراد بيانات من Excel / CSV — ضمان دائم لبيانات المدرسة.</p></article>
+      <article class="feat"><h3>يعمل دون إنترنت ويرفع تلقائيًا</h3><p>تطبيق ويب خفيف (PWA) مع قاعدة بيانات في الهاتف — يعمل كاملًا دون إنترنت، ويرفع التعديلات تلقائيًا فور عودة الاتصال.</p></article>
+      <article class="feat"><h3>دعم فني وتدريب مستمر</h3><p>فريق كريتيف ميديا يرافق المدرسة: تدريب أولي لكل الأدوار، ثم دعم وتطوير مستمر يصلّح ويُحسّن أولًا بأول.</p></article>
+      <article class="feat"><h3>نظام إشعارات آلي ويدوي</h3><p>تنبيه فوري داخل التطبيق من الإدارة لأي نوع مستخدم: غياب، رسوم، واجبات، درجات، اعتمادات، وطلبات حسابات — يصل أولًا بأول.</p></article>
+      <article class="feat"><h3>لوحة تحكم شاملة وصلاحيات وترقية</h3><p>المدير يرقّي المستخدمين ويمنح الصلاحيات برؤيته: وكيل، مشرف فصل، معلم — 13 صلاحية دقيقة، وبأمان كامل داخل مدرسته فقط.</p></article>
+      <article class="feat"><h3>التحديث المستمر</h3><p>إضافات وقوالب ألعاب جديدة كل شهر، وتطوير مستمر بناءً على ملاحظات المستخدمين الفعلية في المدارس.</p></article>
+      <article class="feat"><h3>دفع الأقساط عبر المحافظ الإلكترونية</h3><p>ولي الأمر يدفع بـ جيب / ون كاش / فلوسي / محفظتي، ويرفع صورة الإشعار ورقم العملية — والإدارة تعتمد أو ترفض من لوحتها.</p></article>
+      <article class="feat"><h3>إشعارات واتساب من داخل التطبيق</h3><p>كل إشعار واعتماد وطلب يصدر برابط واتساب مباشر إلى رقم المستخدم — بلا بحث يدوي في الأرقام.</p></article>
+      <article class="feat"><h3>ألعاب تعليمية تفاعلية</h3><p>6 قوالب ألعاب جاهزة: اختيار من متعدد، صح/خطأ، أكمل الفراغ، مطابقة، بطاقات ذاكرة، عجلة الحظ — المعلم ينشئ، المشرف يعتمد، والطلاب يلعبون.</p></article>
+      <article class="feat"><h3>تقارير متقدمة قابلة للتصدير</h3><p>تحصيل الرسوم، أداء الفصول والمعلمين، الحضور والغياب، المتأخرون — تقارير واضحة بتصدير PDF / Excel لأي فترة.</p></article>
+      <article class="feat"><h3>هوية المدرسة داخل التطبيق</h3><p>شعار المدرسة وعباره وبيانات التواصل وموقعها وصفحاتها — تظهر لمستخدمي المدرسة فقط، لا للعامة ولا للمدارس الأخرى.</p></article>
+      <article class="feat"><h3>سجل نشاط كامل</h3><p>توثيق مركزي لكل عملية: من عدّل، ماذا عدّل، ومتى — حماية وشفافية كاملة لبيانات المدرسة.</p></article>
+      <article class="feat"><h3>خفيف وسريع على كل الجوالات</h3><p>حجم صغير، فتح فوري، يعمل على كل الجوالات وبلا أجهزة — ويعمل سحابة على جهاز واحد بتزامن تلقائي.</p></article>
+    </div>
+    <article class="feat"><h3>مساعد ذكاء صناعي Gemini — برو والشراء الكامل فقط</h3><p>مساعد عربي داخل التطبيق للمدير والمعلم (توليد أسئلة، تلخيص دروس، تقارير إدارية، إعلانات) ولولي الأمر والطالب (سؤال عن الابن، شرح الدروس). يعمل أونلاين عبر Gemini، ودون المفتاح أو الإنترنت يُقدّم إجابات محلية من بيانات المدرسة بلا ادعاءات. باقة التوفير لا تشمله أبدًا — الترقية تفعّله فورًا.</p></article>
+      <article class="feat"><h3>صلاحيات قابلة للضبط لكل باقة</h3><p>مزود الخدمة يضبط من لوحة Creative Media ما تفتحه كل باقة (هوية، تقارير، واتساب، ألعاب، سلايدات، محافظ، استيراد/تصدير، نسخ احتياطي، حدود) — وما يُطفأ يُخفى داخل التطبيق مع رسالة ترقية واضحة.</p></article>
+    <p class="smallnote">بعض المميزات خاصة بباقة برو والشراء الكامل — اطلب باقتك لمعرفة المزايا الكاملة لمستوى مدرستك، أو اسألنا واتساب 967773201030 وسنوضح لك.</p>
+  </section>
+
+  <section class="sec" id="plans">
+    <h2>الباقات والأسعار</h2>
+    <p class="lead">اختر الباقة المناسبة لمدرستك — التفعيل عند استلام أول دفع، وبيانات مدرستك ملكك وقابلة للتصدير بأي وقت.</p>
+    <div class="plans">
 
     <section class="plan">
       <h2>باقة التوفير</h2>
@@ -115,38 +211,16 @@ footer b{color:var(--navy)}
       <a class="btn" href="https://wa.me/967773201030?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A7%D9%84%D8%B4%D8%B1%D8%A7%D8%A1%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%20%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D8%AA%D9%8A">طلب الشراء الكامل عبر واتساب</a>
     </section>
 
-  </div>
-
-  <section class="tech" id="tech-features">
-    <h2>المميزات التقنية — لماذا Smart School؟</h2>
-    <p class="lead">تقنية خفيفة، سريعة، وتعمل في بيئة اليمن: إنترنت ضعيف أو بدون إنترنت — بياناتك محفوظة دائمًا، وتتزامن تلقائيًا فور عودة الاتصال.</p>
-    <div class="feats">
-      <article class="feat"><h3>تصدير واستيراد الملفات أسبوعيًا</h3><p>نسخ احتياطي كامل واستعادة بضغطة واحدة، تصدير إلى PDF / Excel، واستيراد بيانات من Excel / CSV — ضمان دائم لبيانات المدرسة.</p></article>
-      <article class="feat"><h3>يعمل دون إنترنت ويرفع تلقائيًا</h3><p>تطبيق ويب خفيف (PWA) مع قاعدة بيانات في الهاتف — يعمل كاملًا دون إنترنت، ويرفع التعديلات تلقائيًا فور عودة الاتصال.</p></article>
-      <article class="feat"><h3>دعم فني وتدريب مستمر</h3><p>فريق كريتيف ميديا يرافق المدرسة: تدريب أولي لكل الأدوار، ثم دعم وتطوير مستمر يصلّح ويُحسّن أولًا بأول.</p></article>
-      <article class="feat"><h3>نظام إشعارات آلي ويدوي</h3><p>تنبيه فوري داخل التطبيق من الإدارة لأي نوع مستخدم: غياب، رسوم، واجبات، درجات، اعتمادات، وطلبات حسابات — يصل أولًا بأول.</p></article>
-      <article class="feat"><h3>لوحة تحكم شاملة وصلاحيات وترقية</h3><p>المدير يرقّي المستخدمين ويمنح الصلاحيات برؤيته: وكيل، مشرف فصل، معلم — 13 صلاحية دقيقة، وبأمان كامل داخل مدرسته فقط.</p></article>
-      <article class="feat"><h3>التحديث المستمر</h3><p>إضافات وقوالب ألعاب جديدة كل شهر، وتطوير مستمر بناءً على ملاحظات المستخدمين الفعلية في المدارس.</p></article>
-      <article class="feat"><h3>دفع الأقساط عبر المحافظ الإلكترونية</h3><p>ولي الأمر يدفع بـ جيب / ون كاش / فلوسي / محفظتي، ويرفع صورة الإشعار ورقم العملية — والإدارة تعتمد أو ترفض من لوحتها.</p></article>
-      <article class="feat"><h3>إشعارات واتساب من داخل التطبيق</h3><p>كل إشعار واعتماد وطلب يصدر برابط واتساب مباشر إلى رقم المستخدم — بلا بحث يدوي في الأرقام.</p></article>
-      <article class="feat"><h3>ألعاب تعليمية تفاعلية</h3><p>6 قوالب ألعاب جاهزة: اختيار من متعدد، صح/خطأ، أكمل الفراغ، مطابقة، بطاقات ذاكرة، عجلة الحظ — المعلم ينشئ، المشرف يعتمد، والطلاب يلعبون.</p></article>
-      <article class="feat"><h3>تقارير متقدمة قابلة للتصدير</h3><p>تحصيل الرسوم، أداء الفصول والمعلمين، الحضور والغياب، المتأخرون — تقارير واضحة بتصدير PDF / Excel لأي فترة.</p></article>
-      <article class="feat"><h3>هوية المدرسة داخل التطبيق</h3><p>شعار المدرسة وعباره وبيانات التواصل وموقعها وصفحاتها — تظهر لمستخدمي المدرسة فقط، لا للعامة ولا للمدارس الأخرى.</p></article>
-      <article class="feat"><h3>سجل نشاط كامل</h3><p>توثيق مركزي لكل عملية: من عدّل، ماذا عدّل، ومتى — حماية وشفافية كاملة لبيانات المدرسة.</p></article>
-      <article class="feat"><h3>خفيف وسريع على كل الجوالات</h3><p>حجم صغير، فتح فوري، يعمل على كل الجوالات وبلا أجهزة — ويعمل سحابة على جهاز واحد بتزامن تلقائي.</p></article>
     </div>
-    <article class="feat"><h3>مساعد ذكاء صناعي Gemini — برو والشراء الكامل فقط</h3><p>مساعد عربي داخل التطبيق للمدير والمعلم (توليد أسئلة، تلخيص دروس، تقارير إدارية، إعلانات) ولولي الأمر والطالب (سؤال عن الابن، شرح الدروس). يعمل أونلاين عبر Gemini، ودون المفتاح أو الإنترنت يُقدّم إجابات محلية من بيانات المدرسة بلا ادعاءات. باقة التوفير لا تشمله أبدًا — الترقية تفعّله فورًا.</p></article>
-      <article class="feat"><h3>صلاحيات قابلة للضبط لكل باقة</h3><p>مزود الخدمة يضبط من لوحة Creative Media ما تفتحه كل باقة (هوية، تقارير، واتساب، ألعاب، سلايدات، محافظ، استيراد/تصدير، نسخ احتياطي، حدود) — وما يُطفأ يُخفى داخل التطبيق مع رسالة ترقية واضحة.</p></article>
-    <p class="smallnote">بعض المميزات خاصة بباقة برو والشراء الكامل — اطلب باقتك لمعرفة المزايا الكاملة لمستوى مدرستك، أو اسألنا واتساب 967773201030 وسنوضح لك.</p>
   </section>
 
   <div class="note">
-    <b>ملاحظات البيع:</b> تجربة مجانية 30 يومًا على الخطة التي تختارها، ثم التفعيل. خصم سنوي: 10 أشهر بسعر السنة. مدفوعات الاشتراك تُخصم جزئيًا لو قرّرت الشراء الكامل لاحقًا. بيانات المدرسة ملكها وقابلة للتصدير بأي وقت. التطبيق يعمل على كل الجوالات، والسحابة على جهاز واحد.
+    <b>ملاحظات البيع:</b> التفعيل عند استلام أول دفع — بلا تجربة مجانية: تدفع ثم يُفعَّل نظامك فورًا. خصم سنوي: 10 أشهر بسعر السنة. مدفوعات الاشتراك تُخصم جزئيًا لو قرّرت الشراء الكامل لاحقًا. بيانات المدرسة ملكها وقابلة للتصدير بأي وقت. التطبيق يعمل على كل الجوالات، والسحابة على جهاز واحد.
   </div>
 
   <div class="cta">
     <h3>اطلب باقتك الآن</h3>
-    <p>راسلنا واتساب وسيجهّز فريق كريتيف ميديا مدرستك خلال أيام — تجربة مجانية 30 يومًا بلا أي التزام.</p>
+    <p>راسلنا واتساب وسيجهّز فريق كريتيف ميديا مدرستك خلال أيام — التفعيل عند استلام أول دفع.</p>
     <a class="btn" href="https://wa.me/967773201030?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D9%83%D8%B1%D9%8A%D8%AA%D9%8A%D9%81%20%D9%85%D9%8A%D8%AF%D9%8A%D8%A7%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A8%D8%A7%D9%82%D8%A7%D8%AA%20Smart%20School">راسلنا واتساب — 967773201030</a>
   </div>
 
