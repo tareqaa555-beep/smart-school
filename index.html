@@ -420,7 +420,7 @@ var RT='home';
 var NAVS={
  parent:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'النتائج',i:'book'},{r:'att',l:'الحضور',i:'check'},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt']},{r:'more',l:'المزيد',i:'dots',sub:['tt','hw','msgs','thread','newmsg','notif','profile','report','honor','cal','bus','rate','games','gres']}],
  teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres']}],
- admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests']}],
+ admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq']}],
  student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres']}],
  cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'subs',l:'الاشتراكات',i:'crown'}]
 };
@@ -535,6 +535,8 @@ function load(){
   DB.cfg=DB.cfg||{name:'Smart School',fees:{'الرابع':150000,'الخامس':160000,'السادس':180000}};
   DB.cfg.identity=DB.cfg.identity||{logo:'',slogan:'',phone:'',whatsapp:'',email:'',website:'',facebook:'',x:'',instagram:'',youtube:'',telegram:''};
   DB.sub=DB.sub||{plan:'basic',status:'ساري',renew:'2027-01-01'};
+  DB.wallets=DB.wallets||[];
+  DB.payreq=DB.payreq||[];
   DB.cmsch=DB.cmsch||[{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}];
   if(DB.cfg.fees)Object.keys(DB.cfg.fees).forEach(function(g){FEE[g]=DB.cfg.fees[g];});
   if(DB.cfg.subj)SUBJ=DB.cfg.subj;
@@ -1191,6 +1193,30 @@ SCR.parent.fees=function(){
     return item(money(p.a),dStr(p.d)+' · '+p.no,'<button class="link" data-a="go" data-r="receipt" data-id="'+p.no+'">الإيصال</button>');
   });
   var claims=(f.claim||[]).map(function(c){return item(money(c.a),'مرجع: '+h(c.ref)+' · '+dStr(c.d),pill(c.st==='wait'?'بانتظار تأكيد الإدارة':'مؤكد',c.st==='wait'?'warn':'ok'));});
+  var actW=(DB.wallets||[]).filter(function(w){return w.on;});
+  var unpaid=ins.filter(function(x){return x.state!=='مسدد';});
+  var wSel=actW.length?(by(actW,UI.pwid)||actW[0]):null;
+  var instCur=UI.inst||(unpaid[0]?String(unpaid[0].n):'');
+  var instSel=null; unpaid.forEach(function(x){if(String(x.n)===String(instCur))instSel=x;});
+  var mine=(DB.payreq||[]).filter(function(r){return r.pid===ME.uid;}).slice().reverse();
+  var wform='';
+  if(actW.length&&fo.rem>0){
+    wform='<form class="card" data-f="payreq"><h2>الدفع عبر المحفظة</h2>'
+      +'<p class="small">حوّل المبلغ إلى المحفظة التالية، ثم املأ البيانات وأرفق صورة إيصال التحويل. سيصل طلبك للإدارة للمراجعة.</p>'
+      +fld('اختر المحفظة',nsel('wid',actW.map(function(w){return [w.id,w.label];}),wSel?wSel.id:'',' data-c="wpick"'))
+      +(wSel?'<div class="nf-prev" style="margin:.4rem 0">'+h(wSel.label)+' — الرقم: '+h(wSel.number)+(wSel.holder?' — باسم: '+h(wSel.holder):'')+'</div>' : '')
+      +fld('القسط المراد سداده (المبلغ يُحسب تلقائيًا)',nsel('inst',unpaid.map(function(x){return [String(x.n),'القسط '+x.n+' — '+money(x.a)+' ('+dStr(x.due)+')'];}),instCur,' data-c="winst"'))
+      +fld('المبلغ (تلقائي من القسط)','<input class="in" type="text" readonly value="'+(instSel?money(instSel.a):'—')+'">')
+      +fld('رقم مرجع التحويل','<input class="in" name="ref" maxlength="40" required>')
+      +fld('صورة إيصال التحويل','<input class="in" type="file" name="rcpt" accept="image/*" required data-c="wpick_rcpt">')
+      +(UI.wimg?'<div style="margin:.4rem 0"><img src="'+UI.wimg+'" alt="صورة الإيصال" style="max-width:260px;border-radius:10px;display:block"></div>':'')
+      +fld('ملاحظة (اختياري)','<input class="in" name="note" maxlength="120">')
+      +btn('إرسال طلب الدفع','type="submit"','block')+'</form>';
+  }
+  var wstatus=mine.length?sec('طلبات الدفع — حالة المراجعة',items(mine.map(function(r){
+    var st=r.status==='pending'?pill('بانتظار المراجعة','warn'):r.status==='approved'?pill('مؤكد وتم تسجيل الدفعة','ok'):pill('مرفوض','bad');
+    return item(money(r.amt),h(r.wlabel||'محفظة')+' · مرجع: '+h(r.ref)+' · '+dStr(r.d)+(r.reason?' · سبب الرفض: '+h(r.reason):''),st);
+  }))):'';
   var form='<form class="card" data-f="claim"><h2>أبلغت عن دفعة</h2>'
     +'<p class="small">البلاغ لا يغيّر الرصيد. تؤكد الإدارة الدفعة بعد استلامها.</p>'
     +fld('المبلغ (ريال يمني)','<input class="in" name="amt" type="number" min="1" inputmode="numeric" required>')
@@ -1201,13 +1227,51 @@ SCR.parent.fees=function(){
     +card('الأقساط',tbl(['القسط','المبلغ','الاستحقاق','الحالة'],ins.map(function(x){return ['القسط '+x.n,money(x.a),dStr(x.due),'<span class="'+x.cls+'">'+x.state+'</span>'];})))
     +sec('المدفوعات',pays.length?items(pays):empty('لا توجد مدفوعات مسجلة.'))
     +(claims.length?sec('بلاغات الدفع',items(claims)):'')
-    +form);
+    +wform+wstatus+form);
 };
 FORM.claim=function(f){
   var k=curKid(),a=+f.amt.value,ref=f.ref.value.trim();
   if(!k||!(a>0)||!ref){toast('أدخل المبلغ ورقم المرجع.');return;}
   DB.fe[k.id].claim=(DB.fe[k.id].claim||[]).concat([{a:Math.round(a),d:NOW,ref:ref,st:'wait'}]);
   save();toast('سُجّل البلاغ، وتؤكده الإدارة.');render();
+};
+ACT.wpick=function(el){UI.pwid=el.value;render();};
+ACT.winst=function(el){UI.inst=el.value;render();};
+ACT.wpick_rcpt=function(inp){
+  var file=inp.files&&inp.files[0];if(!file)return;
+  if(file.size>3*1024*1024){toast('الصورة أكبر من 3 ميجابايت — اختر صورة أصغر.');return;}
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=1200,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+      var cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.round(img.naturalWidth*scale));cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      var url=cv.toDataURL('image/jpeg',0.82);
+      if(url.length>1400000){toast('حجم الإيصال كبير — اختر صورة أصغر.');return;}
+      UI.wimg=url;render();
+    };
+    img.onerror=function(){toast('تعذّر قراءة الصورة — جرّب صورة JPG أو PNG.');};
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(file);
+};
+FORM.payreq=function(f){
+  var k=curKid();if(!k)return;
+  var w=by(DB.wallets||[],f.wid.value);
+  if(!w||!w.on){toast('اختر محفظة مفعّلة.');return;}
+  var fo=feeOf(k.id),n=+f.inst.value,ix=null;
+  instOf(fo).forEach(function(x){if(x.n===n)ix=x;});
+  if(!ix||ix.state==='مسدد'){toast('اختر قسطًا مستحقًا.');return;}
+  var amt=Math.min(ix.a,fo.rem);
+  if(!(amt>0)){toast('لا يوجد مبلغ مستحق.');return;}
+  var ref=f.ref.value.trim();if(!ref){toast('أدخل رقم مرجع التحويل.');return;}
+  if(!UI.wimg){toast('أرفق صورة الإيصال أولاً.');return;}
+  DB.payreq=DB.payreq||[];
+  DB.payreq.push({id:'pr'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),pid:ME.uid,sid:k.id,wid:w.id,wlabel:w.label,amt:amt,inst:n,ref:ref,img:UI.wimg,note:String(f.note.value||'').trim().slice(0,120),status:'pending',reason:'',d:NOW,ts:Date.now()});
+  UI.wimg='';UI.inst='';
+  save();toast('أُرسل طلب الدفع — سيظهر عند الإدارة للمراجعة');render();
 };
 SCR.parent.receipt=function(){
   var k=curKid(),pays=(DB.fe[k.id]&&DB.fe[k.id].pay)||[],idx=-1;
@@ -1678,6 +1742,47 @@ ACT.pay_ok=function(el){
   payNotify(el.dataset.sid);
   save();toast('أُكّدت الدفعة وسُجل الإيصال');render();
 };
+function prCard(r){
+  var s=ST(r.sid),c=s?stCls(s.id):null;
+  var stPill=r.status==='pending'?pill('بانتظار المراجعة','warn'):r.status==='approved'?pill('مؤكد','ok'):pill('مرفوض','bad');
+  return '<div class="card" style="margin:.6rem 0">'
+    +'<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:.5rem"><b>'+h(s?s.name:r.sid)+'</b>'+stPill+'</div>'
+    +'<p class="small" style="margin:.3rem 0">'+h(c?c.name:'')+' · القسط '+h(r.inst)+' · <b>'+money(r.amt)+'</b> · '+h(r.wlabel||'')+' · مرجع: '+h(r.ref)+' · '+dStr(r.d)+'</p>'
+    +(r.note?'<p class="small">ملاحظة ولي الأمر: '+h(r.note)+'</p>':'')
+    +(r.reason?'<p class="small">سبب الرفض: '+h(r.reason)+'</p>':'')
+    +(r.img?'<a href="'+r.img+'" target="_blank" rel="noopener"><img src="'+r.img+'" alt="صورة الإيصال" style="max-width:260px;border-radius:10px;display:block"></a>':'')
+    +(r.status==='pending'
+      ? '<div class="btn-row" style="margin-top:.5rem"><button type="button" class="btn" data-a="payreq_ok" data-id="'+r.id+'">قبول وتسجيل الدفعة</button></div>'
+      +'<form class="card" data-f="payrej" style="margin-top:.6rem"><input type="hidden" name="rid" value="'+r.id+'">'+fld('سبب الرفض (يظهر لولي الأمر)','<input class="in" name="reason" maxlength="120" required>')+btn('رفض الطلب وإعادته','type="submit"','block ghost')+'</form>'
+      : '')
+    +'</div>';
+}
+SCR.admin.payreq=function(){
+  if(!can('fees.manage')) return page('طلبات الدفع','',empty('ليس لديك صلاحية إدارة الرسوم والمدفوعات. اطلب من مدير المدرسة إضافة صلاحية «الرسوم والمدفوعات» لك.'),'more');
+  var pend=(DB.payreq||[]).filter(function(r){return r.status==='pending';}).slice().reverse();
+  var done=(DB.payreq||[]).filter(function(r){return r.status!=='pending';}).slice().reverse();
+  return page('طلبات الدفع','طلبات دفع ولي الأمر عبر المحافظ مع صورة الإيصال. القبول يسجل الدفعة فورًا على القسط، والرفض يعيد الطلب مع السبب.',
+    sec('بانتظار المراجعة',pend.length?pend.map(prCard).join(''):empty('لا توجد طلبات جديدة.'))
+    +(done.length?sec('سجل الطلبات',done.map(prCard).join('')):''),'more');
+};
+ACT.payreq_ok=function(el){
+  var r=null; (DB.payreq||[]).forEach(function(x){if(x.id===el.dataset.id)r=x;});
+  if(!r||r.status!=='pending')return;
+  if(!DB.fe[r.sid])DB.fe[r.sid]={disc:0,pay:[],claim:[]};
+  r.status='approved';r.reason='';
+  DB.fe[r.sid].pay.push({a:r.amt,d:NOW,no:payNo(),by:'محفظة '+r.wlabel});
+  DB.ops.push({t:'طلب دفع محفظة',body:'قُبل '+money(r.amt)+' لطالب '+(ST(r.sid)?ST(r.sid).name:''),d:NOW});
+  payNotify(r.sid);
+  save();toast('قُبل طلب الدفع وسُجلت الدفعة');render();
+};
+FORM.payrej=function(f){
+  var r=null,id=f.rid.value; (DB.payreq||[]).forEach(function(x){if(x.id===id)r=x;});
+  if(!r||r.status!=='pending')return;
+  var reason=String(f.reason.value||'').trim(); if(!reason){toast('اكتب سبب الرفض لولي الأمر.');return;}
+  r.status='rejected';r.reason=reason;
+  DB.ops.push({t:'طلب دفع محفظة',body:'رُفض طلب '+money(r.amt)+' لطالب '+(ST(r.sid)?ST(r.sid).name:''),d:NOW});
+  save();toast('رُفض الطلب — سيرى ولي الأمر السبب');render();
+};
 SCR.admin.payment=function(){
   var opts=DB.st.map(function(s){return [s.id,s.name+' ('+stCls(s.id).name+')'];});
   return page('تسجيل دفعة','تسجيل المبلغ الذي استلمته الإدارة نقداً أو بالحوالة.',
@@ -1806,7 +1911,7 @@ FORM.year=function(f){
   DB.cur=y;save();toast('أُضيفت السنة (تجريبي)');render();
 };
 SCR.admin.more=function(){
-  var l=[['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user'],['classes','الفصول والمواد','grad'],['timetable','الجداول','cal'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check']];
+  var l=[['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user'],['classes','الفصول والمواد','grad'],['timetable','الجداول','cal'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check'],['payreq','طلبات الدفع','wallet']];
   return page('المزيد','',moreList(l)+contactCard());
 };
 
@@ -1857,9 +1962,102 @@ SCR.admin.settings=function(){
     +'<form class="card" data-f="cfgsubj"><h2>مادة جديدة</h2>'
     +fld('اسم المادة','<input class="in" name="sname2" maxlength="40" placeholder="مثال: التربية البدنية">')
     +btn('إضافة المادة','type="submit"','block ghost')+'</form>'
+    +'<form class="card" data-f="wallet"><h2>محافظ التحويل (هوية دفع ولي الأمر)</h2>'
+    +'<p class="small">أرقام محافظ المدرسة التي يستقبل عليها ولي الأمر التحويلات: جيب، ون كاش، فلوسي، محفظتي. تظهر المحافظ المفعّلة فقط في شاشة الرسوم لولي الأمر.</p>'
+    +walletSettingsHTML()+'</form>'
+    +'<section class="card"><h2>النسخ الاحتياطي واستعادة البيانات</h2>'
+    +'<p class="small">تنزيل نسخة كاملة بضغطة واحدة: الطلاب والفصول والمعلمون وأولياء الأمور والحضور والغياب والدرجات والرسوم والمدفوعات وطلبات الدفع والمستخدمون والأدوار والصلاحيات وهوية المدرسة والمحافظ والإشعارات — ملف JSON واحد. الاستعادة تستبدل بيانات هذا الجهاز بالكامل، وفي الوضع السحابي تُرفع إلى لقطة مدرستك فقط (محدودة بمدرستك). تصدير Excel/PDF موجود في أعلى كل شاشة؛ هذه النسخة للنسخ الكامل والاستعادة.</p>'
+    +'<div class="btn-row"><button type="button" class="btn block" data-a="backup_export">تنزيل نسخة كاملة (JSON)</button></div>'
+    +'<label class="fld"><span>استعادة من ملف نسخ احتياطي</span><input class="in" type="file" name="backupfile" accept="application/json,.json" data-c="backup_import"></label>'
+    +(UI.backup?backupSummaryHTML():'')
+    +'</section>'
     +card('الفصول','<p class="lead">'+DB.cl.length+' فصول حالياً. أضف أو راجع الفصول والمواد من صفحة الفصول.</p>'+btn('إدارة الفصول','data-a="go" data-r="classes"','block ghost'))
     +subCardHTML(),'more');
 };
+function backupSummaryHTML(){
+  var d=UI.backup.data;
+  var cnt=[
+    ['الطلاب',(d.st||[]).length],['المعلمون',(d.te||[]).length],['الفصول',(d.cl||[]).length],['أولياء الأمور',(d.pa||[]).length],
+    ['أيام الحضور',Object.keys(d.at||{}).length],['الدرجات',Object.keys(d.g||{}).length],['طلاب الرسوم',Object.keys(d.fe||{}).length],
+    ['أدوار مرقّاة',Object.keys(d.perm||{}).length],['محافظ التحويل',(d.wallets||[]).length],['طلبات الدفع',(d.payreq||[]).length],
+    ['إشعارات صندوق الوارد',(d.ib||[]).length]
+  ];
+  return '<div class="nf-prev" style="margin:.4rem 0">هذه النسخة بتاريخ '+h(String(UI.backup.exported_at||'').slice(0,19).replace('T',' '))+' وتحتوي: '
+    +cnt.map(function(x){return x[0]+' '+x[1];}).join(' · ')
+    +'.<br><b>تحذير:</b> تأكيد الاستعادة سيستبدل كل البيانات الحالية بهذه النسخة.</div>'
+    +'<div class="btn-row"><button type="button" class="btn" data-a="backup_confirm">تأكيد الاستعادة الكاملة (استبدال)</button>'
+    +'<button type="button" class="btn ghost" data-a="backup_cancel">إلغاء</button></div>';
+}
+ACT.backup_export=function(){
+  var snap={app:'smart-school',v:2,exported_at:new Date().toISOString(),school:(DB.cfg&&DB.cfg.name)||'Smart School',data:DB};
+  var blob=new Blob([JSON.stringify(snap,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='smart-school-backup-'+NOW+'.json';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+  toast('نُزّلت النسخة الاحتياطية');
+};
+ACT.backup_import=function(inp){
+  var file=inp.files&&inp.files[0];if(!file)return;
+  if(file.size>20*1024*1024){toast('الملف أكبر من 20 ميجابايت.');return;}
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var snap=JSON.parse(String(rd.result||''));
+      var d=snap&&snap.data?snap.data:null;
+      if(!d||!Array.isArray(d.st)||!Array.isArray(d.te)||!Array.isArray(d.cl)||!Array.isArray(d.pa)){toast('الملف ليس نسخة Smart School صالحة — أُلغيت الاستعادة.');return;}
+      UI.backup=snap;render();
+    }catch(e){toast('تعذّر قراءة الملف — تأكد أنه نسخة JSON صالحة.');}
+  };
+  rd.onerror=function(){toast('تعذّر قراءة الملف.');};
+  rd.readAsText(file);
+};
+ACT.backup_confirm=function(){
+  var snap=UI.backup;if(!snap||!snap.data){toast('لا توجد نسخة جاهزة.');return;}
+  DB=snap.data;DB.v=2;
+  DB.cfg=DB.cfg||{name:'Smart School',fees:{'الرابع':150000,'الخامس':160000,'السادس':180000}};
+  DB.cfg.identity=DB.cfg.identity||{logo:'',slogan:'',phone:'',whatsapp:'',email:'',website:'',facebook:'',x:'',instagram:'',youtube:'',telegram:''};
+  DB.sub=DB.sub||{plan:'basic',status:'ساري',renew:'2027-01-01'};
+  DB.wallets=DB.wallets||[];DB.payreq=DB.payreq||[];
+  nfInit();
+  DB.ops.push({t:'استعادة نسخة احتياطية',body:'استُعيدت نسخة بتاريخ '+String(snap.exported_at||'').slice(0,19),d:NOW});
+  UI.backup=null;UI.wimg='';UI.inst='';UI.pwid='';UI.wid='';UI.pr='';UI.id='';
+  save();toast('استُعيدت البيانات بالكامل');render();
+};
+ACT.backup_cancel=function(){UI.backup=null;render();};
+function walletSettingsHTML(){
+  var ws=DB.wallets||[],cur=null,i;
+  if(UI.wid){for(i=0;i<ws.length;i++)if(ws[i].id===UI.wid)cur=ws[i];}
+  var types=['جيب','ون كاش','فلوسي','محفظتي','أخرى'];
+  var list=ws.length?items(ws.map(function(w){
+    return item(h(w.label),h(w.number)+(w.holder?' — '+h(w.holder):'')+' · '+(w.on?'مفعّلة':'موقوفة'),
+      '<button type="button" class="link" data-a="wallet_edit" data-id="'+w.id+'">تعديل</button> '
+      +'<button type="button" class="link" data-a="wallet_tog" data-id="'+w.id+'">'+(w.on?'إيقاف':'تفعيل')+'</button> '
+      +'<button type="button" class="link" data-a="wallet_del" data-id="'+w.id+'">حذف</button>');
+  })):empty('لا توجد محافظ بعد. أضف أول محفظة بالأسفل.');
+  return list
+    +'<input type="hidden" name="wid" value="'+(cur?cur.id:'')+'">'
+    +fld('نوع المحفظة',sel('wlabel',types.map(function(t){return [t,t];}),cur?cur.label:'جيب'))
+    +fld('رقم المحفظة','<input class="in" name="wnumber" dir="ltr" inputmode="numeric" maxlength="30" placeholder="7xxxxxxxx" value="'+(cur?h(cur.number):'')+'">')
+    +fld('اسم صاحب المحفظة','<input class="in" name="wholder" maxlength="60" placeholder="مثال: إدارة المدرسة" value="'+(cur?h(cur.holder):'')+'">')
+    +'<label class="check" style="margin:.4rem 0"><input type="checkbox" name="wactive"'+((cur?cur.on:true)?' checked':'')+'> محفظة مفعّلة (تظهر لولي الأمر)</label>'
+    +btn(cur?'حفظ تعديل المحفظة':'إضافة المحفظة','type="submit"','block');
+}
+FORM.wallet=function(f){
+  var id=f.wid?f.wid.value:'',label=f.wlabel.value,number=String(f.wnumber.value||'').trim(),holder=String(f.wholder.value||'').trim();
+  var on=!!(f.wactive&&f.wactive.checked);
+  if(!number){toast('أدخل رقم المحفظة.');return;}
+  DB.wallets=DB.wallets||[];
+  var w=null,i;
+  if(id){for(i=0;i<DB.wallets.length;i++)if(DB.wallets[i].id===id)w=DB.wallets[i];}
+  if(w){w.label=label;w.number=number;w.holder=holder;w.on=on;}
+  else DB.wallets.push({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),label:label,number:number,holder:holder,on:on});
+  DB.ops.push({t:'محافظ التحويل',body:(w?'تعديل':'إضافة')+' محفظة '+label,d:NOW});
+  UI.wid='';save();toast('حُفظت المحفظة');render();
+};
+ACT.wallet_edit=function(el){UI.wid=el.dataset.id;render();};
+ACT.wallet_tog=function(el){var w=by(DB.wallets||[],el.dataset.id);if(!w)return;w.on=!w.on;save();toast(w.on?'فُعّلت المحفظة':'أُوقفت المحفظة');render();};
+ACT.wallet_del=function(el){DB.wallets=(DB.wallets||[]).filter(function(w){return w.id!==el.dataset.id;});UI.wid='';save();toast('حُذفت المحفظة');render();};
 FORM.cfgschool=function(f){
   var n=f.sname.value.trim();if(n)DB.cfg.name=n;
   FEE['الرابع']=Math.max(0,+f.fr4.value||0);FEE['الخامس']=Math.max(0,+f.fr5.value||0);FEE['السادس']=Math.max(0,+f.fr6.value||0);
@@ -2097,6 +2295,7 @@ ACT.prdef=function(){
 };
 ACT.prreset=function(){
   var id=UI.id; if(id&&DB.perm){delete DB.perm[id];}
+  if(id)promoteNotify(id,baseRoleOf(id));
   UI.pr=''; UI.prdef=0; save(); toast('أُعيد تعيين المستخدم للوضع الافتراضي'); render();
 };
 FORM.promote=function(f){
@@ -2109,6 +2308,7 @@ FORM.promote=function(f){
   for(var i=0;i<boxes.length;i++){ if(PERM_KEYS.indexOf(boxes[i].value)>-1) perms.push(boxes[i].value); }
   DB.perm=DB.perm||{}; DB.perm[id]={role:role,perms:perms}; if(role==='class_supervisor'&&f.cls){DB.perm[id].cls=f.cls.value;}
   DB.ops.push({t:'ترقية/صلاحيات',body:'حُدث دور '+name+' إلى '+(ROLE_LAB[role]||role)+' ('+perms.length+' صلاحية)',d:NOW});
+  promoteNotify(id,role);
   UI.pr=''; UI.prdef=0; UI.id=id; RT='promote';
   save(); toast('حُدث الدور والصلاحيات (عرض تجريبي) — '+name); render();
 };
@@ -2117,9 +2317,27 @@ FORM.promote=function(f){
 SCR.admin.requests=function(){
   if(!can('users.manage')) return page('طلبات الحسابات','',empty('ليس لديك صلاحية إدارة المستخدمين. اطلب من مدير المدرسة إضافة صلاحية «إدارة المستخدمين والطلبات» لك.'),'more');
   var cloud = window.SS && window.SS.configured;
-  var body = cloud && window.SS.requestsHTML ? window.SS.requestsHTML()
-    : '<p class="lead">شاشة تجريبية: طلبات التسجيل الذاتي تظهر هنا بعد ضبط Supabase (الوضع السحابي). ينشئ الزائر حسابًا بحالة «معلّق» ولا يستطيع الدخول حتى يقبله مدير المدرسة هنا.</p>';
+  var body;
+  if(cloud && window.SS.requestsHTML){ body = window.SS.requestsHTML(); }
+  else{
+    var rq=(DB.rq||[]).filter(function(x){return x.status==='pending';});
+    body = '<p class="lead">شاشة تجريبية: طلبات التسجيل الذاتي من صفحة الدخول. ينشئ الزائر حسابًا بحالة «معلّق» ولا يستطيع الدخول حتى تقبله هنا. عند القبول أو الرفض يُرسل إشعار تلقائي لصاحب الطلب إن وُجد حسابه داخل التطبيق.</p>'
+      + (rq.length ? items(rq.map(function(x){
+          var lab={teacher:'معلم',student:'طالب',parent:'ولي أمر',vice_principal:'وكيل مدرسة',class_supervisor:'مشرف فصل'}[x.role]||x.role;
+          return item(h(x.name), lab+' · '+h(x.phone||'')+(x.student_no?' · رقم الطالب: '+h(x.student_no):'')+' · '+h(x.school||''),
+            '<button class="link" data-a="rq_dec" data-ok="1" data-id="'+x.ts+'">قبول وتفعيل</button> <button class="link" data-a="rq_dec" data-ok="0" data-id="'+x.ts+'">رفض</button>');
+        })) : empty('لا توجد طلبات معلّقة.'));
+  }
   return page('طلبات الحسابات','طلبات إنشاء الحسابات من صفحة الدخول — قبول يفعّل الحساب، ورفض يجمّده. تظهر طلبات مدرستك فقط.', body, 'more');
+};
+ACT.rq_dec=function(el){
+  var id=+el.dataset.id, ok=el.dataset.ok==='1', x=null, i;
+  for(i=0;i<(DB.rq||[]).length;i++){ if(DB.rq[i].ts===id){x=DB.rq[i];break;} }
+  if(!x){toast('لم يتم العثور على الطلب.');return;}
+  x.status= ok?'active':'rejected';
+  DB.ops.push({t:'طلب حساب',body:(ok?'قُبل طلب حساب ':'رُفض طلب حساب ')+x.name,d:NOW});
+  acctNotify(x, ok);
+  save(); toast(ok?'قُبل الطلب — سيرى صاحبه إشعارًا عند الدخول':'رُفض الطلب — سيصل صاحبه إشعار بالرفض إن وُجد حسابه'); render();
 };
 
 /* --- provider admin (Creative Media) --- */
@@ -2505,6 +2723,9 @@ var NF_RULES=[
  {k:'fee',l:'تذكير بالقسط',ev:'قبل موعد القسط بأسبوعين',on:true,body:'تذكير بسيط: موعد القسط يوم {الموعد}.'},
  {k:'pay',l:'استلام دفعة',ev:'عند تسجيل دفعة',on:true,body:'وصلتنا دفعتكم، شكراً لكم. ادخلوا شوفوا الإيصال.'},
  {k:'ann',l:'إعلان عام',ev:'عند نشر إعلان',on:false,body:'إعلان جديد من إدارة المدرسة، ادخل شوف التفاصيل.'},
+ {k:'promote',l:'تحديث الدور والصلاحيات',ev:'عند ترقية مستخدم أو تغيير صلاحياته',on:true,body:'تم تحديث دورك في المدرسة وصلاحياتك. ادخل التطبيق لعرض دورك الجديد.'},
+ {k:'acct_ok',l:'قبول طلب الحساب',ev:'عند قبول المدير لطلب إنشاء الحساب',on:true,body:'تم قبول طلب إنشاء حسابك! يمكنك الآن الدخول برقم هاتفك وكلمة المرور.'},
+ {k:'acct_no',l:'رفض طلب الحساب',ev:'عند رفض المدير لطلب إنشاء الحساب',on:true,body:'نعتذر، لم يتم قبول طلب إنشاء حسابك حاليًا. تواصل مع إدارة المدرسة للمزيد.'},
  {k:'motiv',l:'تحفيز على الالتزام',ev:'بدون حدث تلقائي (تجربة فقط)',on:false,body:'{اسم_الطالب} مبدع! استمر على التزامك بالحضور والواجبات 🌟'}
 ];
 var NF_CATS=['الحضور','الواجبات','الدرجات','الرسوم','الإعلانات','التحفيز'];
@@ -2571,13 +2792,28 @@ function nfStudentRecs(kids){return kids.map(function(s){return {u:s.id,r:'stude
 function nfKidRecs(sid){var s=ST(sid);return s?nfParentRecs([s]):[];}
 function nfClassRecs(cid){var k=classStudents(cid);return nfParentRecs(k).concat(nfStudentRecs(k));}
 function nfAllRecs(){return nfParentRecs(DB.st).concat(nfStudentRecs(DB.st));}
+function nfEffRole(id){var ov=(DB.perm||{})[id];return (ov&&ov.role)?ov.role:baseRoleOf(id);}
+function nfStaffRecs(roles){
+  var out=[],seen={};
+  function add(x){var er=nfEffRole(x.id);if(roles.indexOf(er)>-1&&!seen[x.id]){seen[x.id]=1;out.push({u:x.id,r:er,n:x.name});}}
+  DB.te.forEach(add);DB.pa.forEach(add);DB.st.forEach(add);
+  return out;
+}
+function nfAdminRecs(){return [{u:'adm',r:'admin',n:ADM_NAME||'مدير المدرسة'}];}
 function nfAud(N,scope){
-  if(N.aud==='teachers')return DB.te.map(function(t){return {u:t.id,r:'teacher',n:t.name};});
+  if(N.aud==='teachers')return nfStaffRecs(['teacher']);
+  if(N.aud==='students'){var kids0=DB.st.filter(function(s){return !scope||scope.indexOf(s.cl)>-1;});return nfStudentRecs(kids0);}
+  if(N.aud==='parents'){var kids1=DB.st.filter(function(s){return !scope||scope.indexOf(s.cl)>-1;});return nfParentRecs(kids1);}
+  if(N.aud==='vice')return nfStaffRecs(['vice_principal','manager']);
+  if(N.aud==='supervisor')return nfStaffRecs(['class_supervisor']);
+  if(N.aud==='staff')return nfAdminRecs().concat(nfStaffRecs(['teacher','vice_principal','manager','class_supervisor']));
+  if(N.aud==='admins')return nfAdminRecs();
   var kids=DB.st.filter(function(s){return !scope||scope.indexOf(s.cl)>-1;});
   if(N.aud==='person'){
     var p=N.pid||'',id=p.slice(2);
     if(p.indexOf('p:')===0)return nfParentRecs(kids.filter(function(s){return s.pid===id;}));
     if(p.indexOf('s:')===0)return nfStudentRecs(kids.filter(function(s){return s.id===id;}));
+    if(p.indexOf('t:')===0){var o=TE(id)||PA(id)||ST(id);return o?[{u:id,r:nfEffRole(id),n:o.name}]:[];}
     return [];
   }
   if(N.aud==='stage')kids=kids.filter(function(s){var c=stCls(s.id);return !!c&&c.grade===N.stg;});
@@ -2589,8 +2825,15 @@ function nfAudLabel(N){
   if(N.aud==='stage')return 'صف '+N.stg;
   if(N.aud==='class'){var c=CLS(N.cid);return c?'فصل '+c.name:'فصل';}
   if(N.aud==='teachers')return 'المعلمون';
+  if(N.aud==='students')return 'الطلاب';
+  if(N.aud==='parents')return 'أولياء الأمور';
+  if(N.aud==='vice')return 'وكلاء المدرسة';
+  if(N.aud==='supervisor')return 'مشرفو الفصل';
+  if(N.aud==='staff')return 'الطاقم (إدارة ومعلمون)';
+  if(N.aud==='admins')return 'مدير المدرسة';
   if(N.aud==='person'){var p=N.pid||'',id=p.slice(2);
     if(p.indexOf('s:')===0)return ST(id)?'طالب: '+ST(id).name:'طالب';
+    if(p.indexOf('t:')===0){var o=TE(id)||PA(id)||ST(id);return o?('موظف: '+o.name+' — '+(ROLE_LAB[nfEffRole(id)]||nfEffRole(id))):'موظف';}
     return PA(id)?'ولي أمر: '+PA(id).name:'ولي أمر';}
   return '';
 }
@@ -2708,12 +2951,25 @@ function annNotify(title){
   var r=nfRule('ann');if(!r.on)return;
   nfSend({kind:'auto',rk:'ann',t:title||nfRuleDef('ann').l,tpl:r.body,recs:nfAllRecs()});
 }
+function promoteNotify(id,role){
+  var r=nfRule('promote');if(!r.on)return;
+  var name=entityName(id);if(!name)return;
+  nfSend({kind:'auto',rk:'promote',t:nfRuleDef('promote').l,tpl:r.body,recs:[{u:id,r:role,n:name}]});
+}
+function acctNotify(rec,ok){
+  var rk=ok?'acct_ok':'acct_no',r=nfRule(rk);if(!r.on)return;
+  var ent=null,arr=rec.role==='teacher'?DB.te:rec.role==='parent'?DB.pa:DB.st,i;
+  for(i=0;i<arr.length;i++){if(arr[i].name===rec.name){ent=arr[i];break;}}
+  if(!ent&&rec.phone&&rec.role==='parent'){for(i=0;i<DB.pa.length;i++){if(DB.pa[i].phone===rec.phone){ent=DB.pa[i];break;}}}
+  var uid=ent?ent.id:('rq:'+(rec.phone||rec.name||''));
+  nfSend({kind:'auto',rk:rk,t:nfRuleDef(rk).l,tpl:r.body,recs:[{u:uid,r:rec.role,n:rec.name}]});
+}
 
 /* ---------- admin and teacher screens ---------- */
 function nfScope(){return ME.role==='teacher'?myClasses().map(function(c){return c.id;}):null;}
 function nfCanTeacher(){return !!(DB.nf&&DB.nf.cfg.who.teacher);}
 function nfNorm(role){
-  var N=UI.nf||{},auds=role==='teacher'?['class','person']:['all','stage','class','person','teachers'];
+  var N=UI.nf||{},auds=role==='teacher'?['class','person']:['all','stage','class','person','teachers','students','parents','vice','supervisor','staff','admins'];
   var o={aud:N.aud||'',stg:N.stg||'',cid:N.cid||'',pid:N.pid||'',tpl:N.tpl||'',subj:N.subj||'',date:N.date||'',when:N.when||'',body:N.body||''};
   if(auds.indexOf(o.aud)<0)o.aud=auds[0];
   var cls=role==='teacher'?myClasses():DB.cl,grades=[];DB.cl.forEach(function(c){if(grades.indexOf(c.grade)<0)grades.push(c.grade);});
@@ -2740,13 +2996,14 @@ function nfPreview(N,scope){
 }
 function nfFormHTML(role){
   var tch=role==='teacher',scope=tch?nfScope():null,N=nfNorm(role);
-  var auds=tch?[['class','فصل معيّن'],['person','ولي أمر أو طالب محدد']]
-    :[['all','الجميع (أولياء الأمور والطلاب)'],['stage','صف دراسي'],['class','فصل معيّن'],['person','ولي أمر أو طالب محدد'],['teachers','المعلمون']];
+  var auds=tch?[['class','فصل معيّن'],['person','ولي أمر أو طالب أو موظف محدد']]
+    :[['all','الجميع (أولياء الأمور والطلاب)'],['stage','صف دراسي'],['class','فصل معيّن'],['person','شخص محدد (طالب / ولي أمر / موظف)'],['teachers','نوع المستخدم: المعلمون'],['students','نوع المستخدم: الطلاب'],['parents','نوع المستخدم: أولياء الأمور'],['vice','نوع المستخدم: وكلاء المدرسة'],['supervisor','نوع المستخدم: مشرفو الفصل'],['staff','نوع المستخدم: الطاقم كاملاً'],['admins','نوع المستخدم: مدير المدرسة']];
   var cl=(tch?myClasses():DB.cl).map(function(c){return [c.id,c.name];});
   var grades=[];DB.cl.forEach(function(c){if(grades.indexOf(c.grade)<0)grades.push(c.grade);});
   var people=[];
   DB.st.forEach(function(s){if(!scope||scope.indexOf(s.cl)>-1)people.push(['s:'+s.id,'طالب: '+s.name]);});
   DB.pa.forEach(function(p){if(!scope||kidsOf(p.id).some(function(s){return scope.indexOf(s.cl)>-1;}))people.push(['p:'+p.id,'ولي أمر: '+p.name]);});
+  DB.te.forEach(function(t){if(!scope||!t.cls||t.cls.some(function(c){return scope.indexOf(c)>-1;}))people.push(['t:'+t.id,'موظف: '+t.name+' — '+(ROLE_LAB[nfEffRole(t.id)]||nfEffRole(t.id))]);});
   var tpls=[['','بدون قالب (اكتب بنفسك)']].concat(DB.nf.tpl.map(function(t){return [t.id,t.name];}));
   var subs=[['','بدون']].concat(SUBJ.map(function(s,i){return [i,s];}));
   var f='<form class="card" data-f="nsend">'
@@ -3532,6 +3789,7 @@ boot();
           var prof = Object.assign({id: uid, school_id: SCHOOL}, o.profile || {});
           return sb.from('profiles').insert(prof).then(function(ins){
             if(ins.error) return {ok:false, error:'أُنشئ الحساب لكن تعذّر ربط الملف: ' + ins.error.message};
+            sb.from('notifications').insert({school_id:SCHOOL,user_id:uid,title:'حسابك الجديد جاهز',body:'تم إنشاء حسابك في المدرسة. يمكنك الدخول الآن برقم هاتفك وكلمة المرور.'}).then(function(){},function(){});
             return {ok:true, uid: uid};
           });
         });
@@ -3596,6 +3854,7 @@ boot();
     sb.rpc('set_user_role',{p_user_id:id,p_role:role,p_permissions:perms}).then(function(r){
       if(r.error){ status('⚠️ تعذّر الحفظ: '+r.error.message); return; }
       status('✅ حُدث دور المستخدم وصلاحياته.');
+      sb.from('notifications').insert({school_id:SCHOOL,user_id:id,title:'تحديث الدور والصلاحيات',body:'تم تحديث دورك إلى «'+(ROLE_LAB_C[role]||role)+'» مع '+perms.length+' صلاحية. ادخل التطبيق لعرض دورك الجديد.'}).then(function(){},function(){});
       loadSchoolUsers();
     }).catch(function(e){ status('⚠️ تعذّر الحفظ: '+String(e&&e.message||e)); });
   }
@@ -3638,6 +3897,7 @@ boot();
     sb.rpc('decide_account_request', {p_user_id: id, p_approve: approve}).then(function(r){
       if(r.error){ status('⚠️ تعذّر ' + (approve ? 'القبول' : 'الرفض') + ': ' + r.error.message); return; }
       status(approve ? '✅ قُبِل الطلب وفُعّل الحساب.' : 'تم رفض الطلب وتجميد الحساب.');
+      sb.from('notifications').insert({school_id:SCHOOL,user_id:id,title:approve?'تم قبول طلب حسابك':'رفض طلب حسابك',body:approve?'تم قبول طلب إنشاء حسابك! يمكنك الآن الدخول برقم هاتفك وكلمة المرور.':'نعتذر، لم يتم قبول طلب إنشاء حسابك حاليًا. تواصل مع إدارة المدرسة للمزيد.'}).then(function(){},function(){});
       loadPendingRequests();
     }).catch(function(e){ status('⚠️ تعذّر تنفيذ القرار: ' + String(e && e.message || e)); });
   });

@@ -157,6 +157,31 @@ create table if not exists public.payments (
   note text
 );
 
+create table if not exists public.wallet_accounts (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools(id) on delete cascade,
+  label text not null,            -- جيب / ون كاش / فلوسي / محفظتي
+  number text not null,           -- رقم المحفظة
+  holder text,                    -- صاحب المحفظة
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.payment_requests (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools(id) on delete cascade,
+  student_id uuid references public.students(id) on delete set null,
+  guardian_id uuid references public.profiles(id) on delete set null,
+  wallet_id uuid references public.wallet_accounts(id) on delete set null,
+  amount numeric not null default 0,
+  installment_no int,
+  ref_number text,
+  note text,
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  reason text,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.notifications (
   id uuid primary key default gen_random_uuid(),
   school_id uuid references public.schools(id) on delete cascade,
@@ -217,7 +242,7 @@ declare t text;
 begin
   foreach t in array array[
     'subscriptions','classes','subjects','students','attendance',
-    'grades','fees','payments','notifications','activity_log','app_state'
+    'grades','fees','payments','notifications','activity_log','app_state','wallet_accounts','payment_requests'
   ] loop
     execute format(
       'create policy "school data" on public.%I for all
