@@ -312,6 +312,7 @@ h1{padding-inline-start:.65rem;border-inline-start:5px solid var(--gold-hi);bord
 <body>
 <div id="app" aria-live="polite"></div>
 <div id="toast" role="status"></div>
+<div id="print-area" aria-hidden="true"></div>
 <script>
 (function(){
 'use strict';
@@ -816,12 +817,13 @@ function render(){
   var app=$('app');
   if(!ME){app.innerHTML=loginView();return;}
   syncNotif();
-  var m=SCR[ME.role],fn=m[RT]||m.home,out;
+  var m=SCR[ME.role],fn=m[RT]||(RT==='certview'&&SCR.certview)||(RT==='verifycert'&&SCR.verifycert)||m.home,out;
   try{out=fn();}
   catch(e){console.error(e);out=card('',btn('الرئيسية','data-a="go" data-r="home"'),'');out='<section class="card"><p class="err">تعذر عرض هذه الصفحة. ارجع إلى الرئيسية.</p>'+btn('الرئيسية','data-a="go" data-r="home"')+'</section>';}
   if((RT||'home')==='home')out=banner(ME.role)+identityStrip()+out;
   app.innerHTML=shell(out);
   bnrStart();
+  if(window.__certAfter){var __cf=window.__certAfter;window.__certAfter=null;setTimeout(__cf,60);}
 }
 
 /* ---------- actions and forms (delegated) ---------- */
@@ -4944,7 +4946,7 @@ window.HYV_WA={norm:waNorm,phoneOf:waPhoneOf,link:waLink,btn:waBtn,enabled:waEna
    SS3 — الجدول الذكي + الشهادات بـ QR + إشعارات Push
    SS3-START
    ============================================================ */
-EXTRA += '.ttgrid td{min-width:110px}.ttcell{display:block;width:100%;text-align:start;background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:.25rem;border-radius:8px;min-height:44px}.ttcell:hover{background:var(--soft)}.ttcell b{display:block;font-size:.92rem}.ttcell small{display:block;color:var(--muted);font-size:.8rem}.ttcell.bad{background:rgba(163,50,42,.12)}.cert-print{border:2px solid var(--gold);border-radius:18px;padding:1.4rem;text-align:center;background:var(--surface)}.cert-print h1{margin:.4rem 0}.cert-print .cert-qr{width:160px;height:160px;margin:.8rem auto;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden}.cert-print .cert-qr img,.cert-print .cert-qr canvas{max-width:100%;max-height:100%}@media print{.noprint,.exp-bar,.bnav,.top,.demo{display:none!important}body *{visibility:hidden}.cert-print,.cert-print *{visibility:visible}.cert-print{position:absolute;inset:0}}';
+EXTRA += '.ttgrid td{min-width:110px}.ttcell{display:block;width:100%;text-align:start;background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:.25rem;border-radius:8px;min-height:44px}.ttcell:hover{background:var(--soft)}.ttcell b{display:block;font-size:.92rem}.ttcell small{display:block;color:var(--muted);font-size:.8rem}.ttcell.bad{background:rgba(163,50,42,.12)}.cert-print{border:2px solid var(--gold);border-radius:18px;padding:1.4rem;text-align:center;background:var(--surface)}.cert-print h1{margin:.4rem 0}.cert-print .cert-qr{width:160px;height:160px;margin:.8rem auto;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden}.cert-print .cert-qr img,.cert-print .cert-qr canvas{max-width:100%;max-height:100%}.cert-wrap{overflow-x:auto;padding:1rem 0}.cert-sheet{max-width:920px;margin:0 auto;border:3px double var(--gold);border-radius:18px;padding:2rem 1.6rem;text-align:center;background:var(--surface);box-shadow:0 6px 24px rgba(0,0,0,.12)}.cert-sheet h1{font-size:2rem;color:var(--brand);margin:.5rem 0}.cert-sheet .cert-name{font-size:1.7rem;font-weight:800;color:var(--ink);margin:.3rem 0}.cert-sheet .cert-qr{width:150px;height:150px;margin:.8rem auto;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden;background:#fff}.cert-sheet .cert-qr img,.cert-sheet .cert-qr canvas{max-width:100%;max-height:100%}.cert-meta{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;justify-content:center}.cert-sign{margin-top:1rem}.cert-revoked{border-color:var(--bad)}#print-area{display:none}@page{size:A4 landscape;margin:10mm}@media print{#app,#toast{display:none!important}.noprint,.exp-bar,.bnav,.top,.demo{display:none!important}#print-area{display:block!important}#print-area .p-sheet{width:277mm;min-height:190mm;border:3px double #8a6d1f;border-radius:12px;padding:12mm;text-align:center;box-sizing:border-box;color:#111;background:#fff}#print-area .p-sheet h1{font-size:26pt;color:#1F5FA8;margin:6pt 0}#print-area .p-name{font-size:22pt;font-weight:800;margin:4pt 0}#print-area .p-qr{width:35mm;height:35mm;margin:6mm auto;border:1px solid #999;border-radius:6px;display:grid;place-items:center;overflow:hidden;background:#fff}#print-area .p-qr img{width:35mm;height:35mm}#print-area .p-meta{display:flex;gap:16pt;justify-content:center;flex-wrap:wrap}#print-area p{font-size:12pt}}';
 
 var CERT_TPL=[
  ['excellence','شهادة تفوق دراسي','تُمنح هذه الشهادة تقديرًا لتفوقه الدراسي وتميزه في التحصيل العلمي.'],
@@ -5293,33 +5295,92 @@ function certOwnList(){
 SCR.parent.certs=certOwnList; SCR.student.certs=certOwnList; SCR.teacher.certs=certOwnList;
 SCR.admin.certs=SCR.admin.certs; /* keep manager list */
 /* عرض الشهادة + QR */
+function certSheetHTML(c,qrImg){
+  var st=ST(c.sid),t=certTpl(c.type);
+  var qr=qrImg?('<img alt="رمز QR للتحقق" src="'+qrImg+'">'):('<span class="small">رمز التحقق<br><span dir="ltr">'+h(c.token.slice(0,16))+'…</span></span>');
+  return '<div class="cert-sheet'+(c.revoked?' cert-revoked':'')+'">'+brandHead()
+    +'<h1>'+h(c.title)+'</h1>'
+    +'<p>تُمنح هذه الشهادة إلى</p><div class="cert-name">'+h(st?st.name:'—')+'</div>'
+    +'<p>'+h(c.note||t[2])+'</p>'
+    +'<div class="cert-meta"><span>التاريخ: '+h(c.d?dFull(c.d):'—')+'</span><span>الفصل الدراسي: '+h(termName(c.term))+'</span><span>العام: '+h(c.year)+'</span></div>'
+    +'<div class="cert-qr" id="certQr">'+qr+'</div>'
+    +'<p class="small">امسح الرمز أو أدخله للتحقق — الرقم: <b dir="ltr">'+h(c.serial)+'</b>'+(c.revoked?' · <b class="bad">ملغاة</b>':'')+'</p>'
+    +'<div class="cert-sign"><p class="small">توقيع: '+h(c.signer||schoolName())+'</p></div>'
+    +'</div>';
+}
+function certPrintHTML(c,qrImg){
+  var st=ST(c.sid),t=certTpl(c.type);
+  var qr=qrImg?('<img alt="رمز QR للتحقق" src="'+qrImg+'">'):('<span style="font-size:9pt">رمز التحقق<br><span dir="ltr">'+h(c.token)+'</span></span>');
+  return '<div class="p-sheet"><div style="display:flex;align-items:center;gap:10pt;justify-content:center"><b style="font-size:16pt">'+h(schoolName())+'</b></div>'
+    +'<h1>'+h(c.title)+'</h1>'
+    +'<p>تُمنح هذه الشهادة إلى</p><div class="p-name">'+h(st?st.name:'—')+'</div>'
+    +'<p>'+h(c.note||t[2])+'</p>'
+    +'<div class="p-meta"><span>التاريخ: '+h(c.d?dFull(c.d):'—')+'</span><span>الفصل الدراسي: '+h(termName(c.term))+'</span><span>العام: '+h(c.year)+'</span></div>'
+    +'<div class="p-qr">'+qr+'</div>'
+    +'<p>امسح الرمز أو أدخله للتحقق — الرقم: <b dir="ltr">'+h(c.serial)+'</b>'+(c.revoked?' · ملغاة':'')+'</p>'
+    +'<p>توقيع: '+h(c.signer||schoolName())+'</p>'
+    +'</div>';
+}
+function certEnsureQR(c,done){
+  var url=certVerifyUrl(c.token);
+  function draw(){
+    var box=document.getElementById('certQr');
+    try{
+      if(window.QRCode){var tmp=document.createElement('div');new QRCode(tmp,{text:url,width:220,height:220});var cv=tmp.querySelector('canvas'),im=tmp.querySelector('img');var du=(cv&&cv.toDataURL&&cv.toDataURL())||(im&&im.src)||'';if(box)box.innerHTML=du?('<img alt="رمز QR للتحقق" src="'+du+'">'):tmp.innerHTML;done(du||null);return;}
+    }catch(e){}
+    done(null);
+  }
+  if(window.QRCode){draw();return;}
+  var srcs=['https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js','https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'];
+  (function load(i){
+    if(i>=srcs.length){draw();return;}
+    var sc=document.createElement('script');sc.src=srcs[i];sc.onload=function(){draw();};sc.onerror=function(){load(i+1);};document.head.appendChild(sc);
+  })(0);
+}
+function certAutoQR(){
+  var c=by(DB.certs,UI.certId||UI.id);if(!c)return;
+  certEnsureQR(c,function(du){if(du)c._qr=du;});
+}
 SCR.certview=function(){
   var c=by(DB.certs,UI.certId||UI.id);
-  if(!c)return page('الشهادة','',empty('لا توجد شهادة.'));
-  if(ME&&!(ME.role==='admin'||ME.role==='cm'||canSee(c.sid)))return page('الشهادة','',empty('لا صلاحية لعرض هذه الشهادة.'));
-  var s=ST(c.sid),t=certTpl(c.type);
-  var cert='<div class="cert-print" id="certPrint">'+brandHead()
-    +'<h1>'+h(c.title)+'</h1>'
-    +'<p>تُمنح هذه الشهادة إلى</p><h2 style="margin:.2rem 0">'+h(s?s.name:'—')+'</h2>'
-    +'<p>'+h(c.note||t[2])+'</p>'
-    +'<p class="small">التاريخ: '+h(c.d?dFull(c.d):'—')+' · الفصل الدراسي: '+h(termName(c.term))+' · العام: '+h(c.year)+'</p>'
-    +'<div class="cert-qr" id="certQr"><span class="small">رمز التحقق<br><span dir="ltr">'+h(c.token.slice(0,16))+'…</span></span></div>'
-    +'<p class="small">امسح الرمز أو أدخله للتحقق — الرقم: <b dir="ltr">'+h(c.serial)+'</b></p>'
-    +'<p class="small">توقيع: '+h(c.signer||schoolName())+'</p>'
-    +'</div>';
-  return page('الشهادة','', '<div class="noprint btn-row"><button type="button" class="btn block" data-a="cert_printbtn">طباعة</button>'
+  if(!c)return page('الشهادة','',empty('لا توجد شهادة.'),'more');
+  if(ME&&!(ME.role==='admin'||ME.role==='cm'||canSee(c.sid)))return page('الشهادة','',empty('لا صلاحية لعرض هذه الشهادة.'),'more');
+  var cert='<div class="cert-wrap">'+certSheetHTML(c,c._qr||null)+'</div>';
+  window.__certAfter=certAutoQR;
+  return page('الشهادة','', '<div class="noprint btn-row"><button type="button" class="btn block" data-a="cert_printbtn">طباعة الشهادة</button>'
+    +'<button type="button" class="btn ghost" data-a="cert_openprint">فتح نسخة الطباعة</button>'
     +'<button type="button" class="btn ghost" data-a="cert_qr">إنشاء رمز QR</button></div>'+cert
-    +'<p class="small noprint">رمز QR يُنشأ عند الطلب فقط (مكتبة خارجية). بدون إنترنت يبقى الرمز النصي ظاهرًا.</p>','more');
+    +'<p class="small noprint">يُنشأ رمز QR تلقائيًا عند فتح الشهادة. عند الطباعة تظهر الشهادة وحدها في صفحة A4 أفقية، وإذا لم تظهر نافذة الطباعة استخدم «فتح نسخة الطباعة».</p>','more');
 };
-ACT.cert_printbtn=function(){try{window.print();}catch(e){}};
+/* تسجيل العرض والتحقق لكل الأدوار (كانتا على SCR فقط فكانا يرجعان للرئيسية) */
+(function(){Object.keys(SCR).forEach(function(r){try{if(SCR[r]&&typeof SCR[r]==='object'&&!SCR[r].certview)SCR[r].certview=SCR.certview;}catch(e){}});})();
+SCR.admin.certview=SCR.certview;SCR.parent.certview=SCR.certview;SCR.teacher.certview=SCR.certview;SCR.student.certview=SCR.certview;SCR.cm.certview=SCR.certview;
+ACT.cert_printbtn=function(){
+  var c=by(DB.certs,UI.certId||UI.id);if(!c)return;
+  var area=document.getElementById('print-area');
+  certEnsureQR(c,function(du){
+    if(du)c._qr=du;
+    if(area)area.innerHTML=certPrintHTML(c,du);
+    setTimeout(function(){try{window.print();}catch(e){}},120);
+  });
+};
+ACT.cert_openprint=function(){
+  var c=by(DB.certs,UI.certId||UI.id);if(!c)return;
+  certEnsureQR(c,function(du){
+    if(du)c._qr=du;
+    var w=null;
+    try{w=window.open('','_blank');}catch(e){w=null;}
+    if(!w){toast('تعذّر فتح نافذة الطباعة — جرّب زر الطباعة.');return;}
+    try{
+      w.document.open();
+      w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+h(c.title)+'</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,Tahoma,sans-serif;color:#111}#print-area .p-sheet{width:277mm;min-height:190mm;border:3px double #8a6d1f;border-radius:12px;padding:12mm;text-align:center;box-sizing:border-box;background:#fff}#print-area .p-sheet h1{font-size:26pt;color:#1F5FA8;margin:6pt 0}#print-area .p-name{font-size:22pt;font-weight:800;margin:4pt 0}#print-area .p-qr{width:35mm;height:35mm;margin:6mm auto;border:1px solid #999;border-radius:6px;display:grid;place-items:center;overflow:hidden;background:#fff}#print-area .p-qr img{width:35mm;height:35mm}#print-area .p-meta{display:flex;gap:16pt;justify-content:center;flex-wrap:wrap}#print-area p{font-size:12pt}</style></head><body><div id="print-area">'+certPrintHTML(c,du)+'</div><script>window.onload=function(){setTimeout(function(){window.print();},400);};</'+'script></body></html>');
+      w.document.close();
+    }catch(e){try{w.close();}catch(_){}toast('تعذّر تجهيز نسخة الطباعة — جرّب زر الطباعة.');}
+  });
+};
 ACT.cert_qr=function(el){
   var c=by(DB.certs,UI.certId||UI.id); if(!c)return;
-  var url=certVerifyUrl(c.token),box=document.getElementById('certQr');
-  function draw(){ if(!box)return; box.innerHTML=''; if(window.QRCode){new QRCode(box,{text:url,width:156,height:156});} else box.innerHTML='<span class="small">رمز التحقق<br><span dir="ltr">'+h(c.token)+'</span></span>'; }
-  if(window.QRCode){draw();return;}
-  var sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-  sc.onload=draw; sc.onerror=function(){ toast('تعذّر تحميل مكتبة QR — الرمز النصي في الشهادة يكفي للتحقق.'); draw(); };
-  document.head.appendChild(sc);
+  certEnsureQR(c,function(du){if(du)c._qr=du;else toast('تعذّر تحميل مكتبة QR — الرمز النصي في الشهادة يكفي للتحقق.');});
 };
 /* التحقق داخل التطبيق */
 SCR.verifycert=function(){
@@ -5333,6 +5394,8 @@ SCR.verifycert=function(){
   return page('التحقق من شهادة','أدخل الرقم أو امسح QR.',form+res,'more');
 };
 FORM.cert_verify=function(f){UI.vq=f.q.value.trim();render();};
+SCR.admin.verifycert=SCR.verifycert;SCR.parent.verifycert=SCR.verifycert;SCR.teacher.verifycert=SCR.verifycert;SCR.student.verifycert=SCR.verifycert;SCR.cm.verifycert=SCR.verifycert;
+SCR.admin.certview=SCR.certview;SCR.parent.certview=SCR.certview;SCR.teacher.certview=SCR.certview;SCR.student.certview=SCR.certview;SCR.cm.certview=SCR.certview;
 /* التحقق العام بدون تسجيل دخول: ?#verify=TOKEN على نفس الصفحة */
 var _loginView3=loginView;
 loginView=function(){
