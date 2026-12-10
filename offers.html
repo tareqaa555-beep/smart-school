@@ -28,7 +28,17 @@ header p{margin:.3rem auto 0;max-width:640px;color:#dbe4f7}
 .btn{display:block;text-align:center;background:linear-gradient(135deg,#1FA855,#178a45);color:#fff;font-weight:800;text-decoration:none;padding:.75rem 1rem;border-radius:14px;box-shadow:0 10px 20px -10px rgba(23,138,69,.7)}
 .btn:active{transform:scale(.98)}
 .note{background:#fff;border:1px solid var(--line);border-inline-start:5px solid var(--gold);border-radius:14px;padding:1rem 1.2rem;margin-top:1.6rem;font-size:.95rem}
+.tech{margin-top:3rem;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.5rem 1.3rem;box-shadow:0 10px 26px -18px rgba(8,18,43,.35)}
+.tech h2{margin:0 0 .2rem;font-size:1.5rem;color:var(--navy)}
+.tech .lead{color:var(--mut);margin:0 0 1rem;font-size:.98rem}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.9rem}
+.feat{border:1px solid var(--line);border-radius:16px;padding:1rem 1.05rem;background:#fff}
+.feat h3{margin:0 0 .25rem;font-size:1.02rem;color:var(--navy)}
+.feat p{margin:0;color:#34405a;font-size:.93rem;line-height:1.7}
+.badge{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#26200a;border-radius:999px;padding:.05rem .6rem;font-size:.75rem;font-weight:800;margin-inline-start:.35rem;vertical-align:middle}
+.smallnote{color:var(--mut);font-size:.9rem;margin-top:1rem}
 .cta{margin-top:1.8rem;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:20px;padding:1.6rem 1.3rem;text-align:center}
+
 .cta h3{margin:0 0 .4rem;color:var(--gold2)}
 .cta p{margin:0 auto 1rem;max-width:600px;color:#dbe4f7}
 footer{margin-top:2.4rem;text-align:center;color:var(--mut);font-size:.9rem}
@@ -106,6 +116,27 @@ footer b{color:var(--navy)}
     </section>
 
   </div>
+
+  <section class="tech" id="tech-features">
+    <h2>المميزات التقنية — لماذا Smart School؟</h2>
+    <p class="lead">تقنية خفيفة، سريعة، وتعمل في بيئة اليمن: إنترنت ضعيف أو بدون إنترنت — بياناتك محفوظة دائمًا، وتتزامن تلقائيًا فور عودة الاتصال.</p>
+    <div class="feats">
+      <article class="feat"><h3>تصدير واستيراد الملفات أسبوعيًا</h3><p>نسخ احتياطي كامل واستعادة بضغطة واحدة، تصدير إلى PDF / Excel، واستيراد بيانات من Excel / CSV — ضمان دائم لبيانات المدرسة.</p></article>
+      <article class="feat"><h3>يعمل دون إنترنت ويرفع تلقائيًا</h3><p>تطبيق ويب خفيف (PWA) مع قاعدة بيانات في الهاتف — يعمل كاملًا دون إنترنت، ويرفع التعديلات تلقائيًا فور عودة الاتصال.</p></article>
+      <article class="feat"><h3>دعم فني وتدريب مستمر</h3><p>فريق كريتيف ميديا يرافق المدرسة: تدريب أولي لكل الأدوار، ثم دعم وتطوير مستمر يصلّح ويُحسّن أولًا بأول.</p></article>
+      <article class="feat"><h3>نظام إشعارات آلي ويدوي</h3><p>تنبيه فوري داخل التطبيق من الإدارة لأي نوع مستخدم: غياب، رسوم، واجبات، درجات، اعتمادات، وطلبات حسابات — يصل أولًا بأول.</p></article>
+      <article class="feat"><h3>لوحة تحكم شاملة وصلاحيات وترقية</h3><p>المدير يرقّي المستخدمين ويمنح الصلاحيات برؤيته: وكيل، مشرف فصل، معلم — 13 صلاحية دقيقة، وبأمان كامل داخل مدرسته فقط.</p></article>
+      <article class="feat"><h3>التحديث المستمر</h3><p>إضافات وقوالب ألعاب جديدة كل شهر، وتطوير مستمر بناءً على ملاحظات المستخدمين الفعلية في المدارس.</p></article>
+      <article class="feat"><h3>دفع الأقساط عبر المحافظ الإلكترونية</h3><p>ولي الأمر يدفع بـ جيب / ون كاش / فلوسي / محفظتي، ويرفع صورة الإشعار ورقم العملية — والإدارة تعتمد أو ترفض من لوحتها.</p></article>
+      <article class="feat"><h3>إشعارات واتساب من داخل التطبيق</h3><p>كل إشعار واعتماد وطلب يصدر برابط واتساب مباشر إلى رقم المستخدم — بلا بحث يدوي في الأرقام.</p></article>
+      <article class="feat"><h3>ألعاب تعليمية تفاعلية</h3><p>6 قوالب ألعاب جاهزة: اختيار من متعدد، صح/خطأ، أكمل الفراغ، مطابقة، بطاقات ذاكرة، عجلة الحظ — المعلم ينشئ، المشرف يعتمد، والطلاب يلعبون.</p></article>
+      <article class="feat"><h3>تقارير متقدمة قابلة للتصدير</h3><p>تحصيل الرسوم، أداء الفصول والمعلمين، الحضور والغياب، المتأخرون — تقارير واضحة بتصدير PDF / Excel لأي فترة.</p></article>
+      <article class="feat"><h3>هوية المدرسة داخل التطبيق</h3><p>شعار المدرسة وعباره وبيانات التواصل وموقعها وصفحاتها — تظهر لمستخدمي المدرسة فقط، لا للعامة ولا للمدارس الأخرى.</p></article>
+      <article class="feat"><h3>سجل نشاط كامل</h3><p>توثيق مركزي لكل عملية: من عدّل، ماذا عدّل، ومتى — حماية وشفافية كاملة لبيانات المدرسة.</p></article>
+      <article class="feat"><h3>خفيف وسريع على كل الجوالات</h3><p>حجم صغير، فتح فوري، يعمل على كل الجوالات وبلا أجهزة — ويعمل سحابة على جهاز واحد بتزامن تلقائي.</p></article>
+    </div>
+    <p class="smallnote">بعض المميزات خاصة بباقة برو والشراء الكامل — اطلب باقتك لمعرفة المزايا الكاملة لمستوى مدرستك، أو اسألنا واتساب 967773201030 وسنوضح لك.</p>
+  </section>
 
   <div class="note">
     <b>ملاحظات البيع:</b> تجربة مجانية 30 يومًا على الخطة التي تختارها، ثم التفعيل. خصم سنوي: 10 أشهر بسعر السنة. مدفوعات الاشتراك تُخصم جزئيًا لو قرّرت الشراء الكامل لاحقًا. بيانات المدرسة ملكها وقابلة للتصدير بأي وقت. التطبيق يعمل على كل الجوالات، والسحابة على جهاز واحد.
