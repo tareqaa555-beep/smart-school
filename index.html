@@ -551,6 +551,7 @@ function load(){
   if(DB.cfg.fees)Object.keys(DB.cfg.fees).forEach(function(g){FEE[g]=DB.cfg.fees[g];});
   if(DB.cfg.subj)SUBJ=DB.cfg.subj;
   nfInit();
+  try{gmSeedDemo();}catch(e){}
 }
 function save(){
   LS.set(KEY,JSON.stringify(DB));
@@ -3527,6 +3528,15 @@ var GM_CSS='.gm-opt{display:flex;align-items:center;gap:.6rem;width:100%;min-hei
  +'.gm-qt{font-size:1.15rem;line-height:1.7;margin:.2rem 0 .6rem}'
  +'.gm-note{background:var(--surface);border-inline-start:4px solid var(--gold,#7A8B3D);padding:.6rem .8rem;border-radius:10px;margin:.5rem 0}'
  +'.gm-del{color:var(--bad,#1F5FA8)}'
+ +'.gm-board{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.6rem 0}'
+ +'.gm-card{min-height:64px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;padding:.6rem;cursor:pointer;text-align:center}'
+ +'.gm-card.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand) inset}'
+ +'.gm-card.done{border-color:#7A8B3D;background:rgba(122,139,61,.15);pointer-events:none}'
+ +'.gm-card.bad{border-color:var(--bad,#B82828)}'
+ +'.gm-wheel{width:min(78vw,300px);height:min(78vw,300px);border-radius:50%;margin:1rem auto;display:grid;place-items:center;border:6px solid var(--brand);transition:transform 2.4s cubic-bezier(.15,.8,.25,1)}'
+ +'.gm-wheel span{font-weight:800;font-size:.8rem;padding:.2rem;text-align:center}'
+ +'.gm-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:.6rem 0}'
+ +'.gm-mem .gm-card{min-height:64px;font-size:1.6rem}'
  +'@media (max-width:360px){.gm-tf{grid-template-columns:1fr}}';
 (function(){var s=document.createElement('style');s.id='gm-css';s.textContent=GM_CSS;document.head.appendChild(s);})();
 
@@ -3537,7 +3547,7 @@ function gmErr(m){throw new Error(m);}
 function gmGame(gid){var g=by(GMDB().g,gid);if(!g)gmErr('لم نجد هذه اللعبة.');return g;}
 function gmQs(gid){return GMDB().q.filter(function(q){return q.gid===gid;}).sort(function(a,b){return a.ord-b.ord;});}
 function gmAtt(gid){return GMDB().at.filter(function(a){return a.gid===gid;});}
-function gmTeaches(cid){var t=TE(ME.uid);return !!t&&t.cls.indexOf(cid)>-1;}
+function gmTeaches(cid){if(ME.role==='admin')return !!CLS(cid);var t=TE(ME.uid);return !!t&&t.cls.indexOf(cid)>-1;}
 function gmAdmin(){if(!ME||ME.role!=='admin')gmErr('هذا الإجراء للإدارة فقط.');}
 function gmEditable(g){
   if(g.lock)gmErr('أوقفت الإدارة هذه اللعبة. لا يمكن تعديلها حتى ترفع الإدارة القفل.');
@@ -3548,8 +3558,9 @@ function gmNorm(s){
     .replace(/\s+/g,' ').trim().toLowerCase();
 }
 function gmAlt(a){return String(a||'').split('|').map(gmNorm).filter(function(x){return x!=='';});}
+function gmTpl(key){return GM_TPL[key]||GM_TPL.mcq;}
 function gmGrade(tpl,qs,ans){
-  var T=GM_TPL[tpl];
+  var T=gmTpl(tpl);
   var rows=qs.map(function(q,i){var g=ans[i]===undefined?null:ans[i];return {q:q.q,o:q.o||null,a:q.a,g:g,ok:T.check(q,g)};});
   return {sc:rows.filter(function(r){return r.ok;}).length,tot:rows.length,rows:rows};
 }
@@ -3632,8 +3643,68 @@ var GM_TPL={
   },
   giv:function(x){return x.g==null||x.g===''?'بدون إجابة':x.g;},
   cor:function(x){return x.a.split('|')[0];}
+ },
+ match:{
+  name:'المطابقة',desc:'اربط كل عنصر بمعناه أو ما يناسبه.',mode:'match',
+  form:function(){
+    return fld('العنصر (كلمة أو اسم)','<input class="in" name="qt" maxlength="120">')
+      +fld('ما يناسبه (المعنى أو الصورة بالكلمات)','<input class="in" name="ans" maxlength="120">');
+  },
+  read:function(f){
+    var q=f.qt.value.trim(),a=f.ans.value.trim();
+    if(!q)gmErr('اكتب العنصر.'); if(!a)gmErr('اكتب ما يناسبه.');
+    return {q:q,o:null,a:a};
+  },
+  check:function(q,g){return typeof g==='string'&&gmNorm(g)===gmNorm(q.a);},
+  pick:function(v){return v;},
+  ask:function(q){return '<p class="lead">ابحث عن: '+h(q.a)+'</p>';},
+  giv:function(x){return x.g==null?'بدون إجابة':x.g;},
+  cor:function(x){return x.a;}
+ },
+ memory:{
+  name:'بطاقات الذاكرة',desc:'اقلب البطاقات وطابِق الزوج المتشابه.',mode:'memory',
+  form:function(){
+    return fld('نص البطاقة أو الرمز (إيموجي أو كلمة قصيرة)','<input class="in" name="qt" maxlength="12" placeholder="🍎 أو نجم">');
+  },
+  read:function(f){
+    var q=f.qt.value.trim(); if(!q)gmErr('اكتب نص البطاقة.');
+    return {q:q,o:null,a:q};
+  },
+  check:function(q,g){return typeof g==='string'&&gmNorm(g)===gmNorm(q.a);},
+  pick:function(v){return v;},
+  ask:function(q){return '<p>'+h(q.q)+'</p>';},
+  giv:function(x){return x.g||'';},
+  cor:function(x){return x.a;}
+ },
+ wheel:{
+  name:'عجلة الحظ',desc:'أدر العجلة وأجب عن السؤال الذي تقف عنده.',mode:'wheel',
+  form:function(){
+    return fld('نص السؤال','<input class="in" name="qt" maxlength="200">')
+      +[0,1,2,3].map(function(i){return fld('الخيار '+(i+1),'<input class="in" name="o'+i+'" maxlength="120">');}).join('')
+      +fld('الإجابة الصحيحة',sel('ci',[[0,'الخيار 1'],[1,'الخيار 2'],[2,'الخيار 3'],[3,'الخيار 4']],0));
+  },
+  read:function(f){
+    var q=f.qt.value.trim(),ci=+f.ci.value,o=[],a=-1;
+    if(!q)gmErr('اكتب نص السؤال.');
+    for(var i=0;i<4;i++){var t=f['o'+i].value.trim();if(t){if(i===ci)a=o.length;o.push(t);}}
+    if(o.length<2)gmErr('اكتب خيارين على الأقل.');
+    if(a<0)gmErr('الإجابة الصحيحة يجب أن تكون خياراً مكتوباً.');
+    return {q:q,o:o,a:a};
+  },
+  check:function(q,g){return typeof g==='number'&&g===q.a;},
+  pick:function(v){return +v;},
+  ask:function(q){
+    return '<div>'+q.o.map(function(t,i){var on=GP.sel===i;
+      return '<button type="button" class="gm-opt'+(on?' on':'')+'" aria-pressed="'+on+'" data-a="gpick" data-v="'+i+'">'+h(t)+'</button>';}).join('')+'</div>';
+  },
+  giv:function(x){return x.g==null?'بدون إجابة':x.o[x.g];},
+  cor:function(x){return x.o[x.a];}
  }
 };
+
+var GM_TPL_ORDER=['mcq','tf','fill','match','memory','wheel'];
+var GAME_TEMPLATES=GM_TPL;
+function gmRegisterTemplate(key,def){if(!key||String(key).trim()===''||!def||!def.name||typeof def.read!=='function'||typeof def.check!=='function')gmErr('قالب اللعبة غير صالح.');GM_TPL[key]=def;if(GM_TPL_ORDER.indexOf(key)<0)GM_TPL_ORDER.push(key);return def;}
 
 /* ---------- storage layer: every permission check lives here ---------- */
 var GM_STORE={
@@ -3651,7 +3722,7 @@ var GM_STORE={
  },
  own:function(gid){
   var g=gmGame(gid);
-  if(ME.role==='teacher'&&g.tid===ME.uid)return g;
+  if((ME.role==='teacher'||ME.role==='admin')&&g.tid===ME.uid)return g;
   gmErr('هذه اللعبة ليست من ألعابك.');
  },
  getForPlay:function(gid,pv){
@@ -3691,6 +3762,14 @@ var GM_STORE={
   GMDB().at.push(at);save();
   return at;
  },
+ submitBoard:function(gid,sc,tot,rows,secs){
+  if(ME.role!=='student')gmErr('لا يمكن تسجيل نتيجة من هذا الحساب.');
+  var r=GM_STORE.getForPlay(gid,false);
+  var n=gmAtt(gid).filter(function(a){return a.sid===ME.uid;}).length;
+  if(n&&!r.g.rep)gmErr('لقد أنهيت هذه اللعبة. الإعادة غير مفعلة من المعلم.');
+  var at={id:gmId('a'),gid:gid,sid:ME.uid,n:n+1,sc:Math.max(0,Math.min(tot,sc|0)),tot:tot,d:NOW,ts:Date.now(),secs:Math.max(0,Math.round(secs)),tp:r.g.tpl,title:r.g.title,k:r.g.k,rows:rows};
+  GMDB().at.push(at);save();return at;
+ },
  attemptsFor:function(sid){
   if(!canSee(sid))gmErr('هذا الحساب لا يملك صلاحية عرض نتائج هذا الطالب.');
   return GMDB().at.filter(function(a){return a.sid===sid;}).sort(function(a,b){return b.ts-a.ts;});
@@ -3704,10 +3783,11 @@ var GM_STORE={
   gmErr('هذه النتيجة ليست متاحة لحسابك.');
  },
  createGame:function(tpl){
-  if(ME.role!=='teacher')gmErr('إنشاء الألعاب للمعلمين فقط.');
+  if(ME.role!=='teacher'&&ME.role!=='admin')gmErr('إنشاء الألعاب للمعلمين والإدارة فقط.');
   if(!GM_TPL[tpl])gmErr('هذا النوع من الألعاب غير متوفر.');
   var cl=myClasses();if(!cl.length)gmErr('لا يوجد فصل مرتبط بحسابك.');
-  var g={id:gmId('g'),tid:ME.uid,cid:cl[0].id,k:TE(ME.uid).k,tpl:tpl,title:'',lid:'',ltxt:'',tl:0,lim:0,rep:false,due:'',
+  var tk=TE(ME.uid);
+  var g={id:gmId('g'),tid:ME.uid,cid:cl[0].id,k:tk?tk.k:0,tpl:tpl,title:'',lid:'',ltxt:'',tl:0,lim:0,rep:false,due:'',
     st:'draft',lock:false,u:NOW,ts:Date.now()};
   GMDB().g.push(g);save();return g;
  },
@@ -3729,8 +3809,9 @@ var GM_STORE={
  addQ:function(gid,f){
   var g=GM_STORE.own(gid);gmEditable(g);
   var n=gmQs(gid).length;
-  if(n>=50)gmErr('الحد الأقصى 50 سؤالاً في اللعبة.');
-  var d=GM_TPL[g.tpl].read(f);
+  var mx=(gmTpl(g.tpl).mode==='match'||gmTpl(g.tpl).mode==='memory')?12:50;
+  if(n>=mx)gmErr('الحد الأقصى '+mx+' عنصرًا في هذه اللعبة.');
+  var d=gmTpl(g.tpl).read(f);
   GMDB().q.push({id:gmId('q'),gid:gid,ord:n,q:d.q,o:d.o,a:d.a});save();
  },
  delQ:function(gid,qid){
@@ -3745,6 +3826,9 @@ var GM_STORE={
   if(!g.title)gmErr('اكتب عنوان اللعبة أولاً.');
   if(!gmTeaches(g.cid))gmErr('اختر فصلاً من فصولك.');
   if(!gmQs(gid).length)gmErr('أضف سؤالاً واحداً على الأقل قبل النشر.');
+  var mode=gmTpl(g.tpl).mode;
+  if((mode==='match'||mode==='memory')&&gmQs(gid).length<3)gmErr('أضف 3 أزواج على الأقل قبل النشر.');
+  if(mode==='wheel'&&gmQs(gid).length<2)gmErr('أضف سؤالين على الأقل قبل النشر.');
   g.st='pub';g.pd=NOW;save();
   GM_HOOKS.onPublished(g);
   return g;
@@ -3773,10 +3857,32 @@ var GM_STORE={
 };
 /* Publish hook. Queues an event in DB.gm.out. NOT wired to any real sender. */
 var GM_HOOKS={
- wired:false,
- onPublished:function(g){GMDB().out.push({gid:g.id,cid:g.cid,title:g.title,st:'queued',d:NOW});save();}
+ wired:true,
+ onPublished:function(g){GMDB().out.push({gid:g.id,cid:g.cid,title:g.title,st:'sent',d:NOW});
+  try{if(typeof nfSend==='function'&&typeof nfClassRecs==='function'){nfSend({kind:'manual',t:'لعبة تعليمية جديدة: '+g.title,tpl:'نُشرت لعبة جديدة في '+SUBJ[g.k]+' — ادخل العبها واجمع النقاط! 🎮',recs:nfClassRecs(g.cid),sv:SUBJ[g.k]});}}catch(e){}
+  save();}
 };
-window.HYV_GAMES={store:GM_STORE,templates:GM_TPL,hooks:GM_HOOKS};
+window.HYV_GAMES={store:GM_STORE,templates:GM_TPL,order:GM_TPL_ORDER,registerTemplate:gmRegisterTemplate,hooks:GM_HOOKS};
+
+/* ---------- demo games: one ready game per template (demo data only) ---------- */
+function gmSeedDemo(){
+  var D=GMDB();if(D.seeded)return;D.seeded=true;
+  var t=TE('t0');if(!t||!CLS('c0')){save();return;}
+  var defs=[
+   {tpl:'mcq',title:'تحدي الرياضيات — الضرب',k:0,qs:[{q:'ما ناتج ٦ × ٧؟',o:['٣٦','٤٢','٤٨','٥٤'],a:1},{q:'ما ناتج ٨ × ٥؟',o:['٣٥','٤٠','٤٥','٣٠'],a:1},{q:'ما ناتج ٩ × ٤؟',o:['٣٢','٣٦','٤٠','٤٥'],a:2}]},
+   {tpl:'tf',title:'صح أم خطأ — العلوم',k:2,qs:[{q:'الشمس تشرق من الغرب.',o:null,a:false},{q:'الماء سائل.',o:null,a:true},{q:'العدد ١٠ أكبر من العدد ٥.',o:null,a:true}]},
+   {tpl:'fill',title:'أكمل الفراغ — لغتي',k:1,qs:[{q:'٥ + ٣ = ____',o:null,a:'٨'},{q:'مدينة صنعاء هي عاصمة ____',o:null,a:'اليمن'},{q:'الكتاب فيه ____ كثيرة',o:null,a:'دروس|صفحات'}]},
+   {tpl:'match',title:'المطابقة — كلمات ومعانيها',k:1,qs:[{q:'تفاح',o:null,a:'فاكهة'},{q:'كتاب',o:null,a:'يُقرأ فيه'},{q:'قلم',o:null,a:'يُكتَب به'},{q:'سيارة',o:null,a:'وسيلة نقل'}]},
+   {tpl:'memory',title:'بطاقات الذاكرة — طابِق الصور',k:0,qs:[{q:'🍎',o:null,a:'🍎'},{q:'⭐',o:null,a:'⭐'},{q:'🚗',o:null,a:'🚗'},{q:'📚',o:null,a:'📚'},{q:'⚽',o:null,a:'⚽'}]},
+   {tpl:'wheel',title:'عجلة الحظ — أسئلة سريعة',k:0,qs:[{q:'ما لون السماء في النهار؟',o:['الأزرق','الأحمر','الأخضر','الأصفر'],a:0},{q:'كم عدد أيام الأسبوع؟',o:['٥','٦','٧','٨'],a:2},{q:'ما ناتج ٣ × ٣؟',o:['٦','٨','٩','١٢'],a:2}]}
+  ];
+  defs.forEach(function(d){
+    var g={id:gmId('g'),tid:'t0',cid:'c0',k:d.k,tpl:d.tpl,title:d.title,lid:'',ltxt:'لعبة تجريبية',tl:0,lim:0,rep:true,due:'',st:'pub',lock:false,u:NOW,ts:Date.now(),pd:NOW};
+    D.g.push(g);
+    d.qs.forEach(function(q,i){D.q.push({id:gmId('q'),gid:g.id,ord:i,q:q.q,o:q.o,a:q.a});});
+  });
+  save();
+}
 
 /* ---------- play engine (module state, one game at a time) ---------- */
 var GP=null;
@@ -3792,12 +3898,34 @@ function gpStart(gid,pv){
   var r=GM_STORE.start(gid,pv);
   if(GP&&GP.timer)clearInterval(GP.timer);
   GP={uid:ME.uid,gid:gid,pv:!!pv,tpl:r.g.tpl,title:r.g.title,qs:r.qs,i:0,ans:[],sel:null,fb:null,
-    done:false,res:null,t0:Date.now(),limit:r.g.tl*60,left:r.g.tl*60,timer:null};
+    done:false,res:null,t0:Date.now(),limit:r.g.tl*60,left:r.g.tl*60,timer:null,
+    mode:gmTpl(r.g.tpl).mode||'seq',phase:'',selL:null,matched:{},tried:{},firstOk:0,firstOkMap:{},moves:0,open:[],memMatched:{},cards:[],rightOrder:[],wheelRem:[],wheelCur:-1,wheelPick:-1,spinDeg:0,spinning:false};
+  GP.phase=GP.mode==='wheel'?'spin':'play';
+  if(GP.mode==='match'){GP.rightOrder=r.qs.map(function(q){return q.id;});for(var j=GP.rightOrder.length-1;j>0;j--){var t=Math.floor(Math.random()*(j+1));var x=GP.rightOrder[j];GP.rightOrder[j]=GP.rightOrder[t];GP.rightOrder[t]=x;}}
+  if(GP.mode==='memory'){GP.cards=r.qs.concat(r.qs).map(function(q){return {qid:q.id,label:q.q};});for(var j2=GP.cards.length-1;j2>0;j2--){var t2=Math.floor(Math.random()*(j2+1));var x2=GP.cards[j2];GP.cards[j2]=GP.cards[t2];GP.cards[t2]=x2;}GP.cards.forEach(function(c,i){c.idx=i;});}
+  if(GP.mode==='wheel'){GP.wheelRem=r.qs.map(function(q,i){return i;});}
+}
+function gmBoardScore(tpl,qs,st){
+ var tot=qs.length;
+ if(tpl==='memory'){var mv=st.moves||tot;var sc=Math.max(0,tot-Math.floor(Math.max(0,mv-tot)/2));return {sc:Math.min(sc,tot),tot:tot};}
+ return {sc:Math.min(st.firstOk||0,tot),tot:tot};
+}
+function gmBoardRows(tpl,qs,st){
+ return qs.map(function(q){
+  var ok=tpl==='memory'?true:!!(st.firstOkMap&&st.firstOkMap[q.id]);
+  return {q:q.q,o:null,a:q.a,g:ok?q.a:(tpl==='memory'?q.a:'—'),ok:ok};
+ });
 }
 function gpFinish(){
   if(!GP||GP.done)return;
   clearInterval(GP.timer);GP.timer=null;GP.done=true;
   var secs=GP.limit?GP.limit-Math.max(0,GP.left):Math.round((Date.now()-GP.t0)/1000);
+  if(GP.mode==='match'||GP.mode==='memory'){
+    var bs=gmBoardScore(GP.tpl,GP.qs,GP);GP.res={sc:bs.sc,tot:bs.tot,rows:gmBoardRows(GP.tpl,GP.qs,GP)};
+    if(GP.pv){render();return;}
+    var attB=null;try{attB=GM_STORE.submitBoard(GP.gid,bs.sc,bs.tot,GP.res.rows,secs);}catch(e){toast(e.message);}
+    GP=null;RT=attB?'gres':'games';UI.id=attB?attB.id:'';render();window.scrollTo(0,0);return;
+  }
   var ans=GP.qs.map(function(q,i){return GP.ans[i]===undefined?null:GP.ans[i];});
   GP.res=gmGrade(GP.tpl,GP.qs,ans);
   if(GP.pv){render();return;}
@@ -3809,7 +3937,7 @@ function gpFinish(){
   render();window.scrollTo(0,0);
 }
 function gmRows(rows,tpl){
-  var T=GM_TPL[tpl];
+  var T=gmTpl(tpl);
   return rows.map(function(x,i){
     return '<div class="gm-rv"><b>'+(i+1)+'. '+h(x.q)+'</b>'
       +'<small class="'+(x.ok?'gm-good':'')+'">'+(x.ok?'إجابة صحيحة':'إجابة غير صحيحة')+'</small>'
@@ -3817,8 +3945,39 @@ function gmRows(rows,tpl){
       +(x.ok?'':'<small>الإجابة الصحيحة: '+h(T.cor(x))+'</small>')+'</div>';
   }).join('');
 }
+function gmBoardView(){
+  var clock=GP.limit?'<div class="gm-row"><span>الوقت المتبقي</span><span id="gclk" class="gm-clock">'+gpFmt(GP.left)+'</span></div>':'';
+  if(GP.limit&&!GP.timer)GP.timer=setInterval(gpTick,1000);
+  if(GP.mode==='match'){
+    var matchedN=Object.keys(GP.matched).length;
+    var left=GP.qs.map(function(q){
+      var done=!!GP.matched[q.id],sel=GP.selL===q.id;
+      return '<button type="button" class="gm-card'+(done?' done':sel?' sel':'')+'" data-a="gmatchL" data-id="'+q.id+'"'+(done?' disabled':'')+'>'+h(q.q)+(done?' ✓':'')+'</button>';
+    }).join('');
+    var right=GP.rightOrder.map(function(id){
+      var q=null;GP.qs.forEach(function(x){if(x.id===id)q=x;}); if(!q)return '';
+      var done=!!GP.matched[q.id];
+      return '<button type="button" class="gm-card'+(done?' done':'')+'" data-a="gmatchR" data-id="'+q.id+'"'+(done?' disabled':'')+'>'+h(q.a)+(done?' ✓':'')+'</button>';
+    }).join('');
+    return page(h(GP.title),'',clock+card('','<p class="lead">اختر العنصر من اليمين ثم ما يناسبه من اليسار. طابقت '+matchedN+' من '+GP.qs.length+' · المحاولات: '+GP.moves+'</p><div class="gm-board">'+left+right+'</div>')+(GP.pv?'<p class="gm-note">معاينة للمعلم. النتيجة لا تُحفظ.</p>':''),'games');
+  }
+  var matchedM=Object.keys(GP.memMatched).length;
+  var cards=GP.cards.map(function(c){
+    var done=!!GP.memMatched[c.qid],open=GP.open.indexOf(c.idx)>-1;
+    return '<button type="button" class="gm-card'+(done?' done':open?' sel':'')+'" data-a="gflip" data-idx="'+c.idx+'"'+(done?' disabled':'')+'>'+(done||open?h(c.label):'؟')+'</button>';
+    }).join('');
+  return page(h(GP.title),'',clock+card('','<p class="lead">اقلب بطاقتين. كلما قلّت المحاولات زادت النقاط. أزواج مطابقة: '+matchedM+' من '+GP.qs.length+' · المحاولات: '+GP.moves+'</p><div class="gm-mem">'+cards+'</div>')+(GP.pv?'<p class="gm-note">معاينة للمعلم. النتيجة لا تُحفظ.</p>':''),'games');
+}
+function gmWheelView(){
+  var rem=GP.wheelRem,seg=rem.length?100/rem.length:100;
+  var cols=['#1F5FA8','#7A8B3D','#EAA284','#2F80ED','#C8BB6C','#809BEF'];
+  var grad='conic-gradient(from 0deg,'+rem.map(function(_,i){return cols[i%cols.length]+' '+(i*seg)+'% '+((i+1)*seg)+'%';}).join(',')+')';
+  return page(h(GP.title),'',card('','<p class="lead">أدر العجلة ثم أجب عن السؤال. الأسئلة المتبقية: '+rem.length+'</p><div class="gm-wheel" style="background:'+grad+';transform:rotate('+GP.spinDeg+'deg)"><span>🎡</span></div>'+btn(GP.spinning?'… جارية':'أدر العجلة','data-a="gspin"','block')),'games');
+}
 function gpQView(){
-  var q=GP.qs[GP.i],T=GM_TPL[GP.tpl];
+  if(GP.mode==='match'||GP.mode==='memory')return gmBoardView();
+  if(GP.mode==='wheel'&&GP.phase==='spin')return gmWheelView();
+  var q=GP.qs[GP.i],T=gmTpl(GP.tpl);
   if(GP.limit&&!GP.timer)GP.timer=setInterval(gpTick,1000);
   var clock=GP.limit?'<div class="gm-row"><span>الوقت المتبقي</span><span id="gclk" class="gm-clock">'+gpFmt(GP.left)+'</span></div>':'';
   var pct=Math.round(GP.i/GP.qs.length*100);
@@ -3846,7 +4005,7 @@ function gmPlayView(){
   var r;
   try{r=GM_STORE.getForPlay(gid,pv);}
   catch(e){return page('الألعاب التعليمية','',gmErrCard(e.message),back);}
-  var g=r.g,T=GM_TPL[g.tpl];
+  var g=r.g,T=gmTpl(g.tpl);
   var prev=pv?[]:gmAtt(gid).filter(function(a){return a.sid===ME.uid;}).sort(function(a,b){return b.ts-a.ts;});
   var info=kvRows([['المادة',h(SUBJ[g.k])],['الفصل',h(CLS(g.cid).name)],['نوع اللعبة',T.name],
     ['عدد الأسئلة',String(g.lim>0?Math.min(g.lim,r.qs.length):r.qs.length)],['الوقت',g.tl?g.tl+' دقيقة':'بدون وقت'],
@@ -3864,7 +4023,7 @@ ACT.gstart=function(el){
 };
 ACT.gpick=function(el){
   if(!GP||GP.done)return;
-  GP.sel=GM_TPL[GP.tpl].pick(el.dataset.v);render();
+  GP.sel=gmTpl(GP.tpl).pick(el.dataset.v);render();
 };
 ACT.gcheck=function(){
   if(!GP||GP.done||GP.tpl!=='fill')return;
@@ -3873,8 +4032,46 @@ ACT.gcheck=function(){
   var q=GP.qs[GP.i];GP.ans[GP.i]=v;
   GP.fb=GM_TPL.fill.check(q,v)?'ok':'bad';render();
 };
+ACT.gspin=function(){
+  if(!GP||GP.done||GP.spinning||!GP.wheelRem.length)return;
+  GP.spinning=true;
+  var pick=GP.wheelRem[Math.floor(Math.random()*GP.wheelRem.length)];
+  GP.wheelPick=pick;GP.spinDeg+=1800+Math.random()*360;render();
+  setTimeout(function(){if(!GP||GP.done)return;GP.spinning=false;GP.wheelCur=GP.wheelPick;GP.i=GP.wheelPick;GP.phase='ask';GP.sel=null;render();},2500);
+};
+ACT.gmatchL=function(el){if(!GP||GP.done)return;GP.selL=el.dataset.id;render();};
+ACT.gmatchR=function(el){
+  if(!GP||GP.done)return;
+  if(!GP.selL){toast('اختر العنصر أولاً من اليمين.');return;}
+  var lid=GP.selL,rid=el.dataset.id;GP.moves++;
+  if(lid===rid){GP.matched[lid]=true;if(!GP.tried[lid]&&!GP.firstOkMap[lid]){GP.firstOkMap[lid]=true;GP.firstOk++;}GP.selL=null;
+    if(Object.keys(GP.matched).length>=GP.qs.length){gpFinish();return;}render();}
+  else{GP.tried[lid]=true;GP.selL=null;toast('ليست المطابقة الصحيحة، حاول مرة أخرى.');render();}
+};
+ACT.gflip=function(el){
+  if(!GP||GP.done)return;
+  var idx=+el.dataset.idx,c=GP.cards[idx];if(!c||GP.memMatched[c.qid])return;
+  if(GP.open.indexOf(idx)>-1)return;
+  if(GP.open.length===2)GP.open=[];
+  GP.open.push(idx);
+  if(GP.open.length===2){
+    GP.moves++;
+    var a=GP.cards[GP.open[0]],b=GP.cards[GP.open[1]];
+    if(a.qid===b.qid){GP.memMatched[a.qid]=true;GP.firstOkMap[a.qid]=true;GP.open=[];
+      if(Object.keys(GP.memMatched).length>=GP.qs.length){gpFinish();return;}}
+  }
+  render();
+};
 ACT.gnext=function(){
   if(!GP||GP.done)return;
+  if(GP.mode==='wheel'){
+    if(GP.phase!=='ask')return;
+    GP.ans[GP.i]=GP.sel;
+    GP.wheelRem=GP.wheelRem.filter(function(x){return x!==GP.i;});
+    GP.sel=null;GP.fb=null;
+    if(!GP.wheelRem.length){gpFinish();return;}
+    GP.phase='spin';render();return;
+  }
   if(GP.tpl==='fill'){
     var inp=$('gfill');
     if(GP.fb===null&&inp)GP.ans[GP.i]=inp.value.trim()||null;
@@ -3938,13 +4135,13 @@ SCR.teacher.games=function(){
   return page('الألعاب التعليمية','أنشئ لعبة لفصولك. الطلاب يلعبونها داخل التطبيق، وولي الأمر يرى النتيجة فقط.',
     btn('لعبة جديدة','data-a="go" data-r="gedit" data-id="new"','block')
     +card('',list.length?items(list.map(function(g){
-      return item(gmTitle(g),h(SUBJ[g.k])+' · '+h(CLS(g.cid).name)+' · '+GM_TPL[g.tpl].name,
+      return item(gmTitle(g),h(SUBJ[g.k])+' · '+h(CLS(g.cid).name)+' · '+gmTpl(g.tpl).name,
         gmStPill(g)+btn('فتح','data-a="go" data-r="gedit" data-id="'+g.id+'"','ghost'));
     })):empty('لا توجد ألعاب بعد.')),'more');
 };
 function gmPicker(){
   return page('لعبة جديدة','اختر نوع اللعبة. لا يمكن تغيير النوع بعد الإنشاء.',
-    '<div class="gm-tpl">'+['mcq','tf','fill'].map(function(t){
+    '<div class="gm-tpl">'+GM_TPL_ORDER.filter(function(t){return !!GM_TPL[t];}).map(function(t){
       return btn(GM_TPL[t].name+'<small>'+GM_TPL[t].desc+'</small>','data-a="gnew" data-t="'+t+'"','ghost');
     }).join('')+'</div>','games');
 }
@@ -3998,7 +4195,7 @@ SCR.teacher.gedit=function(){
   if(UI.id==='new')return gmPicker();
   var g;
   try{g=GM_STORE.own(UI.id);}catch(e){return page('لعبة','',gmErrCard(e.message),'games');}
-  var T=GM_TPL[g.tpl],can=!g.lock&&g.st!=='pub';
+  var T=gmTpl(g.tpl),can=!g.lock&&g.st!=='pub';
   var note=g.lock?'<p class="gm-note">أوقفت الإدارة هذه اللعبة. لا يمكن نشرها أو تعديلها حتى ترفع الإدارة القفل.</p>':'';
   var top=card('',kvRows([['النوع',T.name],['الحالة',gmStPill(g)],['عدد الأسئلة',String(gmQs(g.id).length)]]));
   var meta=can?gmMetaForm(g):card('',kvRows([['العنوان',h(g.title)],['الفصل',h(CLS(g.cid).name)],['الدرس',h(gmLesson(g))]]));
@@ -4015,6 +4212,7 @@ SCR.teacher.gedit=function(){
   return page(g.title?h(g.title):'لعبة جديدة','النوع: '+T.name+'. '+(can?'أضف الأسئلة ثم انشر اللعبة لفصلك.':''),
     note+top+meta+sec('الأسئلة',qlist+addForm)+acts,'games');
 };
+SCR.admin.gedit=SCR.teacher.gedit;
 SCR.teacher.gview=function(){return gmGView(false);};
 SCR.admin.gview=function(){return gmGView(true);};
 function gmGView(admin){
@@ -4022,6 +4220,9 @@ function gmGView(admin){
   try{g=GM_STORE.mine(UI.id);}catch(e){return page('النتائج','',gmErrCard(e.message),'games');}
   var s=GM_STORE.stats(g.id),t=TE(g.tid);
   var stats=tiles([['المحاولات',String(s.n)],['طلاب لعبوا',String(s.p)],['متوسط النتيجة',s.avg+'%']]);
+  var best={};gmAtt(g.id).forEach(function(a){if(!best[a.sid]||a.sc>best[a.sid].sc)best[a.sid]=a;});
+  var board=Object.keys(best).map(function(sid){return best[sid];}).sort(function(a,b){return b.sc-a.sc||a.secs-b.secs;}).slice(0,10);
+  var boardRows=board.map(function(a,i){var st=ST(a.sid);return [String(i+1),h(st?st.name:''),a.sc+' من '+a.tot,gpFmt(a.secs)];});
   var info=kvRows([['اللعبة',gmTitle(g)],['المادة',h(SUBJ[g.k])],['الفصل',h(CLS(g.cid).name)],['المعلم',h(t?t.name:'')],['الحالة',gmStPill(g)]]);
   var rows=gmAtt(g.id).sort(function(a,b){return b.ts-a.ts;}).map(function(a){
     var st=ST(a.sid);
@@ -4039,6 +4240,7 @@ function gmGView(admin){
   }
   return page(gmTitle(g),admin?'عرض الإدارة لنتائج اللعبة.':'نتائج لعبتك. أسماء الطلاب تظهر لمعلم الفصل فقط.',
     stats+card('',info)+(acts?'<div class="btn-row">'+acts+'</div>':'')
+    +card('لوحة الشرف — أفضل نتيجة لكل طالب',boardRows.length?tbl(['الترتيب','الطالب','النتيجة','الوقت'],boardRows):empty('لا توجد نتائج بعد.'))
     +card('الطلاب والنتائج',rows.length?tbl(['الطالب','النتيجة','التاريخ',''],rows):empty('لا توجد نتائج بعد.')),'games');
 }
 
@@ -4050,8 +4252,9 @@ SCR.admin.games=function(){
   var list=GM_STORE.listFor().filter(function(g){
     return (f==='all'||g.st===f)&&(c==='all'||g.cid===c);
   }).sort(function(a,b){return b.ts-a.ts;});
-  return page('الألعاب التعليمية','ألعاب المعلمين في المدرسة. يمكنك إيقاف لعبة أو حذفها.',
-    chips(fl,f,'gf')+chips(cl,c,'gc')
+  return page('الألعاب التعليمية','ألعاب المعلمين في المدرسة. يمكنك إيقاف لعبة أو حذفها، أو إنشاء لعبة جديدة.',
+    btn('لعبة جديدة','data-a="go" data-r="gedit" data-id="new"','block')
+    +chips(fl,f,'gf')+chips(cl,c,'gc')
     +card('',list.length?items(list.map(function(g){
       var t=TE(g.tid),n=gmAtt(g.id).length;
       return item(gmTitle(g),h(t?t.name:'')+' · '+h(SUBJ[g.k])+' · '+h(CLS(g.cid).name)+' · '+n+' محاولة',
