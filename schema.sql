@@ -1,6 +1,7 @@
 -- Smart School — مخطط قاعدة البيانات (Supabase)
 -- شغّل هذا الملف كاملًا في: Supabase ← SQL Editor ← New query ← Run
 -- ملاحظة: هذا مشروع منفصل عن مشروع عون — لا تستخدم مفاتيح مشروع آخر.
+-- تحديث: ترقية المستخدمين والصلاحيات الدقيقة — أعد تشغيل الملف كاملًا (الأوامر آمنة التكرار).
 
 -- ============ الجداول ============
 
@@ -281,6 +282,7 @@ alter table public.profiles add column if not exists student_id uuid references 
 alter table public.profiles add column if not exists approval_status text not null default 'active'
   check (approval_status in ('active','pending','rejected'));
 alter table public.profiles add column if not exists requested_student_no text;
+alter table public.profiles add column if not exists permissions jsonb not null default '[]'::jsonb;
 create index if not exists idx_profiles_school_approval
   on public.profiles (school_id, approval_status);
 alter table public.students add column if not exists student_no text;
@@ -371,19 +373,40 @@ create or replace function public.protect_profile()
 returns trigger language plpgsql as $$
 declare
   v_actor_role text;
+  v_actor_school uuid;
 begin
-  select role into v_actor_role from public.profiles where id = auth.uid();
+  select role, school_id into v_actor_role, v_actor_school
+    from public.profiles where id = auth.uid();
   if TG_OP = 'INSERT' then
     if NEW.role = 'super_admin' and coalesce(v_actor_role,'') <> 'super_admin' then
       raise exception 'لا يمكن إنشاء مدير مزود خدمة من هنا';
     end if;
   elsif TG_OP = 'UPDATE' then
     if coalesce(v_actor_role,'') <> 'super_admin' then
-      if NEW.role is distinct from OLD.role then
-        raise exception 'لا يمكن تغيير الدور';
-      end if;
       if NEW.school_id is distinct from OLD.school_id then
         raise exception 'لا يمكن تغيير المدرسة';
+      end if;
+      if NEW.role is distinct from OLD.role then
+        -- الترقية/التخفيض: مدير أو مشرف مدرسة فقط، داخل مدرسته، لا يغيّر دوره هو نفسه، ولا super_admin
+        if coalesce(v_actor_role,'') not in ('admin','manager')
+           or v_actor_school is null or v_actor_school <> OLD.school_id
+           or auth.uid() = OLD.id
+           or NEW.role not in ('manager','teacher','parent','student')
+           or OLD.role = 'super_admin' then
+          raise exception 'لا يمكن تغيير الدور';
+        end if;
+        -- المشرف لا يمكنه تعيين مشرفين
+        if v_actor_role = 'manager' and NEW.role = 'manager' then
+          raise exception 'المشرف لا يمكنه تعيين مشرفين — فقط المدير';
+        end if;
+      end if;
+      if NEW.permissions is distinct from OLD.permissions then
+        if coalesce(v_actor_role,'') not in ('admin','manager')
+           or v_actor_school is null or v_actor_school <> OLD.school_id
+           or auth.uid() = OLD.id
+           or OLD.role = 'super_admin' then
+          raise exception 'لا يمكن تغيير الصلاحيات';
+        end if;
       end if;
       if NEW.approval_status is distinct from OLD.approval_status
          and coalesce(v_actor_role,'') not in ('admin','manager') then
@@ -555,6 +578,151 @@ begin
   return true;
 end $$;
 
+-- ============ ترقية المستخدمين والصلاحيات الدقيقة (مدير المدرسة فقط، مدرسته فقط) ============
+-- الأدوار المسموحة بالترقية: manager (مشرف/نائب مدير) / teacher / parent / student
+-- لا يمكن إنشاء super_admin أو تعيين admin جديد من هنا — المدير يُنشأ عند تسجيل المدرسة.
+
+create or replace function public.list_school_users()
+returns table (id uuid, full_name text, email text, phone text, role text,
+               permissions jsonb, is_active boolean, approval_status text, created_at timestamptz)
+language plpgsql security definer set search_path = public as $$
+declare
+  v_school uuid;
+  v_role text;
+  v_ok boolean;
+begin
+  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active'
+    into v_school, v_role, v_ok
+    from public.profiles p where p.id = auth.uid();
+  if v_school is null or not coalesce(v_ok, false) or v_role not in ('admin','manager') then
+    return;
+  end if;
+  return query
+    select pr.id, pr.full_name, pr.email, pr.phone, pr.role, pr.permissions,
+           pr.is_active, pr.approval_status, pr.created_at
+    from public.profiles pr
+    where pr.school_id = v_school and pr.role <> 'super_admin'
+    order by pr.created_at;
+end $$;
+
+create or replace function public.set_user_role(p_user_id uuid, p_role text, p_permissions jsonb default '[]'::jsonb)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare
+  v_school uuid;
+  v_role text;
+  v_ok boolean;
+  v_target record;
+  v_perms jsonb := coalesce(p_permissions, '[]'::jsonb);
+  v_perm text;
+  v_defaults text[];
+begin
+  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active'
+    into v_school, v_role, v_ok
+    from public.profiles p where p.id = auth.uid();
+  if v_school is null or not coalesce(v_ok, false) or v_role not in ('admin','manager') then
+    raise exception 'صلاحية غير كافية';
+  end if;
+  if p_role not in ('manager','teacher','parent','student') then
+    raise exception 'الدور غير مسموح — لا يمكن تعيين مدير مزود خدمة من هنا';
+  end if;
+  if p_user_id = auth.uid() then
+    raise exception 'لا يمكنك تغيير دورك بنفسك';
+  end if;
+  select * into v_target from public.profiles
+   where id = p_user_id and school_id = v_school;
+  if not found then raise exception 'المستخدم غير موجود في مدرستك'; end if;
+  if v_target.role = 'super_admin' then
+    raise exception 'لا يمكن تعديل مدير مزود الخدمة';
+  end if;
+  if v_role = 'manager' then
+    if v_target.role not in ('teacher','parent','student') then
+      raise exception 'المشرف لا يمكنه تعديل مشرفين أو مديرين';
+    end if;
+    if p_role = 'manager' then
+      raise exception 'المشرف لا يمكنه تعيين مشرفين — فقط المدير';
+    end if;
+  end if;
+  -- لا تخفيض دور آخر مدير
+  if v_target.role = 'admin' and p_role <> 'admin' then
+    if (select count(*) from public.profiles
+         where school_id = v_school and role = 'admin' and is_active
+           and coalesce(approval_status,'active') = 'active' and id <> p_user_id) < 1 then
+      raise exception 'لا يمكن تخفيض دور آخر مدير في المدرسة';
+    end if;
+  end if;
+  -- صلاحيات افتراضية للدور إن لم تُمرر قائمة
+  if v_perms is null or v_perms = '[]'::jsonb then
+    v_defaults := case p_role
+      when 'manager' then array['students.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view']
+      when 'teacher' then array['attendance.manage','grades.manage','hw.manage']
+      else array[]::text[] end;
+    v_perms := to_jsonb(v_defaults);
+  end if;
+  -- التحقق من مفاتيح الصلاحيات
+  if jsonb_typeof(v_perms) <> 'array' then raise exception 'قائمة الصلاحيات غير صحيحة'; end if;
+  for v_perm in select jsonb_array_elements_text(v_perms) loop
+    if v_perm not in ('students.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','users.manage','settings.manage') then
+      raise exception 'صلاحية غير معروفة';
+    end if;
+    if v_role = 'manager' and v_perm in ('users.manage','settings.manage') then
+      raise exception 'المشرف لا يمكنه منح هذه الصلاحية';
+    end if;
+  end loop;
+  select coalesce(jsonb_agg(distinct x), '[]'::jsonb) into v_perms
+    from jsonb_array_elements_text(v_perms) as x;
+  update public.profiles set role = p_role, permissions = v_perms where id = p_user_id;
+  insert into public.activity_log (school_id, user_id, action, details)
+  values (v_school, auth.uid(), 'promote_user',
+          jsonb_build_object('target', p_user_id, 'old_role', v_target.role, 'new_role', p_role, 'permissions', v_perms));
+  return true;
+end $$;
+
+create or replace function public.set_user_permissions(p_user_id uuid, p_permissions jsonb)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare
+  v_school uuid;
+  v_role text;
+  v_ok boolean;
+  v_target record;
+  v_perms jsonb := coalesce(p_permissions, '[]'::jsonb);
+  v_perm text;
+begin
+  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active'
+    into v_school, v_role, v_ok
+    from public.profiles p where p.id = auth.uid();
+  if v_school is null or not coalesce(v_ok, false) or v_role not in ('admin','manager') then
+    raise exception 'صلاحية غير كافية';
+  end if;
+  if p_user_id = auth.uid() then
+    raise exception 'لا يمكنك تغيير صلاحياتك بنفسك';
+  end if;
+  select * into v_target from public.profiles
+   where id = p_user_id and school_id = v_school;
+  if not found then raise exception 'المستخدم غير موجود في مدرستك'; end if;
+  if v_target.role = 'super_admin' then
+    raise exception 'لا يمكن تعديل مدير مزود الخدمة';
+  end if;
+  if v_role = 'manager' and v_target.role not in ('teacher','parent','student') then
+    raise exception 'المشرف لا يمكنه تعديل مشرفين أو مديرين';
+  end if;
+  if jsonb_typeof(v_perms) <> 'array' then raise exception 'قائمة الصلاحيات غير صحيحة'; end if;
+  for v_perm in select jsonb_array_elements_text(v_perms) loop
+    if v_perm not in ('students.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','users.manage','settings.manage') then
+      raise exception 'صلاحية غير معروفة';
+    end if;
+    if v_role = 'manager' and v_perm in ('users.manage','settings.manage') then
+      raise exception 'المشرف لا يمكنه منح هذه الصلاحية';
+    end if;
+  end loop;
+  select coalesce(jsonb_agg(distinct x), '[]'::jsonb) into v_perms
+    from jsonb_array_elements_text(v_perms) as x;
+  update public.profiles set permissions = v_perms where id = p_user_id;
+  insert into public.activity_log (school_id, user_id, action, details)
+  values (v_school, auth.uid(), 'set_permissions',
+          jsonb_build_object('target', p_user_id, 'permissions', v_perms));
+  return true;
+end $$;
+
 -- منح التنفيذ
 revoke all on function public.register_school(text,text,text,text,text) from public;
 grant execute on function public.register_school(text,text,text,text,text) to authenticated;
@@ -570,3 +738,9 @@ revoke all on function public.list_pending_requests() from public;
 grant execute on function public.list_pending_requests() to authenticated;
 revoke all on function public.decide_account_request(uuid,boolean) from public;
 grant execute on function public.decide_account_request(uuid,boolean) to authenticated;
+revoke all on function public.list_school_users() from public;
+grant execute on function public.list_school_users() to authenticated;
+revoke all on function public.set_user_role(uuid,text,jsonb) from public;
+grant execute on function public.set_user_role(uuid,text,jsonb) to authenticated;
+revoke all on function public.set_user_permissions(uuid,jsonb) from public;
+grant execute on function public.set_user_permissions(uuid,jsonb) to authenticated;

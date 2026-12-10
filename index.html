@@ -334,6 +334,22 @@ var INST_DUE=['2026-10-01','2026-12-15','2027-02-15'];
 var HWS=[[0,2,'hw','تمارين الكسور العشرية ص 45'],[1,4,'hw','قراءة درس الأمانة وكتابة ملخص'],[0,9,'exam','اختبار قصير: الضرب والقسمة'],[2,5,'hw','رسم دورة الماء في الطبيعة']];
 var KIND={att:'الحضور',grade:'الدرجات',fee:'الرسوم',hw:'الواجبات',msg:'الرسائل',ann:'الإعلانات'};
 var ROLE={parent:'ولي أمر',teacher:'معلم',admin:'مدير المدرسة',student:'طالب',cm:'مزود الخدمة — Creative Media'};
+/* ---------- granular permissions + role promotion ---------- */
+var PERM=[['students.manage','إدارة الطلاب'],['attendance.manage','تسجيل الحضور'],['grades.manage','رصد الدرجات'],['hw.manage','الواجبات والاختبارات'],['fees.manage','الرسوم والمدفوعات'],['announcements.manage','الإعلانات والإشعارات'],['lessons.approve','اعتماد تحضير الدروس'],['reports.view','التقارير والتصدير'],['users.manage','إدارة المستخدمين والطلبات'],['settings.manage','إعدادات المدرسة والهوية']];
+var PERM_KEYS=PERM.map(function(p){return p[0];});
+var PERM_DEF={admin:PERM_KEYS.slice(),manager:['students.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view'],teacher:['attendance.manage','grades.manage','hw.manage'],parent:[],student:[]};
+var ROLE_LAB={admin:'مدير المدرسة',manager:'مشرف (نائب مدير)',teacher:'معلم',parent:'ولي أمر',student:'طالب',super_admin:'مدير مزود الخدمة'};
+function permLabel(k){var f=PERM.filter(function(p){return p[0]===k;})[0];return f?f[1]:k;}
+function effPerms(role,stored){if(Array.isArray(stored)&&stored.length)return stored.filter(function(k){return PERM_KEYS.indexOf(k)>-1;});return (PERM_DEF[role]||[]).slice();}
+function can(p){
+  if(!ME)return false;
+  if(ME.role==='admin'||ME.role==='cm')return true;
+  var ov=(DB&&DB.perm)?DB.perm[ME.uid]:null;
+  var r=(ov&&ov.role)||ME.role;
+  return effPerms(r,ov?ov.perms:null).indexOf(p)>-1;
+}
+function baseRoleOf(id){if(!id)return '';var c=id.charAt(0);return c==='t'?'teacher':c==='p'?'parent':c==='s'?'student':'';}
+function entityName(id){if(!id)return '';var o=id.charAt(0)==='t'?by(DB.te,id):id.charAt(0)==='p'?by(DB.pa,id):by(DB.st,id);return o?o.name:'';}
 
 var ICON={
   home:'M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z',
@@ -404,7 +420,7 @@ var RT='home';
 var NAVS={
  parent:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'النتائج',i:'book'},{r:'att',l:'الحضور',i:'check'},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt']},{r:'more',l:'المزيد',i:'dots',sub:['tt','hw','msgs','thread','newmsg','notif','profile','report','honor','cal','bus','rate','games','gres']}],
  teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres']}],
- admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','mreport','games','gview','gres','settings','reports','activity']}],
+ admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests']}],
  student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres']}],
  cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'subs',l:'الاشتراكات',i:'crown'}]
 };
@@ -825,7 +841,7 @@ function pad2(n){return ('0'+n).slice(-2);}
 function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
 function seed(){
   var R=mkRand(20261);
-  var db={v:2,cl:[],te:[],st:[],pa:[],g:{},at:{},fe:{},hw:[],tt:{},an:[],nt:[],th:{},ops:[],pv:{},tn:{},ev:[],rt:[],bus:{},lp:[],
+  var db={v:2,cl:[],te:[],st:[],pa:[],g:{},at:{},fe:{},hw:[],tt:{},an:[],nt:[],th:{},ops:[],perm:{},pv:{},tn:{},ev:[],rt:[],bus:{},lp:[],
     years:['2026-2027','2025-2026'],cur:'2026-2027',term:2,
     cfg:{name:'Smart School',fees:{'الرابع':150000,'الخامس':160000,'السادس':180000},identity:{logo:'',slogan:'',phone:'',whatsapp:'',email:'',website:'',facebook:'',x:'',instagram:'',youtube:'',telegram:''}},
     sub:{plan:'basic',status:'ساري',renew:'2027-01-01'},
@@ -1339,7 +1355,8 @@ SCR.admin.home=function(){
     +btn('التقارير المرئية','data-a="go" data-r="reports"','block')
     +btn('إعدادات المدرسة','data-a="go" data-r="settings"','block')
     +btn('سجل النشاط','data-a="go" data-r="activity"','block')
-    +btn('طلبات الحسابات','data-a="go" data-r="requests"','block')+'</div></section>';
+    +btn('طلبات الحسابات','data-a="go" data-r="requests"','block')
+    +btn('ترقية وصلاحيات','data-a="go" data-r="promote"','block')+'</div></section>';
   var absNames=abs.slice(0,6).map(function(id){var s=ST(id);return s?h(s.name.split(' ').slice(0,2).join(' ')):'';}).filter(Boolean);
   var upHw=DB.hw.filter(function(x){return x.due>=NOW&&x.due<=addDays(NOW,4);}).slice(0,4);
   var alertRows=[];
@@ -1755,7 +1772,7 @@ FORM.year=function(f){
   DB.cur=y;save();toast('أُضيفت السنة (تجريبي)');render();
 };
 SCR.admin.more=function(){
-  var l=[['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user'],['classes','الفصول والمواد','grad'],['timetable','الجداول','cal'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check']];
+  var l=[['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user'],['classes','الفصول والمواد','grad'],['timetable','الجداول','cal'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check']];
   return page('المزيد','',moreList(l)+contactCard());
 };
 
@@ -1915,6 +1932,7 @@ SCR.admin.activity=function(){
 
 /* --- user accounts (cloud): teacher / parent / student --- */
 SCR.admin.accounts=function(){
+  if(!can('users.manage')) return page('حسابات المستخدمين','',empty('ليس لديك صلاحية إدارة المستخدمين. اطلب من مدير المدرسة إضافة صلاحية «إدارة المستخدمين والطلبات» لك.'),'more');
   var cloud = window.SS && window.SS.configured;
   var note = cloud
     ? '<p class="lead">إنشاء حسابات حقيقية عبر Supabase Auth — كلمات المرور لا تُحفظ في أي جدول، وتُعرض هنا مرة واحدة فقط لتمريرها لصاحبها.</p>'
@@ -1922,7 +1940,7 @@ SCR.admin.accounts=function(){
   var tOpts = DB.te.map(function(t){return [t.id,t.name+' — '+SUBJ[t.k]];});
   var pOpts = DB.pa.map(function(p){return [p.id,p.name];});
   var sOpts = DB.st.map(function(s){return [s.id,s.name+(s.sno?' (رقم '+s.sno+')':'')];});
-  return page('حسابات المستخدمين','حساب المعلم وولي الأمر والطالب — كلها ضمن مدرستك فقط، ولا يمكن إنشاء مدير مزود خدمة من هنا.', note
+  return page('حسابات المستخدمين','حساب المعلم وولي الأمر والطالب — كلها ضمن مدرستك فقط، ولا يمكن إنشاء مدير مزود خدمة من هنا.', note + promoHTML()
     +'<form class="card" data-f="acct_teacher"><h2>حساب معلم</h2>'
     +fld('المعلم (مواده وفصوله معرّفة في شاشة المعلمين)',sel('tid',tOpts,DB.te[0]?DB.te[0].id:''))
     +fld('إيميل المعلم — اسم الدخول','<input class="in" name="email" type="email" dir="ltr" required>')
@@ -1990,8 +2008,79 @@ FORM.acct_student=function(f){
     });
 };
 
+/* --- role promotion + granular permissions (local demo) --- */
+function promoHTML(){
+  var cloud=window.SS&&window.SS.configured;
+  var body;
+  if(cloud&&window.SS.usersHTML){ body=window.SS.usersHTML(); }
+  else { body='<p class="lead">وضع تجريبي محلي: تُحفظ الترقية في بيانات العرض على هذا الجهاز. في الوضع السحابي تُطبّق فورًا على الحساب الحقيقي داخل مدرستك فقط.</p>'+demoUsersHTML(); }
+  return '<section class="sec"><h2>ترقية المستخدمين والصلاحيات</h2>'+body+'</section>';
+}
+function cycleNote(){return '';}
+function demoUsersHTML(){
+  var q=(UI.uq||'').toLowerCase();
+  var rows=[];
+  DB.te.forEach(function(t){rows.push([t.id,t.name,'معلم',SUBJ[t.k]]);});
+  DB.pa.slice(0,12).forEach(function(p){rows.push([p.id,p.name,'ولي أمر',p.phone||'']);});
+  DB.st.slice(0,12).forEach(function(s){rows.push([s.id,s.name,'طالب',stCls(s.id).name]);});
+  var filt=rows.filter(function(r){return !q||(r[1]+' '+r[3]).toLowerCase().indexOf(q)>-1;});
+  var search='<form class="card noprint" data-f="uq"><label class="fld"><span>بحث باسم المستخدم أو الصفة</span><input class="in" name="q" value="'+h(UI.uq||'')+'"></label>'+btn('بحث','type="submit"','block ghost')+'</form>';
+  var list=filt.slice(0,40).map(function(r){
+    var ov=(DB.perm||{})[r[0]]||{}, base=baseRoleOf(r[0]);
+    var cur=ov.role||base, perms=effPerms(cur,ov.perms||null);
+    return item(h(r[1]),r[2]+(r[3]?' · '+h(r[3]):'')+' · الدور الآن: '+h(ROLE_LAB[cur]||cur)+(ov.role?' (مُرقّى)':'')+' · '+perms.length+' صلاحية',
+      pill(cur==='manager'?'مُرقّى':'',cur==='manager'?'ok':'')+'<button class="link" data-a="go" data-r="promote" data-id="'+r[0]+'">ترقية وصلاحيات</button>');
+  });
+  return search+(list.length?items(list):empty('لا يوجد مستخدمون مطابقون.'));
+}
+FORM.uq=function(f){UI.uq=f.q.value.trim();render();};
+SCR.admin.promote=function(){
+  if(!can('users.manage')) return page('ترقية المستخدمين والصلاحيات','',empty('ليس لديك صلاحية إدارة المستخدمين. اطلب من مدير المدرسة إضافة صلاحية «إدارة المستخدمين والطلبات» لك.'),'more');
+  var id=UI.id, name=entityName(id);
+  if(!id||!name) return page('ترقية المستخدمين والصلاحيات','اختر مستخدمًا من قائمة المستخدمين في شاشة «حسابات المستخدمين».',btn('حسابات المستخدمين','data-a="go" data-r="accounts"','block'),'accounts');
+  var base=baseRoleOf(id), ov=(DB.perm||{})[id]||{};
+  var curRole=ov.role||base;
+  var roleSel=UI.pr||curRole;
+  var curPerms=UI.prdef?(PERM_DEF[roleSel]||[]):effPerms(roleSel,ov.perms||null);
+  var roles=[['teacher','معلم'],['manager','مشرف (نائب مدير)'],['parent','ولي أمر'],['student','طالب']];
+  var body='<p class="lead">الدور الحالي: <b>'+h(ROLE_LAB[curRole]||curRole)+'</b>'+(ov.role?' (مُرقّى من '+h(ROLE_LAB[base]||base)+')':'')+' — لإعادته لدوره الأصلي اختر «'+h(ROLE_LAB[base]||base)+'» واحفظ. غيّرت الدور؟ اضغط «تعبئة افتراضي الدور» ثم راجع الصلاحيات قبل الحفظ.</p>'
+    +'<form class="card" data-f="promote"><input type="hidden" name="uid" value="'+h(id)+'">'
+    +fld('الدور الجديد',sel('role',roles,roleSel))
+    +'<div class="fld"><span>الصلاحيات الدقيقة</span>'
+    +PERM.map(function(p){return '<label class="check" style="margin:.25rem 0"><input type="checkbox" name="perm" value="'+p[0]+'"'+(curPerms.indexOf(p[0])>-1?' checked':'')+'> '+h(p[1])+'</label>';}).join('')
+    +'</div>'
+    +btn('حفظ الدور والصلاحيات','type="submit"','block')
+    +'<div class="btn-row"><button type="button" class="btn ghost" data-a="prdef">تعبئة افتراضي الدور</button>'
+    +((ov.role||ov.perms)?'<button type="button" class="btn ghost" data-a="prreset">إعادة تعيين للوضع الافتراضي</button>':'')
+    +'</div></form>'
+    +btn('رجوع إلى المستخدمين','data-a="go" data-r="accounts"','block ghost');
+  return page('ترقية: '+h(name),'',body,'accounts');
+};
+ACT.prdef=function(){
+  var s=document.querySelector('[data-f="promote"] select[name="role"]');
+  UI.pr=s?s.value:''; UI.prdef=1; render();
+};
+ACT.prreset=function(){
+  var id=UI.id; if(id&&DB.perm){delete DB.perm[id];}
+  UI.pr=''; UI.prdef=0; save(); toast('أُعيد تعيين المستخدم للوضع الافتراضي'); render();
+};
+FORM.promote=function(f){
+  if(!can('users.manage')){toast('ليس لديك صلاحية إدارة المستخدمين.');return;}
+  var id=f.uid.value, name=entityName(id);
+  if(!id||!name){toast('اختر مستخدمًا أولًا.');return;}
+  var role=f.role.value;
+  if(['teacher','manager','parent','student'].indexOf(role)<0){toast('اختر دورًا صحيحًا.');return;}
+  var perms=[],boxes=f.querySelectorAll('input[name="perm"]:checked');
+  for(var i=0;i<boxes.length;i++){ if(PERM_KEYS.indexOf(boxes[i].value)>-1) perms.push(boxes[i].value); }
+  DB.perm=DB.perm||{}; DB.perm[id]={role:role,perms:perms};
+  DB.ops.push({t:'ترقية/صلاحيات',body:'حُدث دور '+name+' إلى '+(ROLE_LAB[role]||role)+' ('+perms.length+' صلاحية)',d:NOW});
+  UI.pr=''; UI.prdef=0; UI.id=id; RT='promote';
+  save(); toast('حُدث الدور والصلاحيات (عرض تجريبي) — '+name); render();
+};
+
 /* --- account approval requests (self-registration, pending until school admin approves) --- */
 SCR.admin.requests=function(){
+  if(!can('users.manage')) return page('طلبات الحسابات','',empty('ليس لديك صلاحية إدارة المستخدمين. اطلب من مدير المدرسة إضافة صلاحية «إدارة المستخدمين والطلبات» لك.'),'more');
   var cloud = window.SS && window.SS.configured;
   var body = cloud && window.SS.requestsHTML ? window.SS.requestsHTML()
     : '<p class="lead">شاشة تجريبية: طلبات التسجيل الذاتي تظهر هنا بعد ضبط Supabase (الوضع السحابي). ينشئ الزائر حسابًا بحالة «معلّق» ولا يستطيع الدخول حتى يقبله مدير المدرسة هنا.</p>';
@@ -3380,8 +3469,64 @@ boot();
     return '<div class="btn-row"><button type="button" class="btn block" data-ss="requests-load">جلب الطلبات المعلّقة</button></div>'
       + '<div id="ss-pending-list"><p class="lead">اضغط «جلب الطلبات المعلّقة» لعرض طلبات التسجيل الذاتي من مدرستك.</p></div>';
   }
+  /* ===== مستخدمو المدرسة: ترقية + صلاحيات دقيقة (مدير المدرسة فقط، مدرسته فقط) ===== */
+  var PERM_KEYS_C=['students.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','users.manage','settings.manage'];
+  var PERM_LAB_C={'students.manage':'إدارة الطلاب','attendance.manage':'تسجيل الحضور','grades.manage':'رصد الدرجات','hw.manage':'الواجبات والاختبارات','fees.manage':'الرسوم والمدفوعات','announcements.manage':'الإعلانات والإشعارات','lessons.approve':'اعتماد تحضير الدروس','reports.view':'التقارير والتصدير','users.manage':'إدارة المستخدمين والطلبات','settings.manage':'إعدادات المدرسة والهوية'};
+  var ROLE_LAB_C={admin:'مدير المدرسة',manager:'مشرف (نائب مدير)',teacher:'معلم',parent:'ولي أمر',student:'طالب'};
+  var PERM_DEF_C={admin:PERM_KEYS_C.slice(),manager:['students.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view'],teacher:['attendance.manage','grades.manage','hw.manage'],parent:[],student:[]};
+  function usersHTML(){
+    return '<div class="btn-row"><button type="button" class="btn block" data-ss="users-load">جلب مستخدمي المدرسة</button></div>'
+      + '<div id="ss-users-list"><p class="lead">اضغط «جلب مستخدمي المدرسة» لعرض جميع المستخدمين في مدرستك مع أدوارهم وصلاحياتهم.</p></div>';
+  }
+  function renderUsersList(list){
+    var root=document.getElementById('ss-users-list');
+    if(!root) return;
+    if(!list||!list.length){ root.innerHTML='<p class="empty">لا يوجد مستخدمون مسجلون في مدرستك بعد.</p>'; return; }
+    var meId=window.SS.meId||'';
+    root.innerHTML=list.map(function(x){
+      var perms=(x.permissions&&x.permissions.length)?x.permissions:(PERM_DEF_C[x.role]||[]);
+      var st=(x.is_active&&(!x.approval_status||x.approval_status==='active'))?'مفعّل':(x.approval_status==='pending'?'معلّق':(x.approval_status==='rejected'?'مرفوض':'موقوف'));
+      var self=x.id===meId;
+      var edit='<div id="ss-edit-'+x.id+'" hidden>'
+        +'<label style="display:block;margin:.4rem 0">الدور<select data-ss-role style="display:block;width:100%;padding:.5rem;border:1px solid #c9d4e4;border-radius:10px">'
+        +['manager','teacher','parent','student'].map(function(r){return '<option value="'+r+'"'+(r===x.role?' selected':'')+'>'+(ROLE_LAB_C[r]||r)+'</option>';}).join('')+'</select></label>'
+        +'<div style="display:grid;gap:.25rem;margin:.4rem 0">'
+        +PERM_KEYS_C.map(function(k){return '<label style="display:flex;gap:.5rem;align-items:center;font-size:.9rem"><input type="checkbox" data-ss-perm value="'+k+'"'+(perms.indexOf(k)>-1?' checked':'')+'> '+(PERM_LAB_C[k]||k)+'</label>';}).join('')
+        +'</div>'
+        +'<div style="display:flex;gap:.4rem;flex-wrap:wrap"><button type="button" class="btn" data-ss-save="'+x.id+'">حفظ الدور والصلاحيات</button>'
+        +'<button type="button" class="btn ghost" data-ss-def="'+x.id+'">تعبئة افتراضي الدور</button>'
+        +'<button type="button" class="btn ghost" data-ss-edit="'+x.id+'">إلغاء</button></div></div>';
+      var head='<div class="item" style="border:0;padding:.2rem 0"><span><b>'+esc(x.full_name)+'</b><small>'+(ROLE_LAB_C[x.role]||x.role)+(self?' · أنت':'')+' · '+st+' · '+perms.length+' صلاحية</small><small>'+esc(x.email||'')+(x.phone?' · '+esc(x.phone):'')+'</small></span>'
+        +'<span>'+(self?'<small>لا يمكنك تغيير دورك بنفسك</small>':'<button type="button" class="btn ghost" data-ss-edit="'+x.id+'">ترقية وصلاحيات</button>')+'</span></div>';
+      return '<section class="card" style="margin:.5rem 0">'+head+(self?'':edit)+'</section>';
+    }).join('');
+  }
+  function loadSchoolUsers(){
+    var root=document.getElementById('ss-users-list');
+    var btn=document.querySelector('[data-ss="users-load"]');
+    if(!root) return;
+    if(btn) btn.disabled=true;
+    sb.rpc('list_school_users').then(function(r){
+      if(btn) btn.disabled=false;
+      if(r.error){ root.innerHTML='<p class="err">تعذّر جلب المستخدمين: '+esc(r.error.message)+'</p>'; return; }
+      renderUsersList(r.data||[]);
+    }).catch(function(e){ if(btn) btn.disabled=false; root.innerHTML='<p class="err">تعذّر جلب المستخدمين: '+esc(String(e&&e.message||e))+'</p>'; });
+  }
+  function saveUserRole(id){
+    var box=document.getElementById('ss-edit-'+id);
+    if(!box) return;
+    var role=box.querySelector('[data-ss-role]').value;
+    var perms=[]; var checked=box.querySelectorAll('[data-ss-perm]:checked');
+    for(var i=0;i<checked.length;i++) perms.push(checked[i].value);
+    status('جارٍ حفظ الدور والصلاحيات…');
+    sb.rpc('set_user_role',{p_user_id:id,p_role:role,p_permissions:perms}).then(function(r){
+      if(r.error){ status('⚠️ تعذّر الحفظ: '+r.error.message); return; }
+      status('✅ حُدث دور المستخدم وصلاحياته.');
+      loadSchoolUsers();
+    }).catch(function(e){ status('⚠️ تعذّر الحفظ: '+String(e&&e.message||e)); });
+  }
   window.SS = {configured: true, createAccount: createAccount,
-    schoolId: function(){ return SCHOOL; }, requestsHTML: requestsHTML};
+    schoolId: function(){ return SCHOOL; }, requestsHTML: requestsHTML, usersHTML: usersHTML};
   function renderPendingList(list){
     var root = document.getElementById('ss-pending-list');
     if(!root) return;
@@ -3421,6 +3566,27 @@ boot();
       status(approve ? '✅ قُبِل الطلب وفُعّل الحساب.' : 'تم رفض الطلب وتجميد الحساب.');
       loadPendingRequests();
     }).catch(function(e){ status('⚠️ تعذّر تنفيذ القرار: ' + String(e && e.message || e)); });
+  });
+
+  document.addEventListener('click', function(e){
+    var t=e.target&&e.target.closest?e.target:null;
+    if(!t) return;
+    var load=t.closest('[data-ss="users-load"]');
+    if(load){ loadSchoolUsers(); return; }
+    var edit=t.closest('[data-ss-edit]');
+    if(edit){ var b=document.getElementById('ss-edit-'+edit.getAttribute('data-ss-edit')); if(b){ b.hidden=!b.hidden; } return; }
+    var def=t.closest('[data-ss-def]');
+    if(def){
+      var box2=document.getElementById('ss-edit-'+def.getAttribute('data-ss-def'));
+      if(box2){
+        var r=box2.querySelector('[data-ss-role]').value;
+        var d=(PERM_DEF_C[r]||[]);
+        box2.querySelectorAll('[data-ss-perm]').forEach(function(c){ c.checked=d.indexOf(c.value)>-1; });
+      }
+      return;
+    }
+    var save=t.closest('[data-ss-save]');
+    if(save){ saveUserRole(save.getAttribute('data-ss-save')); }
   });
 
   /* ===== تسجيل ذاتي من صفحة الدخول: معلّق حتى موافقة مدير المدرسة ===== */
@@ -3634,6 +3800,7 @@ boot();
     sb.auth.getUser().then(function(u){
       var uid = u && u.data && u.data.user ? u.data.user.id : null;
       if(!uid) return;
+      window.SS.meId = uid;
       sb.from('profiles').select('school_id, role, must_change_password, approval_status, is_active').eq('id', uid).maybeSingle().then(function(pr){
         var sid = pr && pr.data && pr.data.school_id;
         if(sid) SCHOOL = sid;
