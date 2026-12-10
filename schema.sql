@@ -3,6 +3,7 @@
 -- ملاحظة: هذا مشروع منفصل عن مشروع عون — لا تستخدم مفاتيح مشروع آخر.
 -- تحديث: ترقية المستخدمين والصلاحيات الدقيقة — أعد تشغيل الملف كاملًا (الأوامر آمنة التكرار).
 -- تحديث 2: وكيل المدرسة (vice_principal) ومشرف الفصل (class_supervisor) + حماية الرتبة.
+-- تحديث 3: الدخول والتسجيل برقم الهاتف فقط — الهاتف اسم الدخول الفريد، والإيميل عمود قديم اختياري غير مستخدم في الواجهة.
 
 -- ============ الجداول ============
 
@@ -71,8 +72,8 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   school_id uuid references public.schools(id) on delete set null,
   full_name text not null,
-  email text,
-  phone text,
+  email text,            -- عمود قديم اختياري (غير مستخدم في الواجهة)
+  phone text,            -- رقم الهاتف = اسم الدخول الفريد
   role text not null check (role in ('super_admin','admin','manager','teacher','parent','student')),
   is_active boolean not null default true,
   created_at timestamptz not null default now()
@@ -283,6 +284,9 @@ alter table public.profiles add column if not exists student_id uuid references 
 alter table public.profiles add column if not exists approval_status text not null default 'active'
   check (approval_status in ('active','pending','rejected'));
 alter table public.profiles add column if not exists requested_student_no text;
+-- الهاتف اسم الدخول: فريد لكل مستخدم (صفوف قديمة بلا هاتف لا تتعارض)
+create unique index if not exists profiles_phone_uniq on public.profiles (phone)
+  where phone is not null and btrim(phone) <> '';
 alter table public.profiles add column if not exists permissions jsonb not null default '[]'::jsonb;
 -- توسيع قائمة الأدوار: وكيل المدرسة + مشرف الفصل (يُبقي manager كمرادف قديم للوكيل)
 alter table public.profiles drop constraint if exists profiles_role_check;
@@ -310,6 +314,7 @@ begin
   if v_uid is null then raise exception 'يجب تسجيل الدخول أولًا'; end if;
   if p_school_name is null or btrim(p_school_name) = '' then raise exception 'اسم المدرسة مطلوب'; end if;
   if p_admin_name is null or btrim(p_admin_name) = '' then raise exception 'اسم المدير مطلوب'; end if;
+  if p_phone is null or btrim(p_phone) = '' then raise exception 'رقم هاتف المدير مطلوب — هو اسم الدخول'; end if;
   if exists (select 1 from public.profiles where id = v_uid) then
     raise exception 'هذا الحساب مسجّل مسبقًا في مدرسة';
   end if;
@@ -321,7 +326,7 @@ begin
   returning id into v_school;
 
   insert into public.profiles (id, school_id, full_name, email, phone, role)
-  values (v_uid, v_school, btrim(p_admin_name), p_email, nullif(btrim(coalesce(p_phone,'')),''), 'admin');
+  values (v_uid, v_school, btrim(p_admin_name), nullif(btrim(coalesce(p_email,'')),''), nullif(btrim(p_phone),''), 'admin');
 
   if v_plan.price_monthly = 0 then
     v_status := 'active'; v_expires := now() + interval '30 days';
@@ -484,7 +489,7 @@ declare
   v_uid uuid := auth.uid();
 begin
   if v_uid is null then raise exception 'يجب تسجيل الدخول أولًا'; end if;
-  if p_role not in ('teacher','student','parent') then
+  if p_role not in ('teacher','student','parent','vice_principal','class_supervisor') then
     raise exception 'الدور غير مسموح في التسجيل الذاتي';
   end if;
   if p_full_name is null or btrim(p_full_name) = '' then
@@ -493,9 +498,7 @@ begin
   if p_phone is null or btrim(p_phone) = '' then
     raise exception 'رقم الهاتف مطلوب';
   end if;
-  if p_email is null or btrim(p_email) = '' then
-    raise exception 'الإيميل مطلوب';
-  end if;
+  -- الإيميل اختياري قديمًا: الدخول برقم الهاتف فقط
   if not exists (select 1 from public.schools where id = p_school_id and is_active) then
     raise exception 'المدرسة غير موجودة أو موقوفة';
   end if;
@@ -506,7 +509,7 @@ begin
   insert into public.profiles
     (id, school_id, full_name, email, phone, role, is_active, approval_status, requested_student_no)
   values
-    (v_uid, p_school_id, btrim(p_full_name), btrim(p_email),
+    (v_uid, p_school_id, btrim(p_full_name), nullif(btrim(coalesce(p_email,'')),''),
      nullif(btrim(p_phone),''), p_role, false, 'pending',
      nullif(btrim(coalesce(p_student_no,'')), ''));
 
