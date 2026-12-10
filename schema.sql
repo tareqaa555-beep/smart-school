@@ -9,14 +9,35 @@ create table if not exists public.schools (
   name text not null,
   slug text unique,
   logo_url text,
+  slogan text,                          -- العبارة التسويقية للمدرسة
   primary_color text default '#1F5FA8',
   accent_color text default '#7A8B3D',
   phone text,
+  whatsapp text,                        -- رقم الواتساب الرسمي للمدرسة
   email text,
+  website text,                         -- الموقع الإلكتروني للمدرسة
+  facebook_url text,                    -- صفحات التواصل الاجتماعي
+  x_url text,
+  instagram_url text,
+  youtube_url text,
+  telegram_url text,
   address text,
   is_active boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+-- تحديث قاعدة بيانات موجودة: إضافة أعمدة الهوية إن لم تكن موجودة
+alter table public.schools add column if not exists slogan text;
+alter table public.schools add column if not exists whatsapp text;
+alter table public.schools add column if not exists website text;
+alter table public.schools add column if not exists facebook_url text;
+alter table public.schools add column if not exists x_url text;
+alter table public.schools add column if not exists instagram_url text;
+alter table public.schools add column if not exists youtube_url text;
+alter table public.schools add column if not exists telegram_url text;
+-- ملاحظة خصوصية: هذه الأعمدة محمية بـ RLS — يقرأها أعضاء المدرسة نفسها فقط
+-- (سياسة "school members read")، ولا تُعرض في أي صفحة عامة ولا للمدارس الأخرى.
+-- في الوضع السحابي الحالي تُحفظ الهوية أيضًا داخل لقطة app_state الخاصة بالمدرسة.
 
 create table if not exists public.plans (
   id uuid primary key default gen_random_uuid(),

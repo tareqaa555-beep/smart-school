@@ -370,7 +370,17 @@ var ICON={
 };
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[n]+'"/></svg>';}
 var LOGO_SVG='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7 L58 19 L32 31 L6 19 Z" fill="#1F5FA8"/><path d="M20 25 V40 C25 37 29 37.5 32 40 C35 37.5 39 37 44 40 V25 L32 31 Z" fill="#2F80ED"/><path d="M51 21 V37" stroke="#7A8B3D" stroke-width="3" stroke-linecap="round"/><circle cx="51" cy="40" r="3" fill="#7A8B3D"/><path d="M10 45 C18 42 26 42.5 32 46 C38 42.5 46 42 54 45 V55 C46 52 38 52.5 32 56 C26 52.5 18 52 10 55 Z" fill="#7A8B3D"/><path d="M32 46 V56" stroke="#4A5A12" stroke-width="2" stroke-linecap="round"/></svg>';
-function logoBadge(kind){return '<span class="logo-badge '+kind+'" role="img" aria-label="شعار Smart School">'+LOGO_SVG+'</span>';}
+function LOGO_SVG_ICON(){return 'data:image/svg+xml;utf8,'+encodeURIComponent(LOGO_SVG);}
+function idn(){return (DB&&DB.cfg)?(DB.cfg.identity||{}):{};}
+function isCm(){return !!(ME&&ME.role==='cm');}
+function canSeeIdentity(){return !!(ME&&ME.role&&ME.role!=='cm'&&SCR[ME.role]);}
+function logoBadge(kind){
+  var d=idn();
+  if(canSeeIdentity()&&d.logo&&/^(https?:\/\/|data:image\/)/.test(d.logo)){
+    return '<span class="logo-badge '+kind+'" role="img" aria-label="شعار '+h(schoolName())+'"><img src="'+h(d.logo)+'" alt="شعار المدرسة"></span>';
+  }
+  return '<span class="logo-badge '+kind+'" role="img" aria-label="شعار Smart School">'+LOGO_SVG+'</span>';
+}
 
 /* ---------- storage ---------- */
 var MEM={};
@@ -410,7 +420,8 @@ var EXTRA='.accts button.card{width:100%;text-align:inherit;cursor:pointer;color
 +'.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.bnav a span{font-size:.78rem}'
 +'.bar i{display:block;height:100%;background:var(--brand)}'
 +'.qk{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}'
-+'.exp-bar{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 .9rem}.exp-bar .btn{flex:1 1 150px}';
++'.exp-bar{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 .9rem}.exp-bar .btn{flex:1 1 150px}'
++'.identity-hero{border-inline-start:5px solid var(--gold);display:flex;gap:.9rem;align-items:center;flex-wrap:wrap}.identity-hero .id-logo{width:72px;height:72px;flex:none;background:#fff;border-radius:14px;padding:4px;box-shadow:0 0 0 1px var(--line)}.identity-hero .id-logo img,.identity-hero .id-logo svg{width:100%;height:100%;object-fit:contain;display:block}.identity-hero .id-main{flex:1;min-width:200px}.identity-hero .id-slogan{color:var(--muted);margin:.2rem 0 .5rem}.id-social{display:flex;flex-wrap:wrap;gap:.4rem}.id-social a{min-height:40px;display:inline-flex;align-items:center;padding:.35rem .8rem;border-radius:999px;background:var(--soft);color:var(--brand);font-weight:700;text-decoration:none;font-size:.9rem}.id-logo-prev{width:96px;height:96px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px}.id-note{font-size:.9rem;color:var(--muted)}';
 
 /* ---------- small helpers ---------- */
 function $(i){return document.getElementById(i);}
@@ -506,6 +517,7 @@ function load(){
   if(raw){try{DB=JSON.parse(raw);ok=!!DB&&DB.v===2;}catch(e){ok=false;}}
   if(!ok){DB=seed();save();}
   DB.cfg=DB.cfg||{name:'Smart School',fees:{'الرابع':150000,'الخامس':160000,'السادس':180000}};
+  DB.cfg.identity=DB.cfg.identity||{logo:'',slogan:'',phone:'',whatsapp:'',email:'',website:'',facebook:'',x:'',instagram:'',youtube:'',telegram:''};
   DB.sub=DB.sub||{plan:'basic',status:'ساري',renew:'2027-01-01'};
   DB.cmsch=DB.cmsch||[{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}];
   if(DB.cfg.fees)Object.keys(DB.cfg.fees).forEach(function(g){FEE[g]=DB.cfg.fees[g];});
@@ -583,9 +595,51 @@ function kidBar(){
 }
 
 /* ---------- school brand and contact ---------- */
-function brandHead(){return '<div class="brand-print">'+logoBadge('pr')+'<b>'+schoolName()+'</b></div>';}
+function brandHead(){
+  if(isCm())return '<div class="brand-print">'+logoBadge('pr')+'<b>Creative Media — لوحة مزود الخدمة</b></div>';
+  var d=idn();
+  return '<div class="brand-print">'+logoBadge('pr')+'<div><b>'+schoolName()+'</b>'
+    +(d.slogan?'<small>'+h(d.slogan)+'</small>':'')
+    +((d.phone||d.email)?'<small>'+h(d.phone?('هاتف: '+d.phone):'')+(d.phone&&d.email?' · ':'')+h(d.email?('بريد: '+d.email):'')+'</small>':'')
+    +'</div></div>';
+}
+function idSocialLinks(d){
+  var out=[];
+  if(d.facebook)out.push(['فيسبوك',d.facebook]);
+  if(d.x)out.push(['إكس',d.x]);
+  if(d.instagram)out.push(['إنستغرام',d.instagram]);
+  if(d.youtube)out.push(['يوتيوب',d.youtube]);
+  if(d.telegram)out.push(['تيليجرام',d.telegram]);
+  return out;
+}
 function contactCard(){
-  return '<section class="card contact"><h2>تواصل معنا</h2><p class="lead">'+schoolName()+'</p></section>';
+  if(!canSeeIdentity())return '';
+  var d=idn(),rows=[];
+  if(d.phone)rows.push(['هاتف المدرسة','<a href="tel:'+h(d.phone.replace(/[^+0-9]/g,''))+'" dir="ltr">'+h(d.phone)+'</a>']);
+  if(d.whatsapp){var wn=d.whatsapp.replace(/[^0-9]/g,'');if(wn)rows.push(['واتساب المدرسة','<a href="https://wa.me/'+wn+'" target="_blank" rel="noopener" dir="ltr">'+h(d.whatsapp)+'</a>']);}
+  if(d.email)rows.push(['البريد الإلكتروني','<a href="mailto:'+h(d.email)+'" dir="ltr">'+h(d.email)+'</a>']);
+  if(d.website)rows.push(['الموقع الإلكتروني','<a href="'+h(d.website)+'" target="_blank" rel="noopener" dir="ltr">'+h(d.website)+'</a>']);
+  var soc=idSocialLinks(d);
+  return '<section class="card contact"><h2>تواصل معنا</h2>'
+    +(d.slogan?'<p class="lead">'+h(d.slogan)+'</p>':'')
+    +(rows.length?('<dl class="kv">'+rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';}).join('')+'</dl>'):'<p class="hint">لا توجد بيانات تواصل مُضافة بعد.</p>')
+    +(soc.length?'<div class="id-social" style="margin-top:.6rem">'+soc.map(function(x){return '<a href="'+h(x[1])+'" target="_blank" rel="noopener">'+x[0]+'</a>';}).join('')+'</div>':'')
+    +'</section>';
+}
+function identityStrip(){
+  if(!canSeeIdentity())return '';
+  var d=idn(),soc=idSocialLinks(d);
+  if(!d.slogan&&!d.phone&&!d.whatsapp&&!d.email&&!d.website&&!soc.length)return '';
+  var acts=[];
+  if(d.whatsapp){var wn=d.whatsapp.replace(/[^0-9]/g,'');if(wn)acts.push(['واتساب','https://wa.me/'+wn]);}
+  if(d.phone)acts.push(['اتصال','tel:'+d.phone.replace(/[^+0-9]/g,'')]);
+  if(d.website)acts.push(['الموقع',d.website]);
+  if(d.email)acts.push(['البريد','mailto:'+d.email]);
+  return '<section class="card identity-hero" aria-label="هوية المدرسة">'
+    +(d.logo&&/^(https?:\/\/|data:image\/)/.test(d.logo)?'<span class="id-logo"><img src="'+h(d.logo)+'" alt="شعار المدرسة"></span>':'<span class="id-logo">'+LOGO_SVG+'</span>')
+    +'<div class="id-main"><b>'+schoolName()+'</b>'+(d.slogan?'<p class="id-slogan">'+h(d.slogan)+'</p>':'')
+    +(acts.length?'<div class="id-social">'+acts.map(function(x){return '<a href="'+h(x[1])+'"'+(/^(https?:\/\/)/.test(x[1])?' target="_blank" rel="noopener"':'')+'>'+x[0]+'</a>';}).join('')+'</div>':'')
+    +'</div></section>';
 }
 
 /* ---------- auth screen ---------- */
@@ -673,7 +727,8 @@ function splashRun(){
 }
 function shell(body){
   var nav=NAVS[ME.role];
-  var top='<header class="top"><div class="brand">'+logoBadge('sm')+'<div><b>'+schoolName()+'</b><small>'+ROLE[ME.role]+' · '+h(myName())+'</small></div></div>'
+  var isCmRole=ME.role==='cm';
+  var top='<header class="top"><div class="brand">'+logoBadge('sm')+'<div><b>'+(isCmRole?'Creative Media':schoolName())+'</b><small>'+(isCmRole?'لوحة مزود الخدمة':ROLE[ME.role]+' · '+h(myName()))+'</small></div></div>'
     +'<div class="hd-act"><button class="ib" data-a="theme" aria-label="تبديل الوضع" title="تبديل الوضع">'+ico(isDark()?'sun':'moon')+'</button>'
     +'<button class="ib" data-a="logout" aria-label="خروج" title="خروج">'+ico('out')+'</button>'
     +'<button class="ib bell" data-a="go" data-r="notif" aria-label="الإشعارات" title="الإشعارات">'+ico('bell')+(bellCount()?'<span class="bdg">'+bellCount()+'</span>':'')+'</button></div></header>';
@@ -690,7 +745,7 @@ function render(){
   var m=SCR[ME.role],fn=m[RT]||m.home,out;
   try{out=fn();}
   catch(e){console.error(e);out=card('',btn('الرئيسية','data-a="go" data-r="home"'),'');out='<section class="card"><p class="err">تعذر عرض هذه الصفحة. ارجع إلى الرئيسية.</p>'+btn('الرئيسية','data-a="go" data-r="home"')+'</section>';}
-  if((RT||'home')==='home')out=banner(ME.role)+out;
+  if((RT||'home')==='home')out=banner(ME.role)+identityStrip()+out;
   app.innerHTML=shell(out);
   bnrStart();
 }
@@ -772,7 +827,7 @@ function seed(){
   var R=mkRand(20261);
   var db={v:2,cl:[],te:[],st:[],pa:[],g:{},at:{},fe:{},hw:[],tt:{},an:[],nt:[],th:{},ops:[],pv:{},tn:{},ev:[],rt:[],bus:{},lp:[],
     years:['2026-2027','2025-2026'],cur:'2026-2027',term:2,
-    cfg:{name:'Smart School',fees:{'الرابع':150000,'الخامس':160000,'السادس':180000}},
+    cfg:{name:'Smart School',fees:{'الرابع':150000,'الخامس':160000,'السادس':180000},identity:{logo:'',slogan:'',phone:'',whatsapp:'',email:'',website:'',facebook:'',x:'',instagram:'',youtube:'',telegram:''}},
     sub:{plan:'basic',status:'ساري',renew:'2027-01-01'},
     cmsch:[{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}]};
   DB=db;
@@ -1658,7 +1713,10 @@ ACT.exp_xls=function(){
   var sets=expCollect();
   if(!sets.length){toast('لا توجد بيانات قابلة للتصدير في هذه الشاشة.');return;}
   var html='<html xmlns:x="urn:schemas-microsoft-com:office:excel" dir="rtl" lang="ar"><head><meta charset="utf-8"><title>'+h(expTitle())+'</title></head><body>'
-    +'<h2 style="font-family:Tahoma">'+h(schoolName())+' - '+h(expTitle())+'</h2><p style="font-family:Tahoma">تاريخ التصدير: '+NOW+'</p>'
+    +'<h2 style="font-family:Tahoma">'+(isCm()?'Creative Media — لوحة مزود الخدمة':h(schoolName()))+' - '+h(expTitle())+'</h2>'
+    +((!isCm()&&idn().slogan)?'<p style="font-family:Tahoma">'+h(idn().slogan)+'</p>':'')
+    +((!isCm()&&(idn().phone||idn().email))?'<p style="font-family:Tahoma">'+h(idn().phone?('هاتف: '+idn().phone):'')+(idn().phone&&idn().email?' · ':'')+h(idn().email?('بريد: '+idn().email):'')+'</p>':'')
+    +'<p style="font-family:Tahoma">تاريخ التصدير: '+NOW+'</p>'
     +expTablesHTML(sets)+'</body></html>';
   var blob=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel;charset=utf-8'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=expFileName('xls');
@@ -1672,8 +1730,11 @@ ACT.exp_pdf=function(){
   toast('جارٍ تجهيز PDF - اختر "حفظ كـ PDF" في نافذة الطباعة.');
   var title=expTitle();
   var doc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+h(title)+' - '+h(schoolName())+'</title>'
-    +'<style>body{font-family:Tahoma,Arial,sans-serif;color:#111111;margin:24px}h1{color:#1F5FA8;border-bottom:3px solid #7A8B3D;padding-bottom:8px}table{border-collapse:collapse;width:100%;margin:12px 0}th{background:#1F5FA8;color:#ffffff}th,td{border:1px solid #bbbbbb;padding:6px 8px;text-align:right}</style></head><body>'
-    +'<h1>'+h(schoolName())+' - '+h(title)+'</h1><p>تاريخ التصدير: '+NOW+'</p>'+expTablesHTML(sets)
+    +'<style>body{font-family:Tahoma,Arial,sans-serif;color:#111111;margin:24px}h1{color:#1F5FA8;border-bottom:3px solid #7A8B3D;padding-bottom:8px}.tagline{color:#555555;margin:.2rem 0}.cont{color:#333333;margin:.2rem 0}table{border-collapse:collapse;width:100%;margin:12px 0}th{background:#1F5FA8;color:#ffffff}th,td{border:1px solid #bbbbbb;padding:6px 8px;text-align:right}</style></head><body>'
+    +'<h1>'+(isCm()?'Creative Media — لوحة مزود الخدمة':h(schoolName()))+' - '+h(title)+'</h1>'
+    +((!isCm()&&idn().slogan)?'<p class="tagline">'+h(idn().slogan)+'</p>':'')
+    +((!isCm()&&(idn().phone||idn().email))?'<p class="cont">'+h(idn().phone?('هاتف: '+idn().phone):'')+(idn().phone&&idn().email?' · ':'')+h(idn().email?('بريد: '+idn().email):'')+'</p>':'')
+    +'<p>تاريخ التصدير: '+NOW+'</p>'+expTablesHTML(sets)
     +'<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();},300);};</scr'+'ipt></body></html>';
   var w=window.open('','_blank');
   if(!w){toast('تعذر فتح نافذة PDF - جرّب السماح بالنوافذ المنبثقة.');return;}
@@ -1715,8 +1776,27 @@ SCR.admin.settings=function(){
   var brandBtns=[['bo','أزرق وزيتوني'],['bb','أزرق هادئ'],['oo','زيتوني هادئ']].map(function(x){
     return '<button class="chip'+(br===x[0]?' on':'')+'" data-a="brand" data-v="'+x[0]+'">'+x[1]+'</button>';
   }).join('');
+  var idn0=DB.cfg.identity||{logo:'',slogan:'',phone:'',whatsapp:'',email:'',website:'',facebook:'',x:'',instagram:'',youtube:'',telegram:''};
   return page('إعدادات المدرسة','بيانات المدرسة الأساسية والتخصيص والاشتراك.',
-    '<form class="card" data-f="cfgschool"><h2>بيانات المدرسة</h2>'
+    '<form class="card" data-f="cfgidentity"><h2>هوية المدرسة</h2>'
+    +'<p class="id-note">الشعار والعبارة وبيانات التواصل تظهر فقط لمستخدمي مدرستك (المدير والمعلمون وأولياء الأمور والطلاب)، ولا تظهر للمدارس الأخرى ولا في صفحة الدخول العامة ولا في لوحة مزود الخدمة.</p>'
+    +fld('الشعار الحالي','<div class="row"><img class="id-logo-prev" id="id-logo-preview" src="'+(idn0.logo?h(idn0.logo):LOGO_SVG_ICON())+'" alt="معاينة الشعار"></div><p class="id-note">ارفع صورة شعار (PNG/JPG/WebP، الأفضل مربعة 512×512) أو الصق رابطها في الحقل التالي.</p>')
+    +'<label class="fld"><span>رفع شعار من الجهاز</span><input class="in" type="file" name="logofile" accept="image/png,image/jpeg,image/webp" data-c="logo_pick"></label>'
+    +fld('رابط الشعار (أو يُملأ تلقائيًا عند الرفع)','<input class="in" name="logourl" dir="ltr" placeholder="https://..." value="'+(idn0.logo?h(idn0.logo):'')+'">')
+    +'<div class="row"><button type="button" class="link" data-a="logo_clear">إزالة الشعار</button></div>'
+    +fld('العبارة التسويقية','<input class="in" name="slogan" maxlength="120" placeholder="مثال: نربّي جيلًا مبدعًا بقيَم ثابتة" value="'+h(idn0.slogan||'')+'">')
+    +fld('هاتف المدرسة','<input class="in" name="phone" inputmode="tel" dir="ltr" placeholder="01 2345678" value="'+h(idn0.phone||'')+'">')
+    +fld('واتساب المدرسة (رقم للتواصل)','<input class="in" name="whatsapp" inputmode="tel" dir="ltr" placeholder="9677xxxxxxx" value="'+h(idn0.whatsapp||'')+'">')
+    +fld('البريد الإلكتروني','<input class="in" name="email" type="email" dir="ltr" placeholder="info@school.edu" value="'+h(idn0.email||'')+'">')
+    +fld('الموقع الإلكتروني','<input class="in" name="website" dir="ltr" placeholder="https://school.edu" value="'+h(idn0.website||'')+'">')
+    +'<h3 style="margin-top:.8rem">صفحات التواصل الاجتماعي</h3>'
+    +fld('فيسبوك','<input class="in" name="facebook" dir="ltr" placeholder="https://facebook.com/school" value="'+h(idn0.facebook||'')+'">')
+    +fld('إكس (X / تويتر)','<input class="in" name="x" dir="ltr" placeholder="https://x.com/school" value="'+h(idn0.x||'')+'">')
+    +fld('إنستغرام','<input class="in" name="instagram" dir="ltr" placeholder="https://instagram.com/school" value="'+h(idn0.instagram||'')+'">')
+    +fld('يوتيوب','<input class="in" name="youtube" dir="ltr" placeholder="https://youtube.com/@school" value="'+h(idn0.youtube||'')+'">')
+    +fld('تيليجرام','<input class="in" name="telegram" dir="ltr" placeholder="https://t.me/school" value="'+h(idn0.telegram||'')+'">')
+    +btn('حفظ الهوية','type="submit"','block')+'</form>'
+    +'<form class="card" data-f="cfgschool"><h2>بيانات المدرسة</h2>'
     +fld('اسم المدرسة','<input class="in" name="sname" maxlength="60" value="'+h(cfg.name)+'">')
     +fld('رسوم الرابع (ر.ي)','<input class="in" name="fr4" type="number" min="0" value="'+(FEE['الرابع']||150000)+'">')
     +fld('رسوم الخامس (ر.ي)','<input class="in" name="fr5" type="number" min="0" value="'+(FEE['الخامس']||160000)+'">')
@@ -1735,6 +1815,60 @@ FORM.cfgschool=function(f){
   DB.cfg.fees={'الرابع':FEE['الرابع'],'الخامس':FEE['الخامس'],'السادس':FEE['السادس']};
   DB.ops.push({t:'تعديل إعدادات المدرسة',body:'تحديث الاسم أو الرسوم',d:NOW});
   save();toast('حُفظت الإعدادات');render();
+};
+function normUrl(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\//i.test(v))return v;return 'https://'+v;}
+FORM.cfgidentity=function(f){
+  var logo=String(f.logourl.value||'').trim();
+  if(logo&&!/^(https?:\/\/|data:image\/)/.test(logo)){toast('رابط الشعار غير صحيح — استخدم رابط https أو ارفع صورة.');return;}
+  if(logo&&logo.length>1200000){toast('حجم الشعار كبير — استخدم صورة أصغر.');return;}
+  var email=String(f.email.value||'').trim();
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('البريد الإلكتروني غير صحيح.');return;}
+  var wa=String(f.whatsapp.value||'').trim();
+  if(wa&&wa.replace(/[^0-9]/g,'').length<7){toast('رقم الواتساب غير صحيح.');return;}
+  DB.cfg.identity={
+    logo:logo,
+    slogan:String(f.slogan.value||'').trim().slice(0,120),
+    phone:String(f.phone.value||'').trim(),
+    whatsapp:wa,
+    email:email,
+    website:normUrl(f.website.value),
+    facebook:normUrl(f.facebook.value),
+    x:normUrl(f.x.value),
+    instagram:normUrl(f.instagram.value),
+    youtube:normUrl(f.youtube.value),
+    telegram:normUrl(f.telegram.value)
+  };
+  DB.ops.push({t:'تعديل هوية المدرسة',body:'تحديث الشعار أو بيانات التواصل',d:NOW});
+  save();toast('حُفظت هوية المدرسة');render();
+};
+ACT.logo_clear=function(){
+  var inp=document.querySelector('[data-f="cfgidentity"] input[name="logourl"]');
+  var prev=document.querySelector('#id-logo-preview');
+  if(inp)inp.value='';
+  if(prev)prev.src=LOGO_SVG_ICON();
+};
+ACT.logo_pick=function(inp){
+  var file=inp.files&&inp.files[0];if(!file)return;
+  if(file.size>3*1024*1024){toast('الصورة أكبر من 3 ميجابايت — اختر صورة أصغر.');return;}
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=512,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+      var cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.round(img.naturalWidth*scale));cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      var url=cv.toDataURL('image/jpeg',0.85);
+      var inp2=document.querySelector('[data-f="cfgidentity"] input[name="logourl"]');
+      if(inp2)inp2.value=url;
+      var prev=document.querySelector('#id-logo-preview');
+      if(prev)prev.src=url;
+      toast('تم تجهيز الشعار — اضغط «حفظ الهوية».');
+    };
+    img.onerror=function(){toast('تعذّر قراءة الصورة — جرّب صورة PNG أو JPG.');};
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(file);
 };
 FORM.cfgsubj=function(f){
   var n=f.sname2.value.trim();if(!n){toast('اكتب اسم المادة.');return;}
