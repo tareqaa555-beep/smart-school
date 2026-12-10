@@ -1,6 +1,6 @@
 'use strict';
 /* Smart School — Offline-first PWA service worker */
-var VERSION = 'smart-school-v4';
+var VERSION = 'smart-school-v5';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var CORE = [
