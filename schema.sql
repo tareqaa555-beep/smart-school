@@ -181,8 +181,10 @@ create policy "own profile" on public.profiles
 
 create policy "school members read" on public.schools
   for select using (
-    exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = schools.id)
-    or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'super_admin')
+    exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = schools.id
+            and p.is_active and coalesce(p.approval_status,'active') = 'active')
+    or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'super_admin'
+            and p.is_active and coalesce(p.approval_status,'active') = 'active')
   );
 
 -- بقية جداول المدرسة: أعضاء المدرسة يقرؤون ويكتبون بيانات مدرستهم فقط
@@ -196,9 +198,11 @@ begin
     execute format(
       'create policy "school data" on public.%I for all
          using (exists (select 1 from public.profiles p
-                         where p.id = auth.uid() and p.school_id = %I.school_id))
+                         where p.id = auth.uid() and p.school_id = %I.school_id
+                           and p.is_active and coalesce(p.approval_status,''active'') = ''active''))
          with check (exists (select 1 from public.profiles p
-                             where p.id = auth.uid() and p.school_id = %I.school_id))', t, t, t);
+                             where p.id = auth.uid() and p.school_id = %I.school_id
+                               and p.is_active and coalesce(p.approval_status,''active'') = ''active''))', t, t, t);
   end loop;
 end $$;
 
@@ -253,6 +257,11 @@ end $$;
 -- أعمدة جديدة
 alter table public.profiles add column if not exists must_change_password boolean not null default false;
 alter table public.profiles add column if not exists student_id uuid references public.students(id) on delete set null;
+alter table public.profiles add column if not exists approval_status text not null default 'active'
+  check (approval_status in ('active','pending','rejected'));
+alter table public.profiles add column if not exists requested_student_no text;
+create index if not exists idx_profiles_school_approval
+  on public.profiles (school_id, approval_status);
 alter table public.students add column if not exists student_no text;
 create unique index if not exists uq_students_school_no
   on public.students (school_id, student_no) where student_no is not null;
@@ -355,6 +364,14 @@ begin
       if NEW.school_id is distinct from OLD.school_id then
         raise exception 'لا يمكن تغيير المدرسة';
       end if;
+      if NEW.approval_status is distinct from OLD.approval_status
+         and coalesce(v_actor_role,'') not in ('admin','manager') then
+        raise exception 'لا يمكن تغيير حالة الموافقة إلا من إدارة المدرسة';
+      end if;
+      if NEW.is_active is distinct from OLD.is_active
+         and coalesce(v_actor_role,'') not in ('admin','manager') then
+        raise exception 'لا يمكن تغيير حالة الحساب إلا من إدارة المدرسة';
+      end if;
     end if;
   end if;
   return NEW;
@@ -370,24 +387,152 @@ drop policy if exists "admins manage school profiles" on public.profiles;
 create policy "admins manage school profiles" on public.profiles
   for insert with check (
     exists (select 1 from public.profiles a
-            where a.id = auth.uid() and a.role = 'admin' and a.school_id = school_id)
+            where a.id = auth.uid() and a.role in ('admin','manager') and a.school_id = school_id
+            and a.is_active and coalesce(a.approval_status,'active') = 'active')
     and role <> 'super_admin'
   );
 drop policy if exists "admins update school profiles" on public.profiles;
 create policy "admins update school profiles" on public.profiles
   for update using (
     exists (select 1 from public.profiles a
-            where a.id = auth.uid() and a.role = 'admin' and a.school_id = school_id)
+            where a.id = auth.uid() and a.role in ('admin','manager') and a.school_id = school_id
+            and a.is_active and coalesce(a.approval_status,'active') = 'active')
   ) with check (
     exists (select 1 from public.profiles a
-            where a.id = auth.uid() and a.role = 'admin' and a.school_id = school_id)
+            where a.id = auth.uid() and a.role in ('admin','manager') and a.school_id = school_id
+            and a.is_active and coalesce(a.approval_status,'active') = 'active')
   );
 drop policy if exists "admins delete school profiles" on public.profiles;
 create policy "admins delete school profiles" on public.profiles
   for delete using (
     exists (select 1 from public.profiles a
-            where a.id = auth.uid() and a.role = 'admin' and a.school_id = school_id)
+            where a.id = auth.uid() and a.role in ('admin','manager') and a.school_id = school_id
+            and a.is_active and coalesce(a.approval_status,'active') = 'active')
   );
+
+-- ============ RPC: طلب حساب ذاتي (معلّق حتى موافقة مدير المدرسة) ============
+-- الأدوار المسموحة هنا فقط: teacher / student / parent — لا أدوار إدارية.
+create or replace function public.request_account(
+  p_school_id uuid, p_full_name text, p_role text, p_phone text, p_email text,
+  p_student_no text default null
+) returns void language plpgsql security definer set search_path = public as $$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then raise exception 'يجب تسجيل الدخول أولًا'; end if;
+  if p_role not in ('teacher','student','parent') then
+    raise exception 'الدور غير مسموح في التسجيل الذاتي';
+  end if;
+  if p_full_name is null or btrim(p_full_name) = '' then
+    raise exception 'الاسم مطلوب';
+  end if;
+  if p_phone is null or btrim(p_phone) = '' then
+    raise exception 'رقم الهاتف مطلوب';
+  end if;
+  if p_email is null or btrim(p_email) = '' then
+    raise exception 'الإيميل مطلوب';
+  end if;
+  if not exists (select 1 from public.schools where id = p_school_id and is_active) then
+    raise exception 'المدرسة غير موجودة أو موقوفة';
+  end if;
+  if exists (select 1 from public.profiles where id = v_uid) then
+    raise exception 'هذا الحساب مسجّل مسبقًا — سجّل الدخول أو تواصل مع إدارة المدرسة';
+  end if;
+
+  insert into public.profiles
+    (id, school_id, full_name, email, phone, role, is_active, approval_status, requested_student_no)
+  values
+    (v_uid, p_school_id, btrim(p_full_name), btrim(p_email),
+     nullif(btrim(p_phone),''), p_role, false, 'pending',
+     nullif(btrim(coalesce(p_student_no,'')), ''));
+
+  insert into public.activity_log (school_id, user_id, action, details)
+  values (p_school_id, v_uid, 'account_request',
+          jsonb_build_object('role', p_role, 'status', 'pending'));
+end $$;
+
+-- ============ RPC: طلبات الحسابات المعلّقة (مدير المدرسة فقط، مدرسته فقط) ============
+create or replace function public.list_pending_requests()
+returns table (id uuid, full_name text, email text, phone text, role text,
+               requested_student_no text, created_at timestamptz)
+language plpgsql security definer set search_path = public as $$
+declare
+  v_school uuid;
+  v_role text;
+  v_ok boolean;
+begin
+  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active'
+    into v_school, v_role, v_ok
+    from public.profiles p where p.id = auth.uid();
+  if v_school is null or not coalesce(v_ok, false) or v_role not in ('admin','manager') then
+    return;
+  end if;
+  return query
+    select pr.id, pr.full_name, pr.email, pr.phone, pr.role, pr.requested_student_no, pr.created_at
+    from public.profiles pr
+    where pr.school_id = v_school and pr.approval_status = 'pending'
+    order by pr.created_at;
+end $$;
+
+-- ============ RPC: قبول/رفض طلب حساب ============
+create or replace function public.decide_account_request(p_user_id uuid, p_approve boolean)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare
+  v_school uuid;
+  v_role text;
+  v_ok boolean;
+  v_target record;
+  v_student uuid;
+begin
+  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active'
+    into v_school, v_role, v_ok
+    from public.profiles p where p.id = auth.uid();
+  if v_school is null or not coalesce(v_ok, false) or v_role not in ('admin','manager') then
+    raise exception 'صلاحية غير كافية';
+  end if;
+
+  select * into v_target from public.profiles
+   where id = p_user_id and school_id = v_school and approval_status = 'pending';
+  if not found then return false; end if;
+  if v_target.role not in ('teacher','student','parent') then
+    raise exception 'لا يمكن اعتماد هذا الدور';
+  end if;
+
+  if p_approve then
+    update public.profiles
+       set approval_status = 'active', is_active = true
+     where id = p_user_id;
+
+    -- ربط الطالب بحسابه إن وُجد طالب بنفس الرقم داخل المدرسة
+    if v_target.role = 'student' and v_target.requested_student_no is not null then
+      select st.id into v_student from public.students st
+       where st.school_id = v_school and st.student_no = v_target.requested_student_no
+         and st.is_active
+       limit 1;
+      if v_student is not null then
+        update public.profiles set student_id = v_student where id = p_user_id;
+      end if;
+    end if;
+
+    -- ربط ولي الأمر بابنه إن ذكر رقم الطالب
+    if v_target.role = 'parent' and v_target.requested_student_no is not null then
+      update public.students set guardian_id = p_user_id
+       where school_id = v_school
+         and student_no = v_target.requested_student_no
+         and is_active and guardian_id is null;
+    end if;
+  else
+    update public.profiles
+       set approval_status = 'rejected', is_active = false
+     where id = p_user_id;
+  end if;
+
+  insert into public.activity_log (school_id, user_id, action, details)
+  values (v_school, auth.uid(), case when p_approve then 'approve_account' else 'reject_account' end,
+          jsonb_build_object('target', p_user_id, 'role', v_target.role));
+
+  return true;
+end $$;
 
 -- منح التنفيذ
 revoke all on function public.register_school(text,text,text,text,text) from public;
@@ -398,3 +543,9 @@ revoke all on function public.my_school_students() from public;
 grant execute on function public.my_school_students() to authenticated;
 revoke all on function public.link_guardian(uuid) from public;
 grant execute on function public.link_guardian(uuid) to authenticated;
+revoke all on function public.request_account(uuid,text,text,text,text,text) from public;
+grant execute on function public.request_account(uuid,text,text,text,text,text) to authenticated;
+revoke all on function public.list_pending_requests() from public;
+grant execute on function public.list_pending_requests() to authenticated;
+revoke all on function public.decide_account_request(uuid,boolean) from public;
+grant execute on function public.decide_account_request(uuid,boolean) to authenticated;
