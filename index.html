@@ -1347,6 +1347,7 @@ SCR.admin.newstudent=function(){
     +fld('الفصل',sel('cid',cc,UI.fc!=='all'?UI.fc:'c0'))
     +fld('اسم ولي الأمر','<input class="in" name="pname" maxlength="60" required>')
     +fld('جوال ولي الأمر','<input class="in" name="pphone" inputmode="tel" dir="ltr" required>')
+    +fld('رقم الطالب (اختياري — لاستخدامه اسم دخول)','<input class="in" name="sno" inputmode="numeric" maxlength="20" placeholder="مثال: 1001">')
     +fld('الخصم',sel('disc',[[0,'بدون خصم'],[5,'5%'],[10,'10%'],[15,'15%']],0))
     +btn('حفظ','type="submit"','block')+'</form>','students');
 };
@@ -1357,7 +1358,7 @@ FORM.newstudent=function(f){
   if(!c){toast('اختر الفصل.');return;}
   var pid='p'+DB.pa.length,sid='s'+DB.st.length;
   DB.pa.push({id:pid,name:pn,phone:ph});
-  DB.st.push({id:sid,name:sn,cl:c.id,pid:pid,no:1});
+  DB.st.push({id:sid,name:sn,cl:c.id,pid:pid,no:1,sno:(f.sno?f.sno.value.trim():'')});
   DB.fe[sid]={disc:+f.disc.value,pay:[],claim:[]};
   save();UI.id=sid;RT='student';toast('أُضيف الطالب (بيانات تجريبية)');render();
 };
@@ -1692,7 +1693,7 @@ FORM.year=function(f){
   DB.cur=y;save();toast('أُضيفت السنة (تجريبي)');render();
 };
 SCR.admin.more=function(){
-  var l=[['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user'],['classes','الفصول والمواد','grad'],['timetable','الجداول','cal'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list']];
+  var l=[['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user'],['classes','الفصول والمواد','grad'],['timetable','الجداول','cal'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['accounts','حسابات المستخدمين','users']];
   return page('المزيد','',moreList(l)+contactCard());
 };
 
@@ -1775,6 +1776,83 @@ SCR.admin.activity=function(){
   var list=DB.ops.slice().reverse().slice(0,60);
   return page('سجل النشاط','آخر العمليات المسجلة في النظام (تجريبي).',
     items(list.map(function(o){return item(h(o.t),h(o.body)+' · '+dStr(o.d));})),'more');
+};
+
+/* --- user accounts (cloud): teacher / parent / student --- */
+SCR.admin.accounts=function(){
+  var cloud = window.SS && window.SS.configured;
+  var note = cloud
+    ? '<p class="lead">إنشاء حسابات حقيقية عبر Supabase Auth — كلمات المرور لا تُحفظ في أي جدول، وتُعرض هنا مرة واحدة فقط لتمريرها لصاحبها.</p>'
+    : '<p class="lead">شاشة تجريبية: إنشاء الحسابات الحقيقية يتطلب ضبط Supabase (الوضع السحابي). النماذج أدناه للمعاينة.</p>';
+  var tOpts = DB.te.map(function(t){return [t.id,t.name+' — '+SUBJ[t.k]];});
+  var pOpts = DB.pa.map(function(p){return [p.id,p.name];});
+  var sOpts = DB.st.map(function(s){return [s.id,s.name+(s.sno?' (رقم '+s.sno+')':'')];});
+  return page('حسابات المستخدمين','حساب المعلم وولي الأمر والطالب — كلها ضمن مدرستك فقط، ولا يمكن إنشاء مدير مزود خدمة من هنا.', note
+    +'<form class="card" data-f="acct_teacher"><h2>حساب معلم</h2>'
+    +fld('المعلم (مواده وفصوله معرّفة في شاشة المعلمين)',sel('tid',tOpts,DB.te[0]?DB.te[0].id:''))
+    +fld('إيميل المعلم — اسم الدخول','<input class="in" name="email" type="email" dir="ltr" required>')
+    +fld('كلمة مرور مؤقتة (سيغيّرها عند أول دخول)','<input class="in" name="pw" type="text" dir="ltr" minlength="8" required><button type="button" class="link" data-a="genpw" data-t="acct_teacher-pw">توليد كلمة قوية</button>')
+    +btn('إنشاء حساب المعلم','type="submit"','block')+'</form>'
+    +'<form class="card" data-f="acct_parent"><h2>حساب ولي أمر</h2>'
+    +fld('ولي الأمر',sel('pid',pOpts,DB.pa[0]?DB.pa[0].id:''))
+    +fld('إيميل ولي الأمر — اسم الدخول','<input class="in" name="email" type="email" dir="ltr" required>')
+    +fld('كلمة مرور يختارها ولي الأمر (أو مؤقتة يغيّرها لاحقًا)','<input class="in" name="pw" type="text" dir="ltr" minlength="8" required>')
+    +btn('إنشاء حساب ولي الأمر','type="submit"','block')+'</form>'
+    +'<form class="card" data-f="acct_student"><h2>حساب طالب — اسم الدخول رقم الطالب</h2>'
+    +fld('الطالب',sel('sid',sOpts,DB.st[0]?DB.st[0].id:''))
+    +fld('رقم الطالب (اسم الدخول)','<input class="in" name="sno" inputmode="numeric" maxlength="20" required placeholder="مثال: 1001">')
+    +fld('كلمة مرور تُطبع في بطاقة الطالب','<input class="in" name="pw" type="text" dir="ltr" minlength="8" required><button type="button" class="link" data-a="genpw" data-t="acct_student-pw">توليد كلمة قوية</button>')
+    +btn('إنشاء حساب الطالب','type="submit"','block')+'</form>'
+  ,'more');
+};
+ACT.genpw=function(el){
+  var inp=document.querySelector('[data-f="'+el.dataset.t+'"] input[name="pw"]');
+  if(!inp)return;
+  var chars='ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',out='';
+  for(var i=0;i<12;i++)out+=chars[Math.floor(Math.random()*chars.length)];
+  inp.value=out;inp.focus();inp.select();
+};
+function acctDone(msg){
+  toast(msg);render();
+}
+function needCloud(){
+  if(!(window.SS&&window.SS.configured)){ toast('هذه الشاشة تتطلب الوضع السحابي (Supabase).'); return true; }
+  return false;
+}
+FORM.acct_teacher=function(f){
+  if(needCloud())return;
+  var t=by(DB.te,f.tid.value); if(!t){toast('اختر معلمًا.');return;}
+  var email=f.email.value.trim().toLowerCase(), pw=f.pw.value;
+  if(!email||pw.length<8){toast('أكمل الإيميل وكلمة مرور 8 أحرف على الأقل.');return;}
+  window.SS.createAccount({email:email,password:pw,profile:{full_name:t.name, email:email, phone:t.phone||null, role:'teacher', must_change_password:true}})
+    .then(function(r){
+      if(r.ok) acctDone('أُنشئ حساب المعلم. كلمة المرور المؤقتة: '+pw+' — مرّرها له مرة واحدة؛ سيغيّرها عند أول دخول.');
+      else toast('⚠️ '+r.error);
+    });
+};
+FORM.acct_parent=function(f){
+  if(needCloud())return;
+  var p=by(DB.pa,f.pid.value); if(!p){toast('اختر ولي أمر.');return;}
+  var email=f.email.value.trim().toLowerCase(), pw=f.pw.value;
+  if(!email||pw.length<8){toast('أكمل الإيميل وكلمة مرور 8 أحرف على الأقل.');return;}
+  window.SS.createAccount({email:email,password:pw,profile:{full_name:p.name, email:email, phone:p.phone||null, role:'parent', must_change_password:false}})
+    .then(function(r){
+      if(r.ok) acctDone('أُنشئ حساب ولي الأمر. كلمة المرور: '+pw+' — مرّرها له مرة واحدة.');
+      else toast('⚠️ '+r.error);
+    });
+};
+FORM.acct_student=function(f){
+  if(needCloud())return;
+  var s=by(DB.st,f.sid.value); if(!s){toast('اختر طالبًا.');return;}
+  var sno=f.sno.value.trim(), pw=f.pw.value;
+  if(!sno||pw.length<8){toast('أدخل رقم الطالب وكلمة مرور 8 أحرف على الأقل.');return;}
+  s.sno=sno; save();
+  var email=sno.replace(/[^A-Za-z0-9_-]/g,'')+'@students.smart-school.local';
+  window.SS.createAccount({email:email,password:pw,mustChangeStudent:true,profile:{full_name:s.name, email:email, phone:null, role:'student', must_change_password:false, student_id:s.id}})
+    .then(function(r){
+      if(r.ok) acctDone('أُنشئ حساب الطالب. اسم الدخول: رقم الطالب '+sno+' — كلمة المرور: '+pw+' — اطبعها في بطاقة الطالب ووزّعها من المدرسة (لا يغيّرها الطالب بنفسه).');
+      else toast('⚠️ '+r.error);
+    });
 };
 
 /* --- provider admin (Creative Media) --- */
@@ -3116,8 +3194,224 @@ boot();
     return;
   }
   var sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
-  var SCHOOL = '00000000-0000-0000-0000-000000000001';
+  var FALLBACK_SCHOOL = '00000000-0000-0000-0000-000000000001';
+  var SCHOOL = FALLBACK_SCHOOL;
+  var PEND_KEY = 'ss-pending-school';
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function status(t){ bar.innerHTML = '<span>'+t+'</span>'; }
+  function barDefault(){
+    bar.innerHTML = '<button id="ss-cloud-login" style="background:#fff;color:#1F5FA8;border:0;border-radius:8px;padding:.35rem .9rem;font-weight:700;cursor:pointer">دخول سحابي</button>'
+      + '<button id="ss-cloud-reg" style="background:transparent;color:#fff;border:1px solid #fff;border-radius:8px;padding:.35rem .9rem;font-weight:700;cursor:pointer">تسجيل مدرسة جديدة</button>'
+      + '<button id="ss-cloud-par" style="background:transparent;color:#fff;border:1px solid #fff;border-radius:8px;padding:.35rem .9rem;font-weight:700;cursor:pointer">تسجيل ولي أمر</button>'
+      + '<span>وضع السحابة مفعّل</span>';
+    document.getElementById('ss-cloud-login').addEventListener('click', login);
+    document.getElementById('ss-cloud-reg').addEventListener('click', openReg);
+    document.getElementById('ss-cloud-par').addEventListener('click', openParentReg);
+  }
+
+  /* ===== إنشاء حساب مستخدم من المدير (Supabase Auth + استعادة جلسة المدير) ===== */
+  function createAccount(o){
+    return sb.auth.getSession().then(function(r){
+      var admin = r && r.data && r.data.session;
+      if(!admin) return Promise.resolve({ok:false, error:'سجّل الدخول السحابي أولًا (زر دخول سحابي أسفل الشاشة).'});
+      var adminTokens = {access_token: admin.access_token, refresh_token: admin.refresh_token};
+      return sb.auth.signUp({email: o.email, password: o.password}).then(function(su){
+        if(su.error) return {ok:false, error: su.error.message};
+        var uid = su.data && su.data.user ? su.data.user.id : null;
+        if(!uid) return {ok:false, error:'أُنشئ الحساب لكن لم يُرجع معرّف — جرّب مرة أخرى.'};
+        return sb.auth.setSession(adminTokens).then(function(){
+          var prof = Object.assign({id: uid, school_id: SCHOOL}, o.profile || {});
+          return sb.from('profiles').insert(prof).then(function(ins){
+            if(ins.error) return {ok:false, error:'أُنشئ الحساب لكن تعذّر ربط الملف: ' + ins.error.message};
+            return {ok:true, uid: uid};
+          });
+        });
+      });
+    }).catch(function(e){ return {ok:false, error: String(e && e.message || e)}; });
+  }
+  window.SS = {configured: true, createAccount: createAccount, schoolId: function(){ return SCHOOL; }};
+
+  /* ===== تسجيل ولي أمر (ذاتي) + ربطه بطالبه داخل نفس المدرسة ===== */
+  function openParentReg(){
+    closeReg();
+    var ov = document.createElement('div');
+    ov.id = 'ss-reg-overlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100;background:rgba(8,18,43,.65);display:flex;align-items:center;justify-content:center;padding:1rem;overflow:auto';
+    ov.innerHTML =
+      '<form id="ss-par-form" dir="rtl" style="background:#fff;color:#16233b;border-radius:16px;max-width:460px;width:100%;padding:1.2rem;box-shadow:0 20px 60px rgba(0,0,0,.35)">'
+      + '<h2 style="margin:0 0 .3rem;font-size:1.15rem">تسجيل ولي أمر</h2>'
+      + '<p style="margin:0 0 .8rem;font-size:.85rem;opacity:.8">سجّل بإيميلك وكلمة مرور من اختيارك، ثم اربط حسابك بأبنائك داخل مدرستهم فقط.</p>'
+      + '<label style="display:block;margin:.5rem 0">اسم ولي الأمر<input name="name" required maxlength="120" style="display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #c9d4e4;border-radius:10px"></label>'
+      + '<label style="display:block;margin:.5rem 0">الإيميل — اسم الدخول<input name="email" type="email" dir="ltr" required style="display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #c9d4e4;border-radius:10px;text-align:left"></label>'
+      + '<label style="display:block;margin:.5rem 0">كلمة المرور (6 أحرف على الأقل)<input name="pw" type="password" required minlength="6" autocomplete="new-password" style="display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #c9d4e4;border-radius:10px"></label>'
+      + '<label style="display:block;margin:.5rem 0">تأكيد كلمة المرور<input name="pw2" type="password" required minlength="6" autocomplete="new-password" style="display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #c9d4e4;border-radius:10px"></label>'
+      + '<label style="display:block;margin:.5rem 0">المدرسة<select name="school" id="ss-par-school" style="display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #c9d4e4;border-radius:10px"><option>جارٍ التحميل…</option></select></label>'
+      + '<p id="ss-par-msg" role="alert" style="font-size:.85rem;min-height:1.1em;margin:.3rem 0"></p>'
+      + '<div style="display:flex;gap:.5rem;margin-top:.6rem">'
+      + '<button type="submit" style="flex:1;background:#1F5FA8;color:#fff;border:0;border-radius:10px;padding:.65rem;font-weight:700;cursor:pointer">إنشاء الحساب</button>'
+      + '<button type="button" id="ss-reg-cancel" style="background:#eef2f8;color:#16233b;border:0;border-radius:10px;padding:.65rem 1rem;font-weight:700;cursor:pointer">إلغاء</button>'
+      + '</div></form>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function(e){ if(e.target === ov) closeReg(); });
+    document.getElementById('ss-reg-cancel').addEventListener('click', closeReg);
+    sb.rpc('list_schools').then(function(r){
+      var sel = ov.querySelector('#ss-par-school');
+      if(r.error || !r.data || !r.data.length){ sel.innerHTML = '<option value="">لا توجد مدارس مسجلة بعد</option>'; return; }
+      sel.innerHTML = r.data.map(function(x){ return '<option value="'+x.id+'">'+esc(x.name)+'</option>'; }).join('');
+    });
+    ov.querySelector('form').addEventListener('submit', function(e){
+      e.preventDefault();
+      var f = e.target, msg = ov.querySelector('#ss-par-msg');
+      var name = f.name.value.trim(), email = f.email.value.trim().toLowerCase(),
+          pw = f.pw.value, pw2 = f.pw2.value, schoolId = f.school.value;
+      if(pw.length < 6){ msg.textContent = 'كلمة المرور 6 أحرف على الأقل.'; return; }
+      if(pw !== pw2){ msg.textContent = 'كلمتا المرور غير متطابقتين.'; return; }
+      if(!schoolId){ msg.textContent = 'اختر المدرسة.'; return; }
+      msg.textContent = 'جارٍ إنشاء الحساب…';
+      sb.auth.signUp({email: email, password: pw}).then(function(r){
+        if(r.error){ msg.textContent = '⚠️ ' + r.error.message; return; }
+        var uid = r.data && r.data.user ? r.data.user.id : null;
+        function linkStep(){
+          sb.rpc('my_school_students').then(function(st){
+            if(st.error || !st.data || !st.data.length){
+              msg.textContent = '✅ أُنشئ الحساب. لا طلاب ظاهرون للربط بعد — اطلب من إدارة المدرسة إضافة الطالب ثم أعد الدخول.';
+              return;
+            }
+            var pick = prompt('اختر رقم الطالب لربطه بحسابك (أدخل الرقم كما يظهر):\n' + st.data.map(function(x,i){ return (i+1)+') '+(x.student_no||'بدون رقم')+' — '+x.full_name; }).join('\n'));
+            var idx = parseInt(pick, 10) - 1;
+            if(!(idx >= 0 && idx < st.data.length)){ msg.textContent = '✅ أُنشئ الحساب — يمكنك ربط الطالب لاحقًا من الإدارة.'; return; }
+            sb.rpc('link_guardian', {p_student_id: st.data[idx].id}).then(function(lk){
+              msg.textContent = lk.error ? '✅ أُنشئ الحساب — تعذّر الربط: ' + lk.error.message
+                : '✅ أُنشئ الحساب ورُبط بطالبك. سجّل الدخول الآن من زر «دخول سحابي».';
+            });
+          });
+        }
+        if(r.data && r.data.session){
+          sb.from('profiles').insert({id: uid, school_id: schoolId, full_name: name, email: email, role: 'parent'})
+            .then(function(ins){ if(ins.error){ msg.textContent = '⚠️ تعذّر حفظ الملف: ' + ins.error.message; return; } linkStep(); });
+        } else {
+          msg.textContent = '✅ أُنشئ الحساب. أكّد بريدك إن طلب Supabase ذلك ثم أكمل من «دخول سحابي» — وسيُربط الحساب بمدرستك عند أول دخول.';
+          try{ localStorage.setItem('ss-pending-parent', JSON.stringify({name:name, email:email, school_id:schoolId})); }catch(e){}
+        }
+      });
+    });
+  }
+
+  /* ===== تسجيل مدرسة جديدة (آمن: كلمة المرور تُدار عبر Supabase Auth فقط) ===== */
+  function openReg(){
+    closeReg();
+    var ov = document.createElement('div');
+    ov.id = 'ss-reg-overlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100;background:rgba(8,18,43,.65);display:flex;align-items:center;justify-content:center;padding:1rem;overflow:auto';
+    ov.innerHTML =
+      '<form id="ss-reg-form" dir="rtl" style="background:#fff;color:#16233b;border-radius:16px;max-width:460px;width:100%;padding:1.2rem 1.2rem 1rem;box-shadow:0 20px 60px rgba(0,0,0,.35)">'
+      + '<h2 style="margin:0 0 .3rem;font-size:1.15rem">تسجيل مدرسة جديدة في Smart School</h2>'
+      + '<p style="margin:0 0 .8rem;font-size:.85rem;opacity:.8">أنشئ حساب مدير المدرسة — الإيميل هو اسم الدخول، وكلمة المرور تختارها أنت بنفسك وتحفظها في Supabase Auth فقط، لا تُخزّن في أي جدول ولا يراها أحد.</p>'
+      + '<label style="display:block;margin:.5rem 0">اسم المدرسة<input name="school" required maxlength="120" style="display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #c9d4e4;border-radius:10px"></label>'
+      + '<label style="display:block;margin:.5rem 0">اسم المدير (الاسم الكامل)<input name="admin" required maxlength="120" style="display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #c9d4e4;border-radius:10px"></label>'
+      + '<label style="display:block;margin:.5rem 0">إيميل المدير — هو اسم الدخول<input name="email" type="email" dir="ltr" required style="display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #c9d4e4;border-radius:10px;text-align:left"></label>'
+      + '<label style="display:block;margin:.5rem 0">كلمة المرور (6 أحرف على الأقل)<input name="pw" type="password" required minlength="6" autocomplete="new-password" style="display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #c9d4e4;border-radius:10px"></label>'
+      + '<label style="display:block;margin:.5rem 0">تأكيد كلمة المرور<input name="pw2" type="password" required minlength="6" autocomplete="new-password" style="display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #c9d4e4;border-radius:10px"></label>'
+      + '<label style="display:block;margin:.5rem 0">رقم الجوال (اختياري)<input name="phone" inputmode="tel" style="display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #c9d4e4;border-radius:10px"></label>'
+      + '<label style="display:block;margin:.5rem 0">الخطة المطلوبة<select name="plan" style="display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #c9d4e4;border-radius:10px">'
+      + '<option value="trial">تجريبية مجانية — تُفعّل فورًا لمدة 30 يومًا</option>'
+      + '<option value="advanced">المتقدمة (30,000 ر.ي شهريًا) — طلب يحتاج موافقة Creative Media</option>'
+      + '</select></label>'
+      + '<p style="font-size:.8rem;opacity:.75;margin:.4rem 0">الخطة المدفوعة لا تُفعّل تلقائيًا: يصل طلب اشتراكك إلى لوحة مزود الخدمة ويُفعّل بعد الموافقة والسداد. قد يطلب Supabase تأكيد البريد قبل أول دخول — إذا وصلك بريد تأكيد، أكّده ثم سجّل الدخول وسيكمل التسجيل تلقائيًا.</p>'
+      + '<p id="ss-reg-msg" role="alert" style="font-size:.85rem;min-height:1.1em;margin:.3rem 0"></p>'
+      + '<div style="display:flex;gap:.5rem;margin-top:.6rem">'
+      + '<button type="submit" style="flex:1;background:#1F5FA8;color:#fff;border:0;border-radius:10px;padding:.65rem;font-weight:700;cursor:pointer">إنشاء الحساب والمدرسة</button>'
+      + '<button type="button" id="ss-reg-cancel" style="background:#eef2f8;color:#16233b;border:0;border-radius:10px;padding:.65rem 1rem;font-weight:700;cursor:pointer">إلغاء</button>'
+      + '</div></form>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function(e){ if(e.target === ov) closeReg(); });
+    document.getElementById('ss-reg-cancel').addEventListener('click', closeReg);
+    ov.querySelector('form').addEventListener('submit', function(e){
+      e.preventDefault();
+      var f = e.target, msg = ov.querySelector('#ss-reg-msg');
+      var school = f.school.value.trim(), admin = f.admin.value.trim(),
+          email = f.email.value.trim().toLowerCase(), pw = f.pw.value, pw2 = f.pw2.value,
+          phone = f.phone.value.trim(), plan = f.plan.value;
+      msg.textContent = '';
+      if(!school || !admin || !email){ msg.textContent = 'املأ اسم المدرسة واسم المدير والإيميل.'; return; }
+      if(pw.length < 6){ msg.textContent = 'كلمة المرور 6 أحرف على الأقل.'; return; }
+      if(pw !== pw2){ msg.textContent = 'كلمتا المرور غير متطابقتين.'; return; }
+      msg.textContent = 'جارٍ إنشاء الحساب…';
+      sb.auth.signUp({email: email, password: pw}).then(function(r){
+        if(r.error){ msg.textContent = '⚠️ تعذّر إنشاء الحساب: ' + r.error.message; return; }
+        var pend = {school: school, admin: admin, email: email, phone: phone, plan: plan};
+        if(r.data && r.data.session){
+          finishRegistration(pend).then(function(ok){
+            if(ok){ closeReg(); status('☁️ تم تسجيل المدرسة — يمكنك الدخول الآن بحساب المدير.'); }
+            else { msg.textContent = '⚠️ تم إنشاء الحساب لكن تعذّر ربط المدرسة — أعد المحاولة بعد تسجيل الدخول.'; }
+          });
+        } else {
+          try{ localStorage.setItem(PEND_KEY, JSON.stringify(pend)); }catch(e){}
+          msg.textContent = '✅ أُنشئ الحساب. إذا وصل بريد تأكيد إلى إيميل المدير، أكّده ثم اضغط «دخول سحابي» وسيكمل تسجيل المدرسة تلقائيًا. (لن نطلب كلمة المرور هنا مجددًا.)';
+        }
+      });
+    });
+  }
+  function closeReg(){ var o = document.getElementById('ss-reg-overlay'); if(o) o.remove(); }
+
+  function finishRegistration(pend){
+    return sb.rpc('register_school', {
+      p_school_name: pend.school,
+      p_admin_name: pend.admin,
+      p_email: pend.email,
+      p_phone: pend.phone || null,
+      p_plan_code: pend.plan || 'trial'
+    }).then(function(res){
+      if(res.error){ console.error(res.error); return false; }
+      try{ localStorage.removeItem(PEND_KEY); }catch(e){}
+      if(res.data){ SCHOOL = res.data; }
+      return true;
+    }).catch(function(e){ console.error(e); return false; });
+  }
+
+  function afterLogin(){
+    sb.auth.getUser().then(function(u){
+      var uid = u && u.data && u.data.user ? u.data.user.id : null;
+      if(!uid) return;
+      sb.from('profiles').select('school_id, role, must_change_password').eq('id', uid).maybeSingle().then(function(pr){
+        var sid = pr && pr.data && pr.data.school_id;
+        if(sid) SCHOOL = sid;
+        var myRole = pr && pr.data ? pr.data.role : null;
+        if(pr && pr.data && pr.data.must_change_password){
+          var npw = prompt('هذه كلمة مرور مؤقتة — اختر كلمة مرور جديدة (8 أحرف على الأقل) قبل المتابعة:');
+          if(npw && npw.length >= 8){
+            sb.auth.updateUser({password: npw}).then(function(){
+              sb.from('profiles').update({must_change_password: false}).eq('id', uid).then(function(){});
+            });
+          } else {
+            status('⚠️ غيّر كلمة المرور المؤقتة من أول دخول — أعد الدخول واختر كلمة جديدة.');
+          }
+        }
+        // إكمال تسجيل ولي أمر إن كان معلّقًا (تأكيد بريد)
+        var pendPar = null;
+        try{ pendPar = JSON.parse(localStorage.getItem('ss-pending-parent') || 'null'); }catch(e){}
+        if(pendPar && myRole !== 'parent'){
+          sb.from('profiles').insert({id: uid, school_id: pendPar.school_id, full_name: pendPar.name, email: pendPar.email, role: 'parent'})
+            .then(function(ins){ if(!ins.error){ try{ localStorage.removeItem('ss-pending-parent'); }catch(e){} } });
+        }
+        var pendRaw = null;
+        try{ pendRaw = localStorage.getItem(PEND_KEY); }catch(e){}
+        if(pendRaw){
+          try{
+            var pend = JSON.parse(pendRaw);
+            finishRegistration(pend).then(function(ok){
+              if(ok) status('☁️ اكتمل تسجيل مدرستك — مرحبًا بك في Smart School.');
+              pull();
+            });
+            return;
+          }catch(e){}
+        }
+        pull();
+      });
+    });
+  }
+
   function push(){
     sb.auth.getSession().then(function(r){
       if(!r.data.session) return;
@@ -3136,19 +3430,18 @@ boot();
   var _save = save;
   save = function(){ _save(); push(); };
   function login(){
-    var em = prompt('بريد الدخول السحابي:');
+    var em = prompt('بريد الدخول السحابي (إيميل المدير أو المستخدم):');
     if(!em) return;
     var pw = prompt('كلمة المرور:');
     if(!pw) return;
     sb.auth.signInWithPassword({email: em, password: pw}).then(function(r){
       if(r.error){ status('⚠️ تعذّر الدخول: ' + r.error.message); return; }
-      pull();
-      status('☁️ تم الدخول — جارٍ تحميل البيانات…');
+      status('☁️ تم الدخول — جارٍ تحميل بيانات مدرستك…');
+      afterLogin();
     });
   }
-  bar.innerHTML = '<button id="ss-cloud-login" style="background:#fff;color:#1F5FA8;border:0;border-radius:8px;padding:.35rem .9rem;font-weight:700;cursor:pointer">دخول سحابي</button><span>وضع السحابة مفعّل</span>';
-  document.getElementById('ss-cloud-login').addEventListener('click', login);
-  sb.auth.getSession().then(function(r){ if(r.data.session){ pull(); status('☁️ متصل بالسحابة'); } });
+  barDefault();
+  sb.auth.getSession().then(function(r){ if(r.data.session){ afterLogin(); status('☁️ متصل بالسحابة'); } });
 })();
 </script>
 </body>

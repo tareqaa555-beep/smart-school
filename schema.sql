@@ -37,7 +37,7 @@ create table if not exists public.subscriptions (
   id uuid primary key default gen_random_uuid(),
   school_id uuid not null references public.schools(id) on delete cascade,
   plan_id uuid not null references public.plans(id),
-  status text not null default 'active' check (status in ('active','expired','suspended','cancelled')),
+  status text not null default 'active' check (status in ('active','expired','suspended','cancelled','pending')),
   starts_at timestamptz not null default now(),
   expires_at timestamptz,
   paid_until timestamptz,
@@ -230,3 +230,171 @@ begin
   update public.subscriptions set status = 'suspended' where school_id = p_school and status = 'active';
   update public.schools set is_active = false where id = p_school;
 end $$;
+
+-- ============================================================
+-- إضافات: تسجيل المدارس + حسابات المستخدمين (آمنة)
+-- ============================================================
+
+-- خطة تجريبية مجانية
+insert into public.plans (code, name, price_monthly, students_limit) values
+  ('trial', 'التجريبية المجانية', 0, 30)
+on conflict (code) do nothing;
+
+-- إصلاح قيد الحالة عند إعادة التشغيل على مشروع موجود
+do $$
+begin
+  alter table public.subscriptions drop constraint if exists subscriptions_status_check;
+  alter table public.subscriptions
+    add constraint subscriptions_status_check
+    check (status in ('active','expired','suspended','cancelled','pending'));
+exception when others then null;
+end $$;
+
+-- أعمدة جديدة
+alter table public.profiles add column if not exists must_change_password boolean not null default false;
+alter table public.profiles add column if not exists student_id uuid references public.students(id) on delete set null;
+alter table public.students add column if not exists student_no text;
+create unique index if not exists uq_students_school_no
+  on public.students (school_id, student_no) where student_no is not null;
+
+-- ============ RPC: تسجيل مدرسة جديدة ============
+-- يتطلب تسجيل دخول (auth.uid()) — يُنشئ المدرسة + ملف المدير + الاشتراك.
+-- الخطة المجانية (trial) تُفعّل فورًا 30 يومًا؛ المدفوعة تصبح طلبًا pending.
+create or replace function public.register_school(
+  p_school_name text, p_admin_name text, p_email text, p_phone text, p_plan_code text
+) returns uuid language plpgsql security definer set search_path = public as $$
+declare
+  v_uid uuid := auth.uid();
+  v_school uuid;
+  v_plan record;
+  v_status text;
+  v_expires timestamptz;
+begin
+  if v_uid is null then raise exception 'يجب تسجيل الدخول أولًا'; end if;
+  if p_school_name is null or btrim(p_school_name) = '' then raise exception 'اسم المدرسة مطلوب'; end if;
+  if p_admin_name is null or btrim(p_admin_name) = '' then raise exception 'اسم المدير مطلوب'; end if;
+  if exists (select 1 from public.profiles where id = v_uid) then
+    raise exception 'هذا الحساب مسجّل مسبقًا في مدرسة';
+  end if;
+  select * into v_plan from public.plans where code = coalesce(nullif(p_plan_code,''), 'trial');
+  if not found then raise exception 'الخطة غير موجودة'; end if;
+
+  insert into public.schools (name, phone, email, is_active)
+  values (btrim(p_school_name), nullif(btrim(coalesce(p_phone,'')),''), p_email, true)
+  returning id into v_school;
+
+  insert into public.profiles (id, school_id, full_name, email, phone, role)
+  values (v_uid, v_school, btrim(p_admin_name), p_email, nullif(btrim(coalesce(p_phone,'')),''), 'admin');
+
+  if v_plan.price_monthly = 0 then
+    v_status := 'active'; v_expires := now() + interval '30 days';
+  else
+    v_status := 'pending'; v_expires := null;
+  end if;
+  insert into public.subscriptions (school_id, plan_id, status, starts_at, expires_at, paid_until)
+  values (v_school, v_plan.id, v_status, now(), v_expires, v_expires);
+
+  insert into public.app_state (school_id, data) values (v_school, '{}'::jsonb)
+  on conflict (school_id) do nothing;
+
+  insert into public.activity_log (school_id, user_id, action, details)
+  values (v_school, v_uid, 'register_school', jsonb_build_object('plan', v_plan.code, 'status', v_status));
+
+  return v_school;
+end $$;
+
+-- ============ RPCs للحسابات والربط ============
+
+-- قائمة المدارس النشطة لشاشة تسجيل ولي الأمر (عام للزوار)
+create or replace function public.list_schools()
+returns table (id uuid, name text) language sql security definer set search_path = public as $$
+  select s.id, s.name from public.schools s where s.is_active order by s.name;
+$$;
+
+-- طلاب مدرسة المستخدم الحالي (لربط ولي الأمر بابنه)
+create or replace function public.my_school_students()
+returns table (id uuid, full_name text, student_no text, class_id uuid)
+language sql security definer set search_path = public as $$
+  select st.id, st.full_name, st.student_no, st.class_id
+  from public.students st
+  join public.profiles p on p.id = auth.uid()
+  where st.school_id = p.school_id and st.is_active
+  order by st.full_name;
+$$;
+
+-- ربط ولي الأمر بطالب في نفس مدرسته (يتحقق من المدرسة داخليًا)
+create or replace function public.link_guardian(p_student_id uuid)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare
+  v_school uuid;
+  v_role text;
+begin
+  select school_id, role into v_school, v_role from public.profiles where id = auth.uid();
+  if v_school is null or v_role <> 'parent' then return false; end if;
+  update public.students set guardian_id = auth.uid()
+   where id = p_student_id and school_id = v_school and is_active;
+  return found;
+end $$;
+
+-- ============ حماية الملفات: لا تصعيد صلاحيات ============
+create or replace function public.protect_profile()
+returns trigger language plpgsql as $$
+declare
+  v_actor_role text;
+begin
+  select role into v_actor_role from public.profiles where id = auth.uid();
+  if TG_OP = 'INSERT' then
+    if NEW.role = 'super_admin' and coalesce(v_actor_role,'') <> 'super_admin' then
+      raise exception 'لا يمكن إنشاء مدير مزود خدمة من هنا';
+    end if;
+  elsif TG_OP = 'UPDATE' then
+    if coalesce(v_actor_role,'') <> 'super_admin' then
+      if NEW.role is distinct from OLD.role then
+        raise exception 'لا يمكن تغيير الدور';
+      end if;
+      if NEW.school_id is distinct from OLD.school_id then
+        raise exception 'لا يمكن تغيير المدرسة';
+      end if;
+    end if;
+  end if;
+  return NEW;
+end $$;
+
+drop trigger if exists trg_protect_profile on public.profiles;
+create trigger trg_protect_profile
+  before insert or update on public.profiles
+  for each row execute function public.protect_profile();
+
+-- مدير المدرسة يدير ملفات مدرسته فقط (ما عدا super_admin)
+drop policy if exists "admins manage school profiles" on public.profiles;
+create policy "admins manage school profiles" on public.profiles
+  for insert with check (
+    exists (select 1 from public.profiles a
+            where a.id = auth.uid() and a.role = 'admin' and a.school_id = school_id)
+    and role <> 'super_admin'
+  );
+drop policy if exists "admins update school profiles" on public.profiles;
+create policy "admins update school profiles" on public.profiles
+  for update using (
+    exists (select 1 from public.profiles a
+            where a.id = auth.uid() and a.role = 'admin' and a.school_id = school_id)
+  ) with check (
+    exists (select 1 from public.profiles a
+            where a.id = auth.uid() and a.role = 'admin' and a.school_id = school_id)
+  );
+drop policy if exists "admins delete school profiles" on public.profiles;
+create policy "admins delete school profiles" on public.profiles
+  for delete using (
+    exists (select 1 from public.profiles a
+            where a.id = auth.uid() and a.role = 'admin' and a.school_id = school_id)
+  );
+
+-- منح التنفيذ
+revoke all on function public.register_school(text,text,text,text,text) from public;
+grant execute on function public.register_school(text,text,text,text,text) to authenticated;
+revoke all on function public.list_schools() from public;
+grant execute on function public.list_schools() to anon, authenticated;
+revoke all on function public.my_school_students() from public;
+grant execute on function public.my_school_students() to authenticated;
+revoke all on function public.link_guardian(uuid) from public;
+grant execute on function public.link_guardian(uuid) to authenticated;
