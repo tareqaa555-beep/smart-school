@@ -11,6 +11,12 @@
 <meta name="hyv-look" content="own">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1F5FA8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 /* Layout: a school office with a navy header band, white cards on a pale blue-grey ground. The logo orange is used for the demo notice, the hero figure and accents, never as small text on white. Light and dark follow the device or the switch. */
 :root{
@@ -297,9 +303,9 @@ h1{padding-inline-start:.65rem;border-inline-start:5px solid var(--gold-hi);bord
 .barrow b{flex:none;min-width:76px;text-align:end;font-variant-numeric:tabular-nums}
 </style>
 <meta name="theme-color" content="#1F5FA8">
+<script src="offline.js"></script>
 <script src="supabase-config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
@@ -546,7 +552,10 @@ function load(){
   if(DB.cfg.subj)SUBJ=DB.cfg.subj;
   nfInit();
 }
-function save(){LS.set(KEY,JSON.stringify(DB));}
+function save(){
+  LS.set(KEY,JSON.stringify(DB));
+  if(window.SS_OFFLINE&&window.SS&&window.SS.configured) window.SS_OFFLINE.queue(DB);
+}
 function login(role,uid){
   ME={role:role,uid:uid};LS.set(SK,JSON.stringify(ME));RT='home';
   var k=role==='parent'?kidsOf(uid)[0]:role==='student'?ST(uid):null;
@@ -872,6 +881,29 @@ function boot(){
 function toast(t){
   var el=$('toast');el.textContent=t;el.className='on';clearTimeout(tt);
   tt=setTimeout(function(){el.className='';},2200);
+}
+var XLSX_PROMISE=null;
+function loadXLSX(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(!XLSX_PROMISE){
+    XLSX_PROMISE=new Promise(function(resolve,reject){
+      var script=document.createElement('script');
+      script.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+      script.async=true;
+      script.onload=function(){ if(window.XLSX) resolve(window.XLSX); else reject(new Error('XLSX')); };
+      script.onerror=function(){ XLSX_PROMISE=null; reject(new Error('XLSX')); };
+      document.head.appendChild(script);
+    });
+  }
+  return XLSX_PROMISE;
+}
+function downloadImportTemplateCSV(head,rows2){
+  var csv='\ufeff'+[head].concat(rows2).map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='smart-school-import-template.csv';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
 }
 
 /* ===== 3-data: demo seed (fake data only, deterministic) ===== */
@@ -2016,13 +2048,12 @@ ACT.imp_file=function(inp){
   rd.onload=function(){
     var done=false;
     if(/\.xlsx?$/.test(name)){
-      if(!(window.XLSX)){toast('مكتبة Excel لم تُحمّل — تأكد من الاتصال أو احفظ الملف CSV.');return;}
-      try{
-        var wb=XLSX.read(new Uint8Array(rd.result),{type:'array'});
+      loadXLSX().then(function(X){
+        var wb=X.read(new Uint8Array(rd.result),{type:'array'});
         var ws=wb.Sheets[wb.SheetNames[0]];
-        var grid=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+        var grid=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
         if(impFromGrid(grid)){ UI.imp.fname=file.name; toast('تمت قراءة '+UI.imp.rows.length+' صفًا — راجع الربط قبل التنفيذ.'); render(); }
-      }catch(e){ toast('تعذّر قراءة ملف Excel.'); }
+      }).catch(function(){ toast('تعذّر تحميل مكتبة Excel — تأكد من الاتصال أو احفظ الملف CSV.'); });
       return;
     }
     var text=String(rd.result||'');
@@ -2038,16 +2069,19 @@ ACT.imp_map=function(el){ var fs=el.form.querySelectorAll('select'); UI.imp.map=
 ACT.imp_tpl=function(){
   var head=['اسم الطالب','الفصل','ولي الأمر','الهاتف','رقم الطالب','المبلغ','التاريخ','البيان'];
   var rows2=[['طالب تجريبي','الرابع أ','حسين الحميري','712345678','1001','50000','2026-12-01','قسط أول'],['طالب تجريبي 2','الخامس أ','عبدالله الصنعاني','712345679','1002','55000','2026-12-01','قسط أول']];
-  if(window.XLSX&&XLSX.utils){
-    var ws=XLSX.utils.aoa_to_sheet([head].concat(rows2));
-    var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'استيراد');
-    XLSX.writeFile(wb,'smart-school-import-template.xlsx');
-  }else{
-    var csv='\ufeff'+[head].concat(rows2).map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
-    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='smart-school-import-template.csv';
-    document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
-  }
-  toast('نُزّل قالب الاستيراد');
+  loadXLSX().then(function(X){
+    if(X&&X.utils){
+      var ws=X.utils.aoa_to_sheet([head].concat(rows2));
+      var wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'استيراد');
+      X.writeFile(wb,'smart-school-import-template.xlsx');
+    }else{
+      downloadImportTemplateCSV(head,rows2);
+    }
+    toast('نُزّل قالب الاستيراد');
+  }).catch(function(){
+    downloadImportTemplateCSV(head,rows2);
+    toast('نُزّل قالب الاستيراد CSV — تعذّر تحميل Excel');
+  });
 };
 function impFindStudent(name,sno,phone,cls){
   var s,i;
@@ -4038,9 +4072,9 @@ ACT.gdelok=function(el){
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(reg){if(reg.sync)reg.sync.register('smart-school-sync').catch(function(){});}).catch(function(){});});}</script>
 
-<script>
+<script defer>
 /* ===== Smart School: وضع السحابة (Supabase) — اختياري =====
    بدون SUPABASE_URL/ANON_KEY حقيقيين يبقى التطبيق تجريبيًا محليًا كما هو.
    مع الإعداد: تسجيل دخول حقيقي + مزامنة لقطة الحالة إلى جدول app_state. */
@@ -4529,14 +4563,22 @@ boot();
     });
   }
 
-  function push(){
-    sb.auth.getSession().then(function(r){
-      if(!r.data.session) return;
-      sb.from('app_state').upsert({school_id: SCHOOL, data: DB, updated_at: new Date().toISOString()})
-        .then(function(){ status('☁️ متصل بالسحابة — البيانات محفوظة'); });
-    });
+  function pushSnapshot(snapshot){
+    if(!snapshot) return Promise.resolve({ok:false,error:'لا توجد بيانات للمزامنة'});
+    return sb.auth.getSession().then(function(r){
+      if(!r.data.session) return {ok:false,error:'لا توجد جلسة سحابية'};
+      return sb.from('app_state').upsert({school_id: SCHOOL, data: snapshot, updated_at: new Date().toISOString()}).then(function(res){
+        if(res.error) return {ok:false,error:res.error.message};
+        return {ok:true};
+      });
+    }).catch(function(e){ return {ok:false,error:String(e&&e.message||e)}; });
   }
+  if(window.SS_OFFLINE) window.SS_OFFLINE.setExecutor(pushSnapshot);
   function pull(){
+    if(window.SS_OFFLINE&&window.SS_OFFLINE.hasPending()){
+      status('توجد تغييرات محلية بانتظار الرفع — لن تُستبدل ببيانات السحابة');
+      return;
+    }
     sb.auth.getSession().then(function(r){
       if(!r.data.session) return;
       sb.from('app_state').select('data').eq('school_id', SCHOOL).maybeSingle().then(function(res){
@@ -4544,8 +4586,7 @@ boot();
       });
     });
   }
-  var _save = save;
-  save = function(){ _save(); push(); };
+  /* كل حفظ محلي يمر عبر save() الرئيسي ويُدرج في قائمة IndexedDB من SS_OFFLINE. */
   function login(){
     var ph = prompt('رقم الهاتف — اسم الدخول (مثل 7xxxxxxxx):');
     if(!ph) return;
@@ -4554,7 +4595,12 @@ boot();
     loginPhone(ph, pw);
   }
   barDefault();
-  sb.auth.getSession().then(function(r){ if(r.data.session){ afterLogin(); status('☁️ متصل بالسحابة'); } });
+  sb.auth.getSession().then(function(r){
+    if(!r.data.session) return;
+    var startCloud=function(){ afterLogin(); status('☁️ متصل بالسحابة'); };
+    if(window.SS_OFFLINE) window.SS_OFFLINE.syncNow().then(function(){ startCloud(); });
+    else startCloud();
+  });
 })();
 </script>
 </body>
