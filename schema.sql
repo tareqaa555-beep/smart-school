@@ -2,6 +2,7 @@
 -- شغّل هذا الملف كاملًا في: Supabase ← SQL Editor ← New query ← Run
 -- ملاحظة: هذا مشروع منفصل عن مشروع عون — لا تستخدم مفاتيح مشروع آخر.
 -- تحديث: ترقية المستخدمين والصلاحيات الدقيقة — أعد تشغيل الملف كاملًا (الأوامر آمنة التكرار).
+-- تحديث 2: وكيل المدرسة (vice_principal) ومشرف الفصل (class_supervisor) + حماية الرتبة.
 
 -- ============ الجداول ============
 
@@ -283,6 +284,10 @@ alter table public.profiles add column if not exists approval_status text not nu
   check (approval_status in ('active','pending','rejected'));
 alter table public.profiles add column if not exists requested_student_no text;
 alter table public.profiles add column if not exists permissions jsonb not null default '[]'::jsonb;
+-- توسيع قائمة الأدوار: وكيل المدرسة + مشرف الفصل (يُبقي manager كمرادف قديم للوكيل)
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check
+  check (role in ('super_admin','admin','manager','vice_principal','class_supervisor','teacher','parent','student'));
 create index if not exists idx_profiles_school_approval
   on public.profiles (school_id, approval_status);
 alter table public.students add column if not exists student_no text;
@@ -374,9 +379,18 @@ returns trigger language plpgsql as $$
 declare
   v_actor_role text;
   v_actor_school uuid;
+  v_actor_perms jsonb;
+  v_actor_rank int;
+  v_old_rank int;
+  v_new_rank int;
+  v_can_promote boolean;
 begin
-  select role, school_id into v_actor_role, v_actor_school
+  select role, school_id, permissions into v_actor_role, v_actor_school, v_actor_perms
     from public.profiles where id = auth.uid();
+  v_actor_rank := case coalesce(v_actor_role,'')
+    when 'super_admin' then 5 when 'admin' then 4
+    when 'vice_principal' then 3 when 'manager' then 3
+    when 'class_supervisor' then 2 else 1 end;
   if TG_OP = 'INSERT' then
     if NEW.role = 'super_admin' and coalesce(v_actor_role,'') <> 'super_admin' then
       raise exception 'لا يمكن إنشاء مدير مزود خدمة من هنا';
@@ -386,34 +400,40 @@ begin
       if NEW.school_id is distinct from OLD.school_id then
         raise exception 'لا يمكن تغيير المدرسة';
       end if;
+      v_old_rank := case OLD.role when 'super_admin' then 5 when 'admin' then 4
+        when 'vice_principal' then 3 when 'manager' then 3
+        when 'class_supervisor' then 2 else 1 end;
+      v_new_rank := case NEW.role when 'super_admin' then 5 when 'admin' then 4
+        when 'vice_principal' then 3 when 'manager' then 3
+        when 'class_supervisor' then 2 else 1 end;
+      -- إدارة المستخدمين: المدير دائمًا، أو من مُنحت له صلاحية users.manage
+      v_can_promote := (v_actor_role = 'admin')
+        or (coalesce(v_actor_perms,'[]'::jsonb) ? 'users.manage');
       if NEW.role is distinct from OLD.role then
-        -- الترقية/التخفيض: مدير أو مشرف مدرسة فقط، داخل مدرسته، لا يغيّر دوره هو نفسه، ولا super_admin
-        if coalesce(v_actor_role,'') not in ('admin','manager')
+        -- لا دور فوق رتبة الفاعل، ولا تعديل من هم برتبته أو فوقه، ولا super_admin
+        if not v_can_promote
            or v_actor_school is null or v_actor_school <> OLD.school_id
            or auth.uid() = OLD.id
-           or NEW.role not in ('manager','teacher','parent','student')
-           or OLD.role = 'super_admin' then
-          raise exception 'لا يمكن تغيير الدور';
-        end if;
-        -- المشرف لا يمكنه تعيين مشرفين
-        if v_actor_role = 'manager' and NEW.role = 'manager' then
-          raise exception 'المشرف لا يمكنه تعيين مشرفين — فقط المدير';
+           or NEW.role not in ('vice_principal','class_supervisor','manager','teacher','parent','student')
+           or OLD.role = 'super_admin'
+           or v_new_rank >= v_actor_rank
+           or v_old_rank >= v_actor_rank then
+          raise exception 'لا يمكن تغيير الدور — الترقية تتم من إدارة المدرسة فقط وبما لا يتجاوز رتبة الفاعل';
         end if;
       end if;
       if NEW.permissions is distinct from OLD.permissions then
-        if coalesce(v_actor_role,'') not in ('admin','manager')
+        if not v_can_promote
            or v_actor_school is null or v_actor_school <> OLD.school_id
            or auth.uid() = OLD.id
-           or OLD.role = 'super_admin' then
+           or OLD.role = 'super_admin'
+           or v_old_rank >= v_actor_rank then
           raise exception 'لا يمكن تغيير الصلاحيات';
         end if;
       end if;
-      if NEW.approval_status is distinct from OLD.approval_status
-         and coalesce(v_actor_role,'') not in ('admin','manager') then
+      if NEW.approval_status is distinct from OLD.approval_status and not v_can_promote then
         raise exception 'لا يمكن تغيير حالة الموافقة إلا من إدارة المدرسة';
       end if;
-      if NEW.is_active is distinct from OLD.is_active
-         and coalesce(v_actor_role,'') not in ('admin','manager') then
+      if NEW.is_active is distinct from OLD.is_active and not v_can_promote then
         raise exception 'لا يمكن تغيير حالة الحساب إلا من إدارة المدرسة';
       end if;
     end if;
@@ -504,11 +524,13 @@ declare
   v_school uuid;
   v_role text;
   v_ok boolean;
+  v_perms jsonb;
 begin
-  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active'
-    into v_school, v_role, v_ok
+  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active', p.permissions
+    into v_school, v_role, v_ok, v_perms
     from public.profiles p where p.id = auth.uid();
-  if v_school is null or not coalesce(v_ok, false) or v_role not in ('admin','manager') then
+  if v_school is null or not coalesce(v_ok, false)
+     or not (v_role = 'admin' or (coalesce(v_perms,'[]'::jsonb) ? 'users.manage')) then
     return;
   end if;
   return query
@@ -525,13 +547,15 @@ declare
   v_school uuid;
   v_role text;
   v_ok boolean;
+  v_perms jsonb;
   v_target record;
   v_student uuid;
 begin
-  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active'
-    into v_school, v_role, v_ok
+  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active', p.permissions
+    into v_school, v_role, v_ok, v_perms
     from public.profiles p where p.id = auth.uid();
-  if v_school is null or not coalesce(v_ok, false) or v_role not in ('admin','manager') then
+  if v_school is null or not coalesce(v_ok, false)
+     or not (v_role = 'admin' or (coalesce(v_perms,'[]'::jsonb) ? 'users.manage')) then
     raise exception 'صلاحية غير كافية';
   end if;
 
@@ -590,11 +614,13 @@ declare
   v_school uuid;
   v_role text;
   v_ok boolean;
+  v_perms jsonb;
 begin
-  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active'
-    into v_school, v_role, v_ok
+  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active', p.permissions
+    into v_school, v_role, v_ok, v_perms
     from public.profiles p where p.id = auth.uid();
-  if v_school is null or not coalesce(v_ok, false) or v_role not in ('admin','manager') then
+  if v_school is null or not coalesce(v_ok, false)
+     or not (v_role = 'admin' or (coalesce(v_perms,'[]'::jsonb) ? 'users.manage')) then
     return;
   end if;
   return query
@@ -611,22 +637,33 @@ declare
   v_school uuid;
   v_role text;
   v_ok boolean;
+  v_perms_actor jsonb;
   v_target record;
   v_perms jsonb := coalesce(p_permissions, '[]'::jsonb);
   v_perm text;
   v_defaults text[];
+  v_actor_rank int;
+  v_new_rank int;
+  v_old_rank int;
 begin
-  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active'
-    into v_school, v_role, v_ok
+  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active', p.permissions
+    into v_school, v_role, v_ok, v_perms_actor
     from public.profiles p where p.id = auth.uid();
-  if v_school is null or not coalesce(v_ok, false) or v_role not in ('admin','manager') then
-    raise exception 'صلاحية غير كافية';
+  if v_school is null or not coalesce(v_ok, false)
+     or not (v_role = 'admin' or (coalesce(v_perms_actor,'[]'::jsonb) ? 'users.manage')) then
+    raise exception 'صلاحية غير كافية — الترقية تتطلب صلاحية إدارة المستخدمين';
   end if;
-  if p_role not in ('manager','teacher','parent','student') then
-    raise exception 'الدور غير مسموح — لا يمكن تعيين مدير مزود خدمة من هنا';
+  if p_role not in ('vice_principal','class_supervisor','teacher','parent','student') then
+    raise exception 'الدور غير مسموح — لا يمكن تعيين مدير مزود خدمة أو admin جديد من هنا';
   end if;
   if p_user_id = auth.uid() then
     raise exception 'لا يمكنك تغيير دورك بنفسك';
+  end if;
+  v_actor_rank := case v_role when 'super_admin' then 5 when 'admin' then 4
+    when 'vice_principal' then 3 when 'manager' then 3 when 'class_supervisor' then 2 else 1 end;
+  v_new_rank := case p_role when 'vice_principal' then 3 when 'class_supervisor' then 2 else 1 end;
+  if v_new_rank >= v_actor_rank then
+    raise exception 'لا يمكنك تعيين دور بدرجة أعلى من درجتك أو مساوٍ لها';
   end if;
   select * into v_target from public.profiles
    where id = p_user_id and school_id = v_school;
@@ -634,13 +671,10 @@ begin
   if v_target.role = 'super_admin' then
     raise exception 'لا يمكن تعديل مدير مزود الخدمة';
   end if;
-  if v_role = 'manager' then
-    if v_target.role not in ('teacher','parent','student') then
-      raise exception 'المشرف لا يمكنه تعديل مشرفين أو مديرين';
-    end if;
-    if p_role = 'manager' then
-      raise exception 'المشرف لا يمكنه تعيين مشرفين — فقط المدير';
-    end if;
+  v_old_rank := case v_target.role when 'super_admin' then 5 when 'admin' then 4
+    when 'vice_principal' then 3 when 'manager' then 3 when 'class_supervisor' then 2 else 1 end;
+  if v_old_rank >= v_actor_rank then
+    raise exception 'لا يمكنك تعديل مستخدم بدرجة أعلى من درجتك أو مساوٍ لها';
   end if;
   -- لا تخفيض دور آخر مدير
   if v_target.role = 'admin' and p_role <> 'admin' then
@@ -650,22 +684,30 @@ begin
       raise exception 'لا يمكن تخفيض دور آخر مدير في المدرسة';
     end if;
   end if;
-  -- صلاحيات افتراضية للدور إن لم تُمرر قائمة
+  -- لا تخفيض دور آخر وكيل دون بديل
+  if v_target.role in ('vice_principal','manager') and v_new_rank < 3 then
+    if (select count(*) from public.profiles
+         where school_id = v_school and role in ('admin','vice_principal','manager') and is_active
+           and coalesce(approval_status,'active') = 'active' and id <> p_user_id) < 1 then
+      raise exception 'لا يمكن تخفيض دور آخر وكيل في المدرسة';
+    end if;
+  end if;
+  -- افتراضي الدور إن لم تُمرر قائمة صلاحيات
   if v_perms is null or v_perms = '[]'::jsonb then
     v_defaults := case p_role
-      when 'manager' then array['students.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view']
+      when 'vice_principal' then array['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view']
+      when 'class_supervisor' then array['students.manage','teachers.manage','attendance.manage']
       when 'teacher' then array['attendance.manage','grades.manage','hw.manage']
       else array[]::text[] end;
     v_perms := to_jsonb(v_defaults);
   end if;
-  -- التحقق من مفاتيح الصلاحيات
   if jsonb_typeof(v_perms) <> 'array' then raise exception 'قائمة الصلاحيات غير صحيحة'; end if;
   for v_perm in select jsonb_array_elements_text(v_perms) loop
-    if v_perm not in ('students.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','users.manage','settings.manage') then
+    if v_perm not in ('classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','users.manage','settings.manage') then
       raise exception 'صلاحية غير معروفة';
     end if;
-    if v_role = 'manager' and v_perm in ('users.manage','settings.manage') then
-      raise exception 'المشرف لا يمكنه منح هذه الصلاحية';
+    if v_role <> 'admin' and v_perm in ('users.manage','settings.manage') then
+      raise exception 'فقط المدير يمكنه منح هذه الصلاحية';
     end if;
   end loop;
   select coalesce(jsonb_agg(distinct x), '[]'::jsonb) into v_perms
@@ -683,35 +725,43 @@ declare
   v_school uuid;
   v_role text;
   v_ok boolean;
+  v_perms_actor jsonb;
   v_target record;
   v_perms jsonb := coalesce(p_permissions, '[]'::jsonb);
   v_perm text;
+  v_actor_rank int;
+  v_old_rank int;
 begin
-  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active'
-    into v_school, v_role, v_ok
+  select p.school_id, p.role, p.is_active and coalesce(p.approval_status,'active') = 'active', p.permissions
+    into v_school, v_role, v_ok, v_perms_actor
     from public.profiles p where p.id = auth.uid();
-  if v_school is null or not coalesce(v_ok, false) or v_role not in ('admin','manager') then
-    raise exception 'صلاحية غير كافية';
+  if v_school is null or not coalesce(v_ok, false)
+     or not (v_role = 'admin' or (coalesce(v_perms_actor,'[]'::jsonb) ? 'users.manage')) then
+    raise exception 'صلاحية غير كافية — إدارة الصلاحيات تتطلب صلاحية إدارة المستخدمين';
   end if;
   if p_user_id = auth.uid() then
     raise exception 'لا يمكنك تغيير صلاحياتك بنفسك';
   end if;
+  v_actor_rank := case v_role when 'super_admin' then 5 when 'admin' then 4
+    when 'vice_principal' then 3 when 'manager' then 3 when 'class_supervisor' then 2 else 1 end;
   select * into v_target from public.profiles
    where id = p_user_id and school_id = v_school;
   if not found then raise exception 'المستخدم غير موجود في مدرستك'; end if;
   if v_target.role = 'super_admin' then
     raise exception 'لا يمكن تعديل مدير مزود الخدمة';
   end if;
-  if v_role = 'manager' and v_target.role not in ('teacher','parent','student') then
-    raise exception 'المشرف لا يمكنه تعديل مشرفين أو مديرين';
+  v_old_rank := case v_target.role when 'super_admin' then 5 when 'admin' then 4
+    when 'vice_principal' then 3 when 'manager' then 3 when 'class_supervisor' then 2 else 1 end;
+  if v_old_rank >= v_actor_rank then
+    raise exception 'لا يمكنك تعديل مستخدم بدرجة أعلى من درجتك أو مساوٍ لها';
   end if;
   if jsonb_typeof(v_perms) <> 'array' then raise exception 'قائمة الصلاحيات غير صحيحة'; end if;
   for v_perm in select jsonb_array_elements_text(v_perms) loop
-    if v_perm not in ('students.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','users.manage','settings.manage') then
+    if v_perm not in ('classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','users.manage','settings.manage') then
       raise exception 'صلاحية غير معروفة';
     end if;
-    if v_role = 'manager' and v_perm in ('users.manage','settings.manage') then
-      raise exception 'المشرف لا يمكنه منح هذه الصلاحية';
+    if v_role <> 'admin' and v_perm in ('users.manage','settings.manage') then
+      raise exception 'فقط المدير يمكنه منح هذه الصلاحية';
     end if;
   end loop;
   select coalesce(jsonb_agg(distinct x), '[]'::jsonb) into v_perms
