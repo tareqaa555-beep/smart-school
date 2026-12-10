@@ -10,13 +10,15 @@
 <meta name="hyv-layout" content="wide">
 <meta name="hyv-look" content="own">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#1F5FA8">
+<meta name="theme-color" content="#0B3D91">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 /* Layout: a school office with a navy header band, white cards on a pale blue-grey ground. The logo orange is used for the demo notice, the hero figure and accents, never as small text on white. Light and dark follow the device or the switch. */
 :root{
@@ -53,7 +55,7 @@ p{margin:.3rem 0}
 .brand b{display:block;font-size:1.05rem;line-height:1.2}
 .brand small{display:block;color:inherit;opacity:.85;font-size:.82rem}
 /* School logo: a white badge keeps the artwork readable in light and dark */
-.logo-badge{flex:none;display:grid;place-items:center;background:#FFFFFF;border-radius:12px;padding:3px;box-shadow:0 0 0 1px rgba(42,18,18,.12)}
+.logo-badge{flex:none;display:grid;place-items:center;background:#000000;border-radius:12px;padding:3px;box-shadow:0 0 0 1px rgba(42,18,18,.12)}
 .logo-badge img{display:block;width:100%;height:auto}
 .logo-badge.sm{width:54px;height:54px}
 .logo-badge.sm img{height:100%;object-fit:contain}
@@ -164,12 +166,12 @@ textarea.in{min-height:96px;resize:vertical}
 .bnr-dots button::before{content:'';position:absolute;left:8px;top:8px;width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.5);transition:width .3s,background .3s}
 .bnr-dots button.on::before{background:#fff;width:20px}
 .bnr-dots button:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:99px}
-#splash{position:fixed;inset:0;z-index:2000;background:#fff;display:grid;place-items:center;transition:opacity .35s ease;cursor:pointer}
-#splash.dk{background:#1C0E0E}
+#splash{position:fixed;inset:0;z-index:2000;background:#000000;display:grid;place-items:center;transition:opacity .35s ease;cursor:pointer}
+#splash.dk{background:#000000}
 #splash.out{opacity:0;pointer-events:none}
-.sp-wrap{position:relative;width:min(72vw,300px);aspect-ratio:517/408}
+.sp-wrap{position:relative;width:min(72vw,300px);aspect-ratio:600/624}
 .sp-logo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;animation:spIn .7s cubic-bezier(.2,.7,.2,1) both}
-#splash.dk .sp-logo{background:#fff;border-radius:18px;padding:10px;box-sizing:border-box}
+#splash.dk .sp-logo{border-radius:18px;box-sizing:border-box}
 .sp-glow{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .sp-glow path{fill:none;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;opacity:0;animation:spDraw 1.05s .35s cubic-bezier(.4,0,.2,1) forwards,spFade .5s 1.5s forwards}
 .sp-glow .gl{stroke:#7A8B3D;stroke-width:14;filter:url(#spBlur)}
@@ -293,7 +295,7 @@ h1{padding-inline-start:.65rem;border-inline-start:5px solid var(--gold-hi);bord
 </style>
 <style>
 /* Smart School: blue + olive identity */
-.sp-logo svg,.logo-badge svg{width:100%;height:100%;display:block}
+.sp-logo svg,.logo-badge svg,.sp-logo img,.logo-badge img{width:100%;height:100%;display:block;object-fit:contain}
 :root[data-brand="bb"]{--brand:#1F5FA8;--gold:#2F80ED;--gold-hi:#5FA0DC;--on-gold:#FFFFFF;--grad-brand:linear-gradient(135deg,#1B4F8A,#2F80ED);--grad-gold:linear-gradient(135deg,#2F80ED,#7FB3E0)}
 :root[data-brand="oo"]{--brand:#5C6E24;--gold:#39450F;--gold-hi:#9DB34F;--on-gold:#FFFFFF;--grad-brand:linear-gradient(135deg,#46551C,#7A8B3D);--grad-gold:linear-gradient(135deg,#39450F,#7A8B3D)}
 .sub-card{background:linear-gradient(135deg,var(--soft),var(--surface));border:1.5px solid var(--gold)}
@@ -302,7 +304,7 @@ h1{padding-inline-start:.65rem;border-inline-start:5px solid var(--gold-hi);bord
 .barrow .bar{flex:1}
 .barrow b{flex:none;min-width:76px;text-align:end;font-variant-numeric:tabular-nums}
 </style>
-<meta name="theme-color" content="#1F5FA8">
+<meta name="theme-color" content="#0B3D91">
 <script src="offline.js"></script>
 <script src="supabase-config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -394,8 +396,8 @@ var ICON={
   up:'M12 19V5M5 12l7-7 7 7'
 };
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[n]+'"/></svg>';}
-var LOGO_SVG='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7 L58 19 L32 31 L6 19 Z" fill="#1F5FA8"/><path d="M20 25 V40 C25 37 29 37.5 32 40 C35 37.5 39 37 44 40 V25 L32 31 Z" fill="#2F80ED"/><path d="M51 21 V37" stroke="#7A8B3D" stroke-width="3" stroke-linecap="round"/><circle cx="51" cy="40" r="3" fill="#7A8B3D"/><path d="M10 45 C18 42 26 42.5 32 46 C38 42.5 46 42 54 45 V55 C46 52 38 52.5 32 56 C26 52.5 18 52 10 55 Z" fill="#7A8B3D"/><path d="M32 46 V56" stroke="#4A5A12" stroke-width="2" stroke-linecap="round"/></svg>';
-function LOGO_SVG_ICON(){return 'data:image/svg+xml;utf8,'+encodeURIComponent(LOGO_SVG);}
+var LOGO_SVG='<img src="logo.png" alt="Smart School">';
+function LOGO_SVG_ICON(){return 'logo.png';}
 function idn(){return (DB&&DB.cfg)?(DB.cfg.identity||{}):{};}
 function isCm(){return !!(ME&&ME.role==='cm');}
 function canSeeIdentity(){return !!(ME&&ME.role&&ME.role!=='cm'&&SCR[ME.role]);}

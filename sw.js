@@ -1,6 +1,6 @@
 'use strict';
 /* Smart School — Offline-first PWA service worker */
-var VERSION = 'smart-school-v3';
+var VERSION = 'smart-school-v4';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var CORE = [
@@ -10,6 +10,9 @@ var CORE = [
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
+  './logo.png',
+  './favicon.png',
+  './favicon.ico',
   './offline.js',
   './supabase-config.js'
 ];

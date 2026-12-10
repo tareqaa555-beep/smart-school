@@ -4,6 +4,10 @@
 
 افتحها: https://tareqaa555-beep.github.io/smart-school/
 
+## الهوية البصرية
+
+- شعار التطبيق: `logo.png` (600×624، خلفية سوداء) يظهر في صفحة الدخول والهيدر وشاشة البداية، وأيقونة التطبيق: `icon-192.png` و`icon-512.png` و`apple-touch-icon.png` و`favicon.ico`/`favicon.png` (مشتقة من `logo-sm.png`/`icon` المعتمدة)، ولون الواجهة `theme_color` هو أزرق الشعار #0B3D91. ألوان التطبيق نفسها (أزرق + زيتوني) لم تتغير.
+
 ## الوضع السحابي (Supabase + Vercel)
 
 انشر على Vercel من هذا المستودع، وأضف متغيري البيئة SUPABASE_URL و SUPABASE_ANON_KEY في Vercel. بدون قيم حقيقية يعمل التطبيق تجريبيًا محليًا. لتشغيل قاعدة البيانات: أنشئ مشروع Supabase جديدًا باسم smart-school وشغّل schema.sql في SQL Editor.
