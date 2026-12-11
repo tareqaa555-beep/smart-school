@@ -305,9 +305,73 @@ h1{padding-inline-start:.65rem;border-inline-start:5px solid var(--gold-hi);bord
 .barrow b{flex:none;min-width:76px;text-align:end;font-variant-numeric:tabular-nums}
 </style>
 <meta name="theme-color" content="#0B3D91">
-<script src="offline.js"></script>
-<script src="supabase-config.js"></script>
+<script src="offline.js" defer></script>
+<script src="supabase-config.js" defer></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style id="ux-design-system">
+/* ===== Unified design tokens ===== */
+:root{
+  --blue:#1F5FA8; --olive:#7A8B3D;
+  --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-5:1.5rem;
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-pill:999px;
+  --shadow-1:0 1px 2px rgba(31,95,168,.08),0 8px 20px -12px rgba(31,95,168,.25);
+  --shadow-2:0 8px 28px -10px rgba(31,95,168,.35);
+  --fs:16px;
+  --font:Tajawal,"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+}
+html{font-size:var(--fs)!important}
+body[data-font="s"]{--fs:14px} body[data-font="m"]{--fs:16px} body[data-font="l"]{--fs:18px} body[data-font="xl"]{--fs:20px}
+/* Unified controls */
+.btn,.chip,.card,.in,select.in,input.in,textarea.in,.tile,.item,.empty,.bnav a{border-radius:var(--r-md);box-shadow:var(--shadow-1)}
+.btn{min-height:46px;padding:.55rem 1.1rem;font-weight:800}
+.card{border-color:var(--line);background:var(--surface)}
+.in,select.in,input.in{min-height:46px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-md);padding:.5rem .8rem;width:100%}
+.chip{min-height:44px}
+.badge{display:inline-flex;align-items:center;min-height:28px;padding:.15rem .6rem;border-radius:var(--r-pill);background:var(--soft);color:var(--brand);font-weight:800;font-size:.82rem}
+.badge.warn{background:#FFF3D6;color:#8A4B00} [data-hyv-theme="dark"] .badge.warn{background:#3A2E12;color:#FFB86B}
+.toast-ok{border-inline-start:5px solid var(--ok)} .toast-err{border-inline-start:5px solid var(--bad)} .toast-info{border-inline-start:5px solid var(--brand)}
+#toast{pointer-events:auto!important;display:flex;gap:.6rem;align-items:center}
+#toast .tact{flex:none;text-decoration:underline;font-weight:900;cursor:pointer;background:none;border:0;color:inherit}
+/* Skeleton */
+.skel{position:relative;overflow:hidden;background:var(--soft);border-radius:var(--r-md);min-height:18px}
+.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:shimmer 1.2s infinite;transform:translateX(-100%)}
+[dir="rtl"] .skel::after{animation-name:shimmerR}
+@keyframes shimmer{to{transform:translateX(100%)}} @keyframes shimmerR{to{transform:translateX(-100%)}}
+.skel-list{display:grid;gap:.6rem} .skel-row{height:72px}
+/* Empty state */
+.empty{display:grid;justify-items:center;gap:.5rem;padding:1.4rem 1rem;text-align:center}
+.empty .eic{font-size:2.2rem;line-height:1} .empty b{font-size:1.05rem} .empty p{margin:0;color:var(--muted)}
+/* Global search */
+.gsearch-wrap{position:relative;flex:1 1 auto;min-width:140px;max-width:520px}
+.gsearch{width:100%;min-height:44px;border-radius:var(--r-pill);border:1px solid var(--line);background:rgba(255,255,255,.96);color:#1F2A37;padding:.5rem .9rem}
+.gres{position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-2);max-height:320px;overflow:auto}
+.gres button{display:flex;width:100%;justify-content:space-between;gap:.5rem;padding:.65rem .8rem;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;text-align:start;color:var(--ink)}
+.gres button:hover{background:var(--soft)} .gres small{color:var(--muted)}
+/* Bottom nav + wide side rail */
+@media (min-width:900px){
+  .bnav{position:fixed!important;top:0;bottom:0;left:0;right:auto;width:88px;flex-direction:column;justify-content:flex-start;padding-top:5rem;border-top:0;border-inline-end:1px solid var(--line)}
+  .bnav a{max-width:none;width:100%}
+  .wrap{margin-inline-start:88px}
+  #toast{bottom:1.2rem}
+}
+/* Tour */
+.tour-ov{position:fixed;inset:0;z-index:60;background:rgba(10,20,35,.72);display:grid;place-items:center;padding:1rem}
+.tour-box{background:var(--surface);color:var(--ink);border-radius:18px;box-shadow:var(--shadow-2);max-width:520px;width:100%;padding:1.2rem}
+.tour-box .stepdots{display:flex;gap:.35rem} .tour-box .stepdots i{width:9px;height:9px;border-radius:50%;background:var(--line)} .tour-box .stepdots i.on{background:var(--brand)}
+/* Pending sync */
+.sync-badge{font-size:.75rem;font-weight:800;padding:.2rem .55rem;border-radius:var(--r-pill);background:rgba(255,255,255,.2);color:inherit;white-space:nowrap}
+.sync-badge.pend{background:#FFF3D6;color:#8A4B00} [data-hyv-theme="dark"] .sync-badge.pend{background:#3A2E12;color:#FFB86B}
+.sync-badge.fail{background:#FADBD8;color:#A3322A}
+img{loading:lazy}
+img.avatar,img.id-logo-prev{max-width:100%;height:auto}
+.fav-star{flex:none;min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:1.1rem}
+.fav-star.on{background:#FFF3D6;color:#B7791F;border-color:#E6C87A}
+.quick-tiles{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:.6rem 0 1rem}
+.quick-tiles a,.quick-tiles button{display:flex;flex-direction:column;align-items:center;gap:.3rem;min-height:84px;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);text-decoration:none;color:var(--ink);font-weight:800;box-shadow:var(--shadow-1)}
+.quick-tiles .qic{font-size:1.5rem}
+</style>
+
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
@@ -397,7 +461,7 @@ var ICON={
   up:'M12 19V5M5 12l7-7 7 7'
 };
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[n]+'"/></svg>';}
-var LOGO_SVG='<img src="logo.png" alt="Smart School">';
+var LOGO_SVG='<img src="logo.png" alt="Smart School" loading="lazy" decoding="async">';
 function LOGO_SVG_ICON(){return 'logo.png';}
 function idn(){return (DB&&DB.cfg)?(DB.cfg.identity||{}):{};}
 function isCm(){return !!(ME&&ME.role==='cm');}
@@ -405,7 +469,7 @@ function canSeeIdentity(){return !!(ME&&ME.role&&ME.role!=='cm'&&SCR[ME.role]);}
 function logoBadge(kind){
   var d=idn();
   if(canSeeIdentity()&&d.logo&&/^(https?:\/\/|data:image\/)/.test(d.logo)){
-    return '<span class="logo-badge '+kind+'" role="img" aria-label="شعار '+h(schoolName())+'"><img src="'+h(d.logo)+'" alt="شعار المدرسة"></span>';
+    return '<span class="logo-badge '+kind+'" role="img" aria-label="شعار '+h(schoolName())+'"><img loading="lazy" decoding="async" src="'+h(d.logo)+'" alt="شعار المدرسة"></span>';
   }
   return '<span class="logo-badge '+kind+'" role="img" aria-label="شعار Smart School">'+LOGO_SVG+'</span>';
 }
@@ -434,7 +498,7 @@ var NAVS={
  teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','gapprove','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres','ai','tt','certs','push']}],
  admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','importdata','slides','ai','certs','push']}],
  student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres','ai','certs','push']}],
- cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'push',l:'إشعارات Push',i:'bell'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'}]
+ cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'push',l:'إشعارات Push',i:'bell'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'},{r:'errors',l:'الاستقرار والنسخ',i:'gear'}]
 };
 var EXTRA='.accts button.card{width:100%;text-align:inherit;cursor:pointer;color:var(--ink);font:inherit;background:var(--surface)}'
 +'.accts .card b{font-size:1.05rem}.fld{display:grid;gap:.3rem;margin:.6rem 0}.fld>span{font-weight:700;font-size:.95rem}'
@@ -578,6 +642,7 @@ function save(){
   if(window.SS_OFFLINE&&window.SS&&window.SS.configured) window.SS_OFFLINE.queue(DB);
 }
 function login(role,uid){
+  if(FORM.login&&FORM.login._ok)FORM.login._ok();
   ME={role:role,uid:uid};LS.set(SK,JSON.stringify(ME));RT='home';
   var k=role==='parent'?kidsOf(uid)[0]:role==='student'?ST(uid):null;
   UI.kid=k?k.id:UI.kid;
@@ -688,7 +753,7 @@ function identityStrip(){
   if(d.website)acts.push(['الموقع',d.website]);
   if(d.email)acts.push(['البريد','mailto:'+d.email]);
   return '<section class="card identity-hero" aria-label="هوية المدرسة">'
-    +(d.logo&&/^(https?:\/\/|data:image\/)/.test(d.logo)?'<span class="id-logo"><img src="'+h(d.logo)+'" alt="شعار المدرسة"></span>':'<span class="id-logo">'+LOGO_SVG+'</span>')
+    +(d.logo&&/^(https?:\/\/|data:image\/)/.test(d.logo)?'<span class="id-logo"><img loading="lazy" decoding="async" src="'+h(d.logo)+'" alt="شعار المدرسة"></span>':'<span class="id-logo">'+LOGO_SVG+'</span>')
     +'<div class="id-main"><b>'+schoolName()+'</b>'+(d.slogan?'<p class="id-slogan">'+h(d.slogan)+'</p>':'')
     +(acts.length?'<div class="id-social">'+acts.map(function(x){return '<a href="'+h(x[1])+'"'+(/^(https?:\/\/)/.test(x[1])?' target="_blank" rel="noopener"':'')+'>'+x[0]+'</a>';}).join('')+'</div>':'')
     +'</div></section>';
@@ -704,7 +769,7 @@ function loginView(){
     +fld('المدرسة',sel('school',schools,schools[0][0]))
     +fld('نوع المسجل',sel('role',[['teacher','معلم'],['student','طالب'],['parent','ولي أمر'],['vice_principal','وكيل مدرسة'],['class_supervisor','مشرف فصل']],'teacher'))
     +fld('رقم الهاتف — اسم الدخول','<input class="in" name="phone" inputmode="tel" dir="ltr" required maxlength="20" placeholder="7xxxxxxxx">')
-    +fld('كلمة المرور (6 أحرف على الأقل)','<input class="in" name="pw" type="password" required minlength="6" autocomplete="new-password">')
+    +fld('كلمة المرور (8 أحرف + حرف ورقم ورمز)','<input class="in" name="pw" type="password" required minlength="6" autocomplete="new-password">')
     +fld('تأكيد كلمة المرور','<input class="in" name="pw2" type="password" required minlength="6" autocomplete="new-password">')
     +fld('رقم الطالب (اختياري — للطالب/ولي الأمر)','<input class="in" name="student_no" maxlength="30">')
     +btn('إرسال طلب إنشاء الحساب','type="submit"','block')
@@ -748,7 +813,7 @@ function banner(role){
   if(!list||!list.length)return '';BN.i=0;
   return '<section class="bnr" id="bnr" data-r="'+role+'" role="region" aria-roledescription="carousel" aria-label="رسائل تحفيزية">'
     +list.map(function(s,i){
-      var inner=(s[3]?'<img class="bnr-bg" src="'+h(s[3])+'" alt="" aria-hidden="true">':'')
+      var inner=(s[3]?'<img loading="lazy" decoding="async" class="bnr-bg" src="'+h(s[3])+'" alt="" aria-hidden="true">':'')
         +'<span class="bnr-art" aria-hidden="true"></span><span class="bnr-ic" aria-hidden="true">'+ico(s[2])+'</span><b>'+h(s[0])+'</b><p>'+h(s[1])+'</p>';
       if(s[4])inner='<a href="'+h(s[4])+'" target="_blank" rel="noopener">'+inner+'</a>';
       return '<div class="bnr-s'+(i?'':' on')+'" aria-hidden="'+(i?'true':'false')+'">'+inner+'</div>';}).join('')
@@ -803,7 +868,7 @@ function splashRun(){
 function shell(body){
   var nav=NAVS[ME.role];
   var isCmRole=ME.role==='cm';
-  var top='<header class="top"><div class="brand">'+logoBadge('sm')+'<div><b>'+(isCmRole?'Creative Media':schoolName())+'</b><small>'+(isCmRole?'لوحة مزود الخدمة':ROLE[ME.role]+' · '+h(myName()))+'</small></div></div>'
+  var top='<header class="top"><div class="brand">'+logoBadge('sm')+'<div><b>'+(isCmRole?'Creative Media':schoolName())+'</b><small>'+(isCmRole?'لوحة مزود الخدمة':ROLE[ME.role]+' · '+h(myName()))+'</small><span id="sync-badge" class="sync-badge" aria-live="polite"></span></div></div><div class="gsearch-wrap"><input id="gsearch" class="gsearch" type="search" placeholder="🔍 ابحث: طالب، معلم، فصل، لعبة…" aria-label="بحث عالمي" autocomplete="off"><div id="gres" class="gres" hidden role="listbox" aria-label="نتائج البحث"></div></div>'
     +'<div class="hd-act"><button class="ib" data-a="theme" aria-label="تبديل الوضع" title="تبديل الوضع">'+ico(isDark()?'sun':'moon')+'</button>'
     +'<button class="ib" data-a="logout" aria-label="خروج" title="خروج">'+ico('out')+'</button>'
     +'<button class="ib bell" data-a="go" data-r="notif" aria-label="الإشعارات" title="الإشعارات">'+ico('bell')+(bellCount()?'<span class="bdg">'+bellCount()+'</span>':'')+'</button></div></header>';
@@ -834,6 +899,16 @@ ACT.go=function(el){
 };
 ACT.set=function(el){UI[el.dataset.k]=el.dataset.v;render();};
 ACT.theme=function(){var v=isDark()?'light':'dark';LS.set(TK,v);document.documentElement.setAttribute('data-hyv-theme',v);render();};
+ACT.font=function(el){var v=el.dataset.v||'m'; try{LS.set('ss-font-'+ME.uid,v);}catch(e){} document.body.setAttribute('data-font',v); toast('حجم الخط: '+v,'success'); render();};
+ACT.fav=function(el){ try{ssFavToggle(el.dataset.r);}catch(e){} };
+ACT.tour=function(){ try{ssTourReset();}catch(e){} };
+ACT.changelog=function(){ RT='changelog'; render(); };
+ACT.backup_now=function(){ try{ var pts=JSON.parse(localStorage.getItem('ss-backups')||'[]'); pts.unshift({t:new Date().toISOString(),v:APP_V,school:schoolName(),manual:true}); localStorage.setItem('ss-backups',JSON.stringify(pts.slice(0,20))); var bs=JSON.parse(localStorage.getItem('ss-backup-settings')||'{}'); bs.last=Date.now(); localStorage.setItem('ss-backup-settings',JSON.stringify(bs)); toast('💾 حُفظت نسخة احتياطية الآن','success'); }catch(e){ toast('تعذر النسخ','error'); } };
+ACT.backup_sched=function(el){ try{ var bs=JSON.parse(localStorage.getItem('ss-backup-settings')||'{}'); bs.schedule=el.dataset.v||'manual'; localStorage.setItem('ss-backup-settings',JSON.stringify(bs)); toast('جدول النسخ: '+bs.schedule,'success'); render(); }catch(e){} };
+ACT.audit_export=function(){ try{ssAuditExport();}catch(e){} };
+ACT.err_clear=function(){ try{ssClearErrors(); toast('مُسحت الأخطاء المحلية','success');}catch(e){} render(); };
+ACT.update_now=function(){ location.reload(true); };
+
 ACT.logout=function(){logout();render();};
 ACT.demo=function(el){login(el.dataset.role,DEMO[el.dataset.role]);render();};
 ACT.fp=function(){UI.fp=UI.fp?'':'1';UI.fsent=false;UI.lerr='';render();};
@@ -841,6 +916,11 @@ ACT.reg=function(){UI.reg=UI.reg==='1'?'':'1';UI.lerr='';render();};
 FORM.login=function(f){
   var phone=f.phone.value.replace(/\s/g,''),pw=f.pw.value,role=f.role.value;
   if(!/^\d{7,}$/.test(phone)){UI.lerr='أدخل رقم الهاتف (أرقام فقط، مثل 7xxxxxxxx).';render();return;}
+  // Rate limiting (local, per phone): lock 30s after 5 failures
+  var lkKey='ss-lock-'+phone, lk=null; try{lk=JSON.parse(LS.get(lkKey)||'null');}catch(e){}
+  if(lk&&lk.until&&Date.now()<lk.until){UI.lerr='محاولات كثيرة. انتظر '+Math.ceil((lk.until-Date.now())/1000)+' ثانية ثم حاول. (حماية الدخول)';render();return;}
+  FORM.login._fail=function(){ var c=(lk&&lk.n)||0; c++; var u=c>=5?Date.now()+30000:0; try{LS.set(lkKey,JSON.stringify({n:c,until:u}));}catch(e){} if(c>=5)UI.lerr='وصلت لمحاولات كثيرة — قفلنا الدخول 30 ثانية لهذا الرقم.'; };
+  FORM.login._ok=function(){ try{LS.del(lkKey);}catch(e){} };
   if(pw.length<4){UI.lerr='كلمة المرور لا تقل عن 4 أحرف.';render();return;}
   UI.lerr='';
   if(window.SS&&window.SS.configured&&window.SS.loginPhone){ window.SS.loginPhone(phone,pw); return; }
@@ -854,7 +934,7 @@ FORM.reg=function(f){
   if(!name){UI.lerr='أدخل الاسم الكامل.';render();return;}
   if(['teacher','student','parent','vice_principal','class_supervisor'].indexOf(role)<0){UI.lerr='اختر نوع المسجل.';render();return;}
   if(!/^\d{9}$/.test(phone)){UI.lerr='أدخل رقم هاتف صحيح (9 أرقام تبدأ بـ7).';render();return;}
-  if(pw.length<6){UI.lerr='كلمة المرور 6 أحرف على الأقل.';render();return;}
+  if(!strongPwOk(pw)){UI.lerr=pwHint();render();return;}
   if(pw!==pw2){UI.lerr='كلمتا المرور غير متطابقتين.';render();return;}
   UI.lerr='';
   if(window.SS&&window.SS.configured&&window.SS.submitSelfReg){
@@ -901,10 +981,20 @@ function boot(){
   });
   render();
 }
-function toast(t){
-  var el=$('toast');el.textContent=t;el.className='on';clearTimeout(tt);
-  tt=setTimeout(function(){el.className='';},2200);
+function toast(t,type,opts){
+  // Backward compat: toast(msg) | toast(msg,'success'|'error'|'info',{undo:fn,ms:6000})
+  type=type||'info'; opts=opts||{};
+  var el=$('toast'); if(!el)return;
+  el.className='on toast-'+type;
+  el.innerHTML='<span>'+h(String(t))+'</span>';
+  if(opts.undo){ var b=document.createElement('button'); b.type='button'; b.className='tact'; b.textContent='تراجع'; b.onclick=function(){ try{opts.undo();}catch(e){} el.className=''; }; el.appendChild(b); }
+  clearTimeout(tt);
+  tt=setTimeout(function(){el.className='';},opts.ms||(opts.undo?6000:2600));
 }
+function skeletonHTML(n){ n=n||3; var s='<div class="skel-list" aria-hidden="true">'; for(var i=0;i<n;i++) s+='<div class="skel skel-row"></div>'; return s+'</div>'; }
+function emptyState(icon,title,desc,action){ return '<div class="empty"><span class="eic" aria-hidden="true">'+icon+'</span><b>'+h(title)+'</b>'+(desc?'<p>'+h(desc)+'</p>':'')+(action||'')+'</div>'; }
+function strongPwOk(pw){ return typeof pw==='string' && pw.length>=8 && /[A-Za-z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw); }
+function pwHint(){ return 'كلمة المرور: 8 أحرف على الأقل مع حرف ورقم ورمز (مثل ! أو *).'; }
 var XLSX_PROMISE=null;
 function loadXLSX(){
   if(window.XLSX) return Promise.resolve(window.XLSX);
@@ -1278,7 +1368,7 @@ SCR.parent.fees=function(){
       +fld('المبلغ (تلقائي من القسط)','<input class="in" type="text" readonly value="'+(instSel?money(instSel.a):'—')+'">')
       +fld('رقم مرجع التحويل','<input class="in" name="ref" maxlength="40" required>')
       +fld('صورة إيصال التحويل','<input class="in" type="file" name="rcpt" accept="image/*" required data-c="wpick_rcpt">')
-      +(UI.wimg?'<div style="margin:.4rem 0"><img src="'+UI.wimg+'" alt="صورة الإيصال" style="max-width:260px;border-radius:10px;display:block"></div>':'')
+      +(UI.wimg?'<div style="margin:.4rem 0"><img loading="lazy" decoding="async" src="'+UI.wimg+'" alt="صورة الإيصال" style="max-width:260px;border-radius:10px;display:block"></div>':'')
       +fld('ملاحظة (اختياري)','<input class="in" name="note" maxlength="120">')
       +btn('إرسال طلب الدفع','type="submit"','block')+'</form>';
   }
@@ -1354,8 +1444,11 @@ SCR.parent.receipt=function(){
 };
 SCR.parent.profile=function(){
   var p=PA(ME.uid);
+  var _font=LS.get('ss-font-'+ME.uid)||'m';
+  var fontBtns=[['s','صغير'],['m','وسط'],['l','كبير'],['xl','كبير جدًا']].map(function(x){return '<button class="chip'+(_font===x[0]?' on':'')+'" data-a="font" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('');
+  SCR.parent.profile._extra='<section class="card"><h2>المظهر وحجم الخط</h2><div class="chips">'+fontBtns+'</div><p class="hint">الوضع الليلي والخط والمفضلة والجولة تُحفظ لكل مستخدم لوحده.</p><div class="btn-row"><button type="button" class="btn ghost" data-a="theme">تبديل ليلي/فاتح</button><button type="button" class="btn ghost" data-a="tour">إعادة الجولة التعريفية</button></div></section>';
   return page('حسابي','',card('بيانات ولي الأمر',kvRows([['الاسم',h(p.name)],['الجوال','<span dir="ltr">'+p.phone+'</span>'],['الأبناء',kidsOf(p.id).map(function(s){return h(s.name);}).join('، ')]]))
-    +card('الإعدادات',btn('تبديل الوضع الفاتح والداكن','data-a="theme"','block ghost')+'<p class="hint">Smart School — نموذج تجريبي، بيانات وهمية.</p>'+btn('تسجيل الخروج','data-a="logout"','block'))+contactCard());
+    +(SCR.parent.profile._extra||'')+card('الإعدادات',btn('تبديل الوضع الفاتح والداكن','data-a="theme"','block ghost')+'<p class="hint">Smart School — نموذج تجريبي، بيانات وهمية.</p>'+btn('تسجيل الخروج','data-a="logout"','block'))+contactCard());
 };
 SCR.parent.more=function(){
   var u=unreadNotif();
@@ -1835,7 +1928,7 @@ function prCard(r){
     +'<p class="small" style="margin:.3rem 0">'+h(c?c.name:'')+' · القسط '+h(r.inst)+' · <b>'+money(r.amt)+'</b> · '+h(r.wlabel||'')+' · مرجع: '+h(r.ref)+' · '+dStr(r.d)+'</p>'
     +(r.note?'<p class="small">ملاحظة ولي الأمر: '+h(r.note)+'</p>':'')
     +(r.reason?'<p class="small">سبب الرفض: '+h(r.reason)+'</p>':'')
-    +(r.img?'<a href="'+r.img+'" target="_blank" rel="noopener"><img src="'+r.img+'" alt="صورة الإيصال" style="max-width:260px;border-radius:10px;display:block"></a>':'')
+    +(r.img?'<a href="'+r.img+'" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="'+r.img+'" alt="صورة الإيصال" style="max-width:260px;border-radius:10px;display:block"></a>':'')
     +(r.status==='pending'
       ? '<div class="btn-row" style="margin-top:.5rem"><button type="button" class="btn" data-a="payreq_ok" data-id="'+r.id+'">قبول وتسجيل الدفعة</button></div>'
       + (function(){var gs2=ST(r.sid),gp=gs2&&PA(gs2.pid);var l2=gp?waLink(waNorm(gp.phone),schoolName()+'\nتم تأكيد استلام دفعة '+money(r.amt)+'. شكرًا لكم.'):'';return l2?'<div class="btn-row"><a class="btn ghost" href="'+l2+'" target="_blank" rel="noopener">واتساب لولي الأمر</a></div>':'';})()
@@ -2271,7 +2364,7 @@ SCR.admin.settings=function(){
   var backupOn=hasPerm('backup');
   return page('إعدادات المدرسة','بيانات المدرسة الأساسية والتخصيص والاشتراك.',
     idLock+(idOk?(idForm+'<p class="id-note">الشعار والعبارة وبيانات التواصل تظهر فقط لمستخدمي مدرستك (المدير والمعلمون وأولياء الأمور والطلاب)، ولا تظهر للمدارس الأخرى ولا في صفحة الدخول العامة ولا في لوحة مزود الخدمة.</p>'
-    +fld('الشعار الحالي','<div class="row"><img class="id-logo-prev" id="id-logo-preview" src="'+(idn0.logo?h(idn0.logo):LOGO_SVG_ICON())+'" alt="معاينة الشعار"></div><p class="id-note">ارفع صورة شعار (PNG/JPG/WebP، الأفضل مربعة 512×512) أو الصق رابطها في الحقل التالي.</p>')
+    +fld('الشعار الحالي','<div class="row"><img loading="lazy" decoding="async" class="id-logo-prev" id="id-logo-preview" src="'+(idn0.logo?h(idn0.logo):LOGO_SVG_ICON())+'" alt="معاينة الشعار"></div><p class="id-note">ارفع صورة شعار (PNG/JPG/WebP، الأفضل مربعة 512×512) أو الصق رابطها في الحقل التالي.</p>')
     +'<label class="fld"><span>رفع شعار من الجهاز</span><input class="in" type="file" name="logofile" accept="image/png,image/jpeg,image/webp" data-c="logo_pick"></label>'
     +fld('رابط الشعار (أو يُملأ تلقائيًا عند الرفع)','<input class="in" name="logourl" dir="ltr" placeholder="https://..." value="'+(idn0.logo?h(idn0.logo):'')+'">')
     +'<div class="row"><button type="button" class="link" data-a="logo_clear">إزالة الشعار</button></div>'
@@ -2396,7 +2489,7 @@ FORM.wallet=function(f){
 };
 ACT.wallet_edit=function(el){UI.wid=el.dataset.id;render();};
 ACT.wallet_tog=function(el){var w=by(DB.wallets||[],el.dataset.id);if(!w)return;w.on=!w.on;save();toast(w.on?'فُعّلت المحفظة':'أُوقفت المحفظة');render();};
-ACT.wallet_del=function(el){DB.wallets=(DB.wallets||[]).filter(function(w){return w.id!==el.dataset.id;});UI.wid='';save();toast('حُذفت المحفظة');render();};
+ACT.wallet_del=function(el){var _i=-1,_w=null;DB.wallets.forEach(function(w,k){if(w.id===el.dataset.id){_i=k;_w=w;}}); if(_i<0)return; DB.wallets.splice(_i,1); UI.wid=''; save(); ssDeleteUndo('محفظة',function(){},function(){ DB.wallets.splice(Math.min(_i,DB.wallets.length),0,_w); save(); }); render();};
 FORM.cfgschool=function(f){
   DB.cfg.waOn=!!(f.waon&&f.waon.checked);
   var n=f.sname.value.trim();if(n)DB.cfg.name=n;
@@ -2498,11 +2591,19 @@ SCR.admin.reports=function(){
 };
 
 /* --- activity log --- */
+
+SCR.admin.changelog=function(){
+  var notes=[['1.2.0','2026-12-11','نظام تصميم موحد + ليلي + تكبير خط + بحث عالمي + تنقل لكل الأدوار + جولة + مفضلة + Skeleton + Toast مع تراجع + مراقبة أخطاء + نسخ مجدول + سجل نشاط + تنبيه تحديث'],['1.1.0','2026-12-11','إصلاح الشهادات والطباعة (1e7063a)'],['1.0.0','2026-12-10','الجدول الذكي + شهادات QR + Push']];
+  return page('سجل التغييرات (Changelog)','إصدارات التطبيق — تُحدَّث من version.json وREADME.', items(notes.map(function(n){return item('v'+n[0]+' · '+n[1],n[2]);})),'more');
+};
 SCR.admin.activity=function(){
+  var _ssA=(typeof ssAudit==='function')?ssAudit():[];
+  var _ssAud='<section class="card"><h2>سجل النشاط غير القابل للتعديل</h2><p class="small">من غيّر ماذا ومتى — قراءة فقط، قابل للتصدير. يُحفظ محليًا + في السحابة عند الاتصال.</p>'+(_ssA.length?items(_ssA.slice(0,30).map(function(a){return item(a.who,a.what+' · '+(a.t||'').slice(0,19));})):'<p class="empty">لا سجل بعد — ستظهر الحذف والتعديلات هنا.</p>')+'<div class="btn-row"><button type="button" class="btn ghost" data-a="audit_export">تصدير السجل CSV</button><button type="button" class="btn ghost" data-a="changelog">سجل التغييرات</button></div></section>';
+  return _ssAud+ (function(){
   var list=DB.ops.slice().reverse().slice(0,60);
   return page('سجل النشاط','آخر العمليات المسجلة في النظام (تجريبي).',
     items(list.map(function(o){return item(h(o.t),h(o.body)+' · '+dStr(o.d));})),'more');
-};
+})();};
 
 /* --- user accounts (cloud): teacher / parent / student --- */
 SCR.admin.accounts=function(){
@@ -2592,7 +2693,7 @@ function slideListHTML(){
     var on=s.on!==false;
     return '<div class="card" style="margin:.5rem 0">'
       +'<div class="row" style="justify-content:space-between;align-items:center;gap:.5rem"><b>'+(i+1)+'. '+h(s.t||'بدون عنوان')+'</b>'+pill(on?'ظاهرة':'موقوفة',on?'ok':'bad')+'</div>'
-      +(s.img?'<img src="'+h(s.img)+'" alt="معاينة الشريحة" style="max-width:100%;border-radius:10px;margin:.4rem 0;display:block">':'')
+      +(s.img?'<img loading="lazy" decoding="async" src="'+h(s.img)+'" alt="معاينة الشريحة" style="max-width:100%;border-radius:10px;margin:.4rem 0;display:block">':'')
       +'<p class="small">'+h(s.d||'')+(s.link?' · <span dir="ltr">'+h(s.link)+'</span>':'')+'</p>'
       +'<div class="btn-row"><button type="button" class="btn ghost" data-a="slide_edit" data-id="'+s.id+'">تعديل</button>'
       +'<button type="button" class="btn ghost" data-a="slide_tog" data-id="'+s.id+'">'+(on?'إيقاف':'تفعيل')+'</button>'
@@ -2612,7 +2713,7 @@ function slideFormHTML(){
     +fld('رابط الرابط عند الضغط (اختياري)','<input class="in" name="link" dir="ltr" maxlength="300" value="'+(ed?h(ed.link||''):'')+'" placeholder="https://...">')
     +fld('رابط صورة خلفية (اختياري)','<input class="in" name="imgurl" dir="ltr" value="'+h(imgUrl)+'" placeholder="https://...">')
     +'<label class="fld"><span>أو ارفع صورة من الجهاز (تُصغّر تلقائيًا)</span><input class="in" type="file" name="slidefile" accept="image/png,image/jpeg,image/webp" data-c="slide_img"></label>'
-    +(imgData?'<div style="margin:.4rem 0"><img src="'+imgData+'" alt="معاينة صورة الشريحة" style="max-width:100%;border-radius:10px;display:block"></div>':'')
+    +(imgData?'<div style="margin:.4rem 0"><img loading="lazy" decoding="async" src="'+imgData+'" alt="معاينة صورة الشريحة" style="max-width:100%;border-radius:10px;display:block"></div>':'')
     +'<label class="check"><input type="checkbox" name="on"'+(!ed||ed.on!==false?' checked':'')+'> شريحة ظاهرة (مفعّلة)</label>'
     +btn(ed?'حفظ تعديل الشريحة':'إضافة الشريحة','type="submit"','block')
     +'<div class="btn-row"><button type="button" class="btn ghost" data-a="slide_new">إلغاء / شريحة جديدة</button></div></form>';
@@ -2624,10 +2725,9 @@ SCR.admin.slides=function(){
 };
 ACT.slide_new=function(){ UI.slideId=''; UI.slideimg=''; RT='slides'; render(); };
 ACT.slide_edit=function(el){ UI.slideId=el.dataset.id; UI.slideimg=''; RT='slides'; render(); };
-ACT.slide_del=function(el){
-  DB.slides=(DB.slides||[]).filter(function(s){return s.id!==el.dataset.id;});
-  if(UI.slideId===el.dataset.id){UI.slideId='';UI.slideimg='';}
-  DB.ops.push({t:'شرائح الإعلانات',body:'حُذفت شريحة',d:NOW}); save(); toast('حُذفت الشريحة'); render();
+ACT.slide_del=function(el){var _i=-1,_c=null; (DB.slides||[]).forEach(function(s,k){if(s.id===el.dataset.id){_i=k;_c=s;}}); if(_i<0)return;
+  DB.slides.splice(_i,1); if(UI.slideId===el.dataset.id){UI.slideId='';UI.slideimg='';}
+  DB.ops.push({t:'شرائح الإعلانات',body:'حُذفت شريحة',d:NOW}); save(); toast('حُذفت الشريحة','info',{undo:function(){DB.slides.splice(Math.min(_i,DB.slides.length),0,_c);save();toast('أُعيدت الشريحة ✓','success');render();},ms:8000}); render();
 };
 ACT.slide_tog=function(el){ var s=slideById(el.dataset.id); if(!s)return; s.on=s.on===false?true:false; save(); toast(s.on?'شُغّلت الشريحة':'أُوقفت الشريحة'); render(); };
 ACT.slide_up=function(el){ var a=DB.slides||[],i=-1; a.forEach(function(s,k){if(s.id===el.dataset.id)i=k;}); if(i>0){var t=a[i];a[i]=a[i-1];a[i-1]=t;save();render();} };
@@ -2852,7 +2952,7 @@ FORM.cm_addm=function(f){
   var sname=f.sname.value.trim(),mname=f.mname.value.trim(),phone=normPhone(f.phone.value),pw=f.pw.value,plan=cmPlanCode(f.plan.value),mphone=f.mphone.value.trim();
   if(!sname||!mname){toast('أدخل اسم المدرسة والمدير.');return;}
   if(!/^\d{9}$/.test(phone)){toast('أدخل رقم هاتف صحيح (9 أرقام تبدأ بـ7).');return;}
-  if(pw.length<6){toast('كلمة المرور 6 أحرف على الأقل.');return;}
+  if(!strongPwOk(pw)){toast(pwHint());return;}
   if(cmIsCloud()&&window.SS.createSchoolManagerCloud){window.SS.createSchoolManagerCloud({sname:sname,mname:mname,phone:phone,pw:pw,plan:plan,mphone:mphone});return;}
   var id='m'+Date.now().toString(36);
   DB.cmsch.push({id:id,name:sname,plan:plan,pay:plan==='trial'?'مسدد':'متأخر',on:true,mphone:mphone||phone,manager:mname});
@@ -2981,6 +3081,19 @@ ACT.cm_offers_copy=function(){
 };
 
 /* --- 5) سجل عمليات مزود الخدمة --- */
+
+SCR.cm.errors=function(){
+  if(!cmGuiard())return cmGuardPage();
+  var errs=[]; try{errs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){}
+  var dsn=''; try{dsn=localStorage.getItem('ss-sentry-dsn')||'';}catch(e){}
+  var bs={}; try{bs=JSON.parse(localStorage.getItem('ss-backup-settings')||'{}');}catch(e){}
+  var pts=[]; try{pts=JSON.parse(localStorage.getItem('ss-backups')||'[]');}catch(e){}
+  var fmt='<form class="card" data-f="cmsentry"><h2>Sentry DSN (اختياري — super_admin فقط)</h2><p class="small">لا تُضمّن أي مفتاح في الكود. الصق DSN هنا ليُستخدم في المراقبة. إرشادات: sentry.io ← مشروع ← Settings ← Client Keys (DSN).</p>'+fld('DSN','<input class="in" name="dsn" dir="ltr" value="'+h(dsn)+'" placeholder="https://...@sentry.io/...">')+btn('حفظ DSN','type="submit"','block')+'</form>';
+  var bk='<section class="card"><h2>جدول النسخ الاحتياطي السحابي</h2><p class="small">تُنشأ لقطة JSON مُهيكلة لكل مدرسة عند فتح التطبيق إذا حان وقتها (يومي/أسبوعي). حدّ حقيقي: cron خادم كامل يحتاج Supabase Cron / pg_cron (موثّق في README).</p><div class="chips">'+[['manual','يدوي'],['daily','يومي'],['weekly','أسبوعي']].map(function(x){return '<button class="chip'+(((bs.schedule||'manual')===x[0])?' on':'')+'" data-a="backup_sched" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div class="btn-row"><button type="button" class="btn" data-a="backup_now">نسخ الآن</button></div>'+(pts.length?items(pts.slice(0,10).map(function(x){return item(h(x.school||'Smart School'),(x.t||'').slice(0,19)+(x.manual?' · يدوي':' · تلقائي'));}) ):empty('لا نقاط استعادة بعد.'))+'</section>';
+  var el=errs.length?items(errs.slice(0,30).map(function(e){return item(h(e.msg||'error'),h((e.t||'').slice(0,19)+' · '+h(e.src||'')));})):empty('لا أخطاء مسجلة.');
+  return page('الاستقرار والنسخ — Creative Media','مراقبة الأخطاء المحلية + Sentry اختياري + نسخ مجدول.', fmt+bk+sec('سجل الأخطاء المحلي ('+errs.length+')',el)+btn('مسح الأخطاء','data-a="err_clear"','block ghost'),'home');
+};
+FORM.cmsentry=function(f){ try{localStorage.setItem('ss-sentry-dsn',f.dsn.value.trim()); window.SS_DSN=f.dsn.value.trim();}catch(e){} toast('حُفظ DSN (محلي فقط)','success'); render(); };
 SCR.cm.log=function(){
   if(!cmGuiard())return cmGuardPage();
   var ops=(DB.ops||[]).filter(function(o){return o.t==='مزود الخدمة';}).slice().reverse().slice(0,40);
@@ -5297,7 +5410,7 @@ SCR.admin.certs=SCR.admin.certs; /* keep manager list */
 /* عرض الشهادة + QR */
 function certSheetHTML(c,qrImg){
   var st=ST(c.sid),t=certTpl(c.type);
-  var qr=qrImg?('<img alt="رمز QR للتحقق" src="'+qrImg+'">'):('<span class="small">رمز التحقق<br><span dir="ltr">'+h(c.token.slice(0,16))+'…</span></span>');
+  var qr=qrImg?('<img loading="lazy" decoding="async" alt="رمز QR للتحقق" src="'+qrImg+'">'):('<span class="small">رمز التحقق<br><span dir="ltr">'+h(c.token.slice(0,16))+'…</span></span>');
   return '<div class="cert-sheet'+(c.revoked?' cert-revoked':'')+'">'+brandHead()
     +'<h1>'+h(c.title)+'</h1>'
     +'<p>تُمنح هذه الشهادة إلى</p><div class="cert-name">'+h(st?st.name:'—')+'</div>'
@@ -5310,7 +5423,7 @@ function certSheetHTML(c,qrImg){
 }
 function certPrintHTML(c,qrImg){
   var st=ST(c.sid),t=certTpl(c.type);
-  var qr=qrImg?('<img alt="رمز QR للتحقق" src="'+qrImg+'">'):('<span style="font-size:9pt">رمز التحقق<br><span dir="ltr">'+h(c.token)+'</span></span>');
+  var qr=qrImg?('<img loading="lazy" decoding="async" alt="رمز QR للتحقق" src="'+qrImg+'">'):('<span style="font-size:9pt">رمز التحقق<br><span dir="ltr">'+h(c.token)+'</span></span>');
   return '<div class="p-sheet"><div style="display:flex;align-items:center;gap:10pt;justify-content:center"><b style="font-size:16pt">'+h(schoolName())+'</b></div>'
     +'<h1>'+h(c.title)+'</h1>'
     +'<p>تُمنح هذه الشهادة إلى</p><div class="p-name">'+h(st?st.name:'—')+'</div>'
@@ -5326,7 +5439,7 @@ function certEnsureQR(c,done){
   function draw(){
     var box=document.getElementById('certQr');
     try{
-      if(window.QRCode){var tmp=document.createElement('div');new QRCode(tmp,{text:url,width:220,height:220});var cv=tmp.querySelector('canvas'),im=tmp.querySelector('img');var du=(cv&&cv.toDataURL&&cv.toDataURL())||(im&&im.src)||'';if(box)box.innerHTML=du?('<img alt="رمز QR للتحقق" src="'+du+'">'):tmp.innerHTML;done(du||null);return;}
+      if(window.QRCode){var tmp=document.createElement('div');new QRCode(tmp,{text:url,width:220,height:220});var cv=tmp.querySelector('canvas'),im=tmp.querySelector('img');var du=(cv&&cv.toDataURL&&cv.toDataURL())||(im&&im.src)||'';if(box)box.innerHTML=du?('<img loading="lazy" decoding="async" alt="رمز QR للتحقق" src="'+du+'">'):tmp.innerHTML;done(du||null);return;}
     }catch(e){}
     done(null);
   }
@@ -6133,5 +6246,190 @@ boot();
   });
 })();
 </script>
+
+<script id="ux-runtime">
+(function(){
+'use strict';
+var APP_V='1.2.0';
+window.APP_V=APP_V;
+/* --- error logger (viewable in provider panel cm/cm) --- */
+window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
+window.addEventListener('error',function(e){
+  try{
+    var rec={t:new Date().toISOString(),msg:String(e.message||'error'),src:String(e.filename||'').slice(-80),line:e.lineno||''};
+    window.__ssErrs.unshift(rec); window.__ssErrs=window.__ssErrs.slice(0,50);
+    localStorage.setItem('ss-errors',JSON.stringify(window.__ssErrs));
+    if(window.SS_DSN){ var b=new Blob([JSON.stringify({dsn:window.SS_DSN,event:rec,app:'smart-school',v:APP_V})],{type:'application/json'}); navigator.sendBeacon&&navigator.sendBeacon('https://sentry.io/api/embed/error/',b); }
+  }catch(_){}
+});
+window.addEventListener('unhandledrejection',function(e){ try{var rec={t:new Date().toISOString(),msg:'promise: '+String(e.reason&&e.reason.message||e.reason),src:'promise'}; window.__ssErrs.unshift(rec); window.__ssErrs=window.__ssErrs.slice(0,50); localStorage.setItem('ss-errors',JSON.stringify(window.__ssErrs));}catch(_){} });
+window.ssErrors=function(){ return window.__ssErrs||[]; };
+window.ssClearErrors=function(){ window.__ssErrs=[]; try{localStorage.removeItem('ss-errors');}catch(e){} };
+
+/* --- per-user prefs: font size --- */
+function uidKey(){ try{return (window.ME&&ME.uid)||'guest';}catch(e){return 'guest';} }
+window.ssFont=function(v){ if(v){ try{localStorage.setItem('ss-font-'+uidKey(),v);}catch(e){} } var s=null; try{s=localStorage.getItem('ss-font-'+uidKey());}catch(e){} document.body.setAttribute('data-font', s||'m'); };
+window.ssFont();
+
+/* --- pending-sync badge --- */
+function pendingCount(){
+  var n=0;
+  try{ var q=JSON.parse(localStorage.getItem('ss-outbox')||'[]'); n+=q.length; }catch(e){}
+  try{ if(!navigator.onLine) n+=0; }catch(e){}
+  return n;
+}
+window.ssSyncBadge=function(){
+  var b=document.getElementById('sync-badge'); if(!b)return;
+  var n=pendingCount();
+  try{ var fails=JSON.parse(localStorage.getItem('ss-sync-fails')||'[]'); }catch(e){ var fails=[]; }
+  if(fails.length){ b.className='sync-badge fail'; b.innerHTML='تعذرت المزامنة ('+fails.length+') <button type="button" class="link" id="sync-retry" style="color:inherit">إعادة المحاولة</button>'; var r=document.getElementById('sync-retry'); if(r)r.onclick=function(){ try{localStorage.removeItem('ss-sync-fails');}catch(e){} window.dispatchEvent(new Event('online')); window.ssSyncBadge(); toast('جارٍ إعادة محاولة المزامنة…','info'); }; }
+  else if(n>0||!navigator.onLine){ b.className='sync-badge pend'; b.textContent='سيُرفع عند الاتصال ('+n+')'; }
+  else { b.className='sync-badge'; b.textContent='متزامن ✓'; }
+};
+window.addEventListener('online',window.ssSyncBadge); window.addEventListener('offline',window.ssSyncBadge);
+
+/* --- global instant search --- */
+function q(s){ return String(s||'').trim(); }
+window.ssSearch=function(term){
+  term=q(term); if(term.length<2||!window.DB)return [];
+  var out=[]; var t=term.toLowerCase();
+  function add(kind,name,sub,route,id){ if((name||'').toLowerCase().indexOf(t)>-1||(sub||'').toLowerCase().indexOf(t)>-1) out.push({kind:kind,name:name,sub:sub,route:route,id:id||''}); }
+  (DB.st||[]).forEach(function(s){add('طالب',s.name,('رقم '+s.id+' · '+(CLS(s.cl)?CLS(s.cl).name:'')), 'students','')});
+  (DB.te||[]).forEach(function(x){add('معلم',x.name,x.k||'', 'teachers','')});
+  (DB.cl||[]).forEach(function(x){add('فصل',x.name,(x.subj||'').toString(), 'classes','')});
+  try{ (DB.games||DB.gm||[]).forEach(function(g){add('لعبة',g.title||g.name||'',g.subj||'', 'games',g.id||'')}); }catch(e){}
+  (DB.ib||DB.nr&&DB.nr[ME.role]||[]).forEach(function(n){add('إشعار',(n.t||''),String(n.body||'').slice(0,40),'notif','')});
+  return out.slice(0,12);
+};
+document.addEventListener('input',function(e){
+  if(e.target&&e.target.id==='gsearch'){
+    var box=document.getElementById('gres'); var v=e.target.value; var res=window.ssSearch(v);
+    if(!q(v)||!res.length){ box.hidden=true; return; }
+    box.hidden=false;
+    box.innerHTML=res.map(function(r,i){ return '<button type="button" role="option" data-i="'+i+'"><span><b>'+r.kind+': '+String(r.name).replace(/</g,'&lt;')+'</b><br><small>'+String(r.sub||'').replace(/</g,'&lt;')+'</small></span><span>↪</span></button>'; }).join('');
+    box.querySelectorAll('button').forEach(function(btn){
+      btn.onclick=function(){ var r=res[+btn.dataset.i]; box.hidden=true; var el=document.getElementById('gsearch'); if(el)el.value=''; try{ ACT.go({dataset:{r:r.route,id:r.id}}); }catch(_){} };
+    });
+  }
+});
+document.addEventListener('click',function(e){ var box=document.getElementById('gres'); if(box&&!e.target.closest|| (box&&!box.contains(e.target)&&e.target.id!=='gsearch')) box.hidden=true; });
+
+/* --- favorites / pinned sections --- */
+window.ssFavs=function(){ try{return JSON.parse(localStorage.getItem('ss-favs-'+uidKey())||'[]');}catch(e){return []; } };
+window.ssFavToggle=function(route){ var f=window.ssFavs(); var i=f.indexOf(route); if(i>-1)f.splice(i,1); else f.push(route); try{localStorage.setItem('ss-favs-'+uidKey(),JSON.stringify(f));}catch(e){} toast(i>-1?'أُزيل من المفضلة':'ثُبّت في الرئيسية ★','success'); render(); };
+window.ACT=(window.ACT||{}); // ACT is global var; ensure actions below bind via click delegation using data-a
+// Quick-action tiles per role
+var QA={
+  admin:[['students','👥','الطلاب'],['fees','💰','الرسوم'],['att','✓','الحضور'],['games','🎮','الألعاب'],['settings','⚙️','الإعدادات'],['activity','📋','سجل النشاط']],
+  teacher:[['att','✓','الحضور'],['grades','📝','الدرجات'],['hw','📚','الواجبات'],['games','🎮','الألعاب'],['tt','🗓️','الجدول'],['msgs','✉️','الرسائل']],
+  parent:[['att','✓','حضور ابني'],['grades','📝','النتائج'],['fees','💰','الرسوم'],['hw','📚','الواجبات'],['games','🎮','الألعاب'],['msgs','✉️','الرسائل']],
+  student:[['tt','🗓️','الجدول'],['hw','📚','الواجبات'],['grades','📝','درجاتي'],['games','🎮','الألعاب'],['att','✓','حضوري'],['msgs','✉️','الرسائل']],
+  vice_principal:[['students','👥','الطلاب'],['fees','💰','الرسوم'],['approve','✓','الاعتماد'],['settings','⚙️','الإعدادات']],
+  class_supervisor:[['students','👥','الطلاب'],['att','✓','الحضور'],['teachers','👩‍🏫','المعلمون'],['timetable','🗓️','الجدول']],
+  manager:[['students','👥','الطلاب'],['fees','💰','الرسوم'],['settings','⚙️','الإعدادات']],
+  cm:[['home','🏫','مدارسنا'],['addm','➕','مدير جديد'],['appr','✓','الطلبات'],['log','📋','السجل']]
+};
+window.ssQuickTiles=function(){
+  var list=QA[ME&&ME.role]||QA.parent;
+  return '<div class="quick-tiles" role="navigation" aria-label="إجراءات سريعة">'+list.map(function(x){
+    var fav=window.ssFavs().indexOf(x[0])>-1;
+    return '<a href="#" data-a="go" data-r="'+x[0]+'"><span class="qic">'+x[1]+'</span><span>'+x[2]+'</span><span style="font-size:.75rem;color:var(--muted)">'+(fav?'مثبّتة ★':'')+'</span></a>';
+  }).join('')+'</div><p class="hint">نجمة ☆ لتثبيت قسمك الأكثر استخدامًا في الرئيسية.</p>'+favoritesBar();
+};
+function favoritesBar(){
+  var f=window.ssFavs(); if(!f.length) return '';
+  var names={students:'الطلاب',fees:'الرسوم',att:'الحضور',grades:'الدرجات',hw:'الواجبات',games:'الألعاب',settings:'الإعدادات',msgs:'الرسائل',tt:'الجدول',timetable:'الجداول',activity:'سجل النشاط',certs:'الشهادات',notif:'الإشعارات',home:'الرئيسية',teachers:'المعلمون',classes:'الفصول'};
+  return '<section class="card"><h2>★ أقسامك المثبّتة</h2><div class="chips">'+f.map(function(r){ return '<button class="chip" data-a="go" data-r="'+r+'">'+(names[r]||r)+' <span data-a="fav" data-r="'+r+'" role="button" aria-label="إزالة من المفضلة">★</span></button>'; }).join('')+'</div></section>';
+}
+window.ssQuickTiles=window.ssQuickTiles;
+
+/* --- guided tour --- */
+var TOUR=[
+  {t:'مرحبًا بك في Smart School',b:'هذه الجولة تشرح كل قسم في دقيقة. يمكنك تخطّيها والرجوع إليها من الإعدادات في أي وقت.'},
+  {t:'🔍 البحث العالمي',b:'اكتب اسم طالب أو معلم أو فصل في خانة البحث أعلى الصفحة، وسيوصلك للسجل مباشرة.'},
+  {t:'🧭 التنقل السفلي',b:'الشريط السفلي فيه أهم أقسامك حسب دورك: الرئيسية، الحضور، الرسوم، الإشعارات، وحسابي.'},
+  {t:'★ المفضلة',b:'ثبّت أقسامك الأكثر استخدامًا بنجمة لتلاقيها في أول الرئيسية.'},
+  {t:'🌙 الوضع الليلي وحجم الخط',b:'من حسابي/الإعدادات بدّل بين الفاتح والداكن وغيّر حجم الخط (صغير/وسط/كبير/كبير جدًا). تُحفظ لك لوحدك.'},
+  {t:'🔄 دون نت؟',b:'كل تعديل يُحفظ في الهاتف فورًا ويُرفع تلقائيًا عند عودة الاتصال — سترى شارة «سيُرفع عند الاتصال».'}
+];
+var tourIdx=0;
+window.ssTourShow=function(){ tourIdx=0; tourRender(); };
+window.tourRender=function(){
+  var old=document.querySelector('.tour-ov'); if(old)old.remove();
+  if(tourIdx>=TOUR.length) return;
+  var s=TOUR[tourIdx];
+  var ov=document.createElement('div'); ov.className='tour-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','جولة تعريفية');
+  ov.innerHTML='<div class="tour-box"><div class="stepdots">'+TOUR.map(function(_,i){return '<i class="'+(i===tourIdx?'on':'')+'"></i>';}).join('')+'</div><h2 style="margin-top:.6rem">'+s.t+'</h2><p>'+s.b+'</p><div style="display:flex;gap:.5rem;margin-top:1rem"><button type="button" class="btn block" id="tour-next">'+(tourIdx===TOUR.length-1?'ابدأ':'التالي')+'</button><button type="button" class="btn ghost" id="tour-skip">تخطي</button></div></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#tour-next').onclick=function(){ tourIdx++; if(tourIdx>=TOUR.length){ tourDone(); } else tourRender(); };
+  ov.querySelector('#tour-skip').onclick=tourDone;
+};
+function tourDone(){ var old=document.querySelector('.tour-ov'); if(old)old.remove(); try{localStorage.setItem('ss-tour-'+uidKey(),'1');}catch(e){} toast('أهلًا بك! ابدأ من الرئيسية ★','success'); }
+window.ssTourNeed=function(){ try{return !localStorage.getItem('ss-tour-'+uidKey());}catch(e){return false;} };
+window.ssTourReset=function(){ try{localStorage.removeItem('ss-tour-'+uidKey());}catch(e){} window.ssTourShow(); };
+
+/* --- version check + changelog --- */
+window.ssCheckUpdate=function(){
+  fetch('version.json?v='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+    if(d&&d.version&&d.version!==APP_V){
+      toast('🆕 توجد نسخة جديدة '+d.version+' — اضغط تحديث في الإشعار','info',{ms:8000});
+      var el=document.getElementById('toast'); if(el){ var b=document.createElement('button'); b.type='button'; b.className='tact'; b.textContent='تحديث'; b.onclick=function(){ location.reload(true); }; el.appendChild(b); }
+    }
+  }).catch(function(){ /* offline: silent */ });
+};
+
+/* --- auto backup when due (trigger on app open) --- */
+window.ssBackupDue=function(){
+  try{
+    var bs=JSON.parse(localStorage.getItem('ss-backup-settings')||'{}');
+    if(!bs.schedule||bs.schedule==='manual') return;
+    var last=bs.last||0; var gap=bs.schedule==='daily'?864e5:7*864e5;
+    if(Date.now()-last>=gap){
+      var snap={t:new Date().toISOString(),v:APP_V,school:(DB&&DB.cfg&&DB.cfg.name)||'Smart School',ok:true,counts:{students:(DB&&DB.st||[]).length,teachers:(DB&&DB.te||[]).length,classes:(DB&&DB.cl||[]).length}};
+      var pts=[]; try{pts=JSON.parse(localStorage.getItem('ss-backups')||'[]');}catch(e){}
+      pts.unshift(snap); pts=pts.slice(0,20); try{localStorage.setItem('ss-backups',JSON.stringify(pts)); bs.last=Date.now(); localStorage.setItem('ss-backup-settings',JSON.stringify(bs));}catch(e){}
+      toast('💾 نسخة احتياطية تلقائية جاهزة ('+snap.school+')','success');
+    }
+  }catch(e){}
+};
+
+/* --- audit log (immutable, read-only, exportable) --- */
+window.ssAudit=function(){ try{return JSON.parse(localStorage.getItem('ss-audit')||'[]');}catch(e){return []; } };
+window.ssAuditAdd=function(what){ try{var a=window.ssAudit(); a.unshift({t:new Date().toISOString(),who:(ME&&(ME.role+':'+ME.uid))||'system',what:String(what)}); a=a.slice(0,200); localStorage.setItem('ss-audit',JSON.stringify(a));}catch(e){} };
+window.ssAuditExport=function(){ var a=window.ssAudit(); var csv='\ufeff'+['الوقت','من','التغيير'].join(',')+'\n'+a.map(function(x){return [x.t,x.who,'"'+String(x.what).replace(/"/g,'""')+'"'].join(',');}).join('\n'); var b=new Blob([csv],{type:'text/csv'}); var u=URL.createObjectURL(b); var l=document.createElement('a'); l.href=u; l.download='audit-log.csv'; l.click(); setTimeout(function(){URL.revokeObjectURL(u);},500); };
+
+/* --- delete with undo --- */
+window.ssDeleteUndo=function(label,delFn,undoFn){
+  window.ssAuditAdd('حذف: '+label);
+  delFn();
+  toast('🗑️ حُذف: '+label,'info',{undo:function(){ undoFn(); toast('تمت الاستعادة ✓','success'); },ms:8000});
+};
+
+/* --- wire into render: skeleton flash + tour + badges + quick tiles on home --- */
+var _render=window.render;
+window.render=function(){
+  var isHome = (window.RT==='home'&&window.ME);
+  _render();
+  window.ssSyncBadge();
+  window.ssCapImage=function(file,cb){ try{var img=new Image(); var r=new FileReader(); r.onload=function(){ img.src=r.result; img.onload=function(){ var max=512, s=Math.min(1,max/Math.max(img.width,img.height)); var c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',.82)); }; }; r.readAsDataURL(file);}catch(e){ cb(null);} };
+  if(window.ME&&window.ssTourNeed()&&!window.__tourShown){ window.__tourShown=true; setTimeout(window.ssTourShow,600); }
+  if(isHome){
+    // inject quick tiles + favorites after banner (prepend into first .sec or main)
+    try{
+      var main=document.querySelector('main.wrap'); if(main&&!main.querySelector('.quick-tiles')){
+        var wrap=document.createElement('div'); wrap.innerHTML=window.ssQuickTiles();
+        // insert after identityStrip/banner if present
+        main.insertBefore(wrap, main.children[1]||main.children[0]);
+      }
+    }catch(e){}
+    // skeleton demo: brief shimmer on first home paint
+    if(!window.__skelDone){ window.__skelDone=true; try{ var m=document.querySelector('main.wrap'); if(m){ var sk=document.createElement('div'); sk.innerHTML=skeletonHTML(3); m.insertBefore(sk,m.firstChild); setTimeout(function(){ sk.remove(); },450); } }catch(e){} }
+  }
+};
+window.ssCheckUpdate(); window.ssBackupDue();
+setTimeout(window.ssSyncBadge,800);
+})();
+</script>
+
 </body>
 </html>

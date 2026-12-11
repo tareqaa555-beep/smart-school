@@ -1,6 +1,6 @@
 'use strict';
 /* Smart School — Offline-first PWA service worker */
-var VERSION = 'smart-school-v6';
+var VERSION = 'smart-school-1.2.0';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var CORE = [
@@ -138,3 +138,5 @@ self.addEventListener('notificationclick', function (event) {
     })
   );
 });
+
+/* v1.2.0: update check via version.json (client fetches it) */
