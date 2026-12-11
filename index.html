@@ -572,9 +572,9 @@ var HWS=[[0,2,'hw','تمارين الكسور العشرية ص 45'],[1,4,'hw','
 var KIND={att:'الحضور',grade:'الدرجات',fee:'الرسوم',hw:'الواجبات',msg:'الرسائل',ann:'الإعلانات'};
 var ROLE={parent:'ولي أمر',teacher:'معلم',admin:'مدير المدرسة',vice_principal:'وكيل المدرسة',class_supervisor:'مشرف الفصل',manager:'وكيل المدرسة',student:'طالب',cm:'مزود الخدمة — Creative Media'};
 /* ---------- granular permissions + role promotion ---------- */
-var PERM=[['classes.manage','الفصول والمواد'],['students.manage','إدارة الطلاب'],['teachers.manage','المعلمون'],['attendance.manage','تسجيل الحضور'],['grades.manage','رصد الدرجات'],['hw.manage','الواجبات والاختبارات'],['fees.manage','الرسوم والمدفوعات'],['announcements.manage','الإعلانات والإشعارات'],['lessons.approve','اعتماد تحضير الدروس'],['reports.view','التقارير والتصدير'],['users.manage','إدارة المستخدمين والطلبات'],['settings.manage','إعدادات المدرسة والهوية'],['slides.manage','إدارة شرائح الإعلانات'],['timetable.view','عرض الجدول'],['timetable.manage','إدارة الجدول الذكي'],['certs.view','عرض الشهادات'],['certs.issue','إصدار وإلغاء الشهادات'],['hr.view','عرض الموارد البشرية'],['hr.manage','إدارة ملفات الموظفين والعقود'],['hr.attendance','تسجيل حضور وانصراف الموظفين'],['hr.leaves','اعتماد إجازات الموظفين'],['hr.payroll','إعداد واعتماد الرواتب'],['hr.performance','تقييم وتطوير الأداء'],['hr.self','عرض ملفي وحضوري وراتبي'],['acct.view','عرض النظام المحاسبي'],['acct.manage','إدارة دليل الحسابات والإعدادات'],['acct.journal','ترحيل القيود المحاسبية'],['acct.invoice','إصدار الفواتير'],['acct.expense','تسجيل المصروفات'],['acct.loan','إدارة السلف والعهد'],['acct.payroll','ترحيل الرواتب محاسبيًا'],['acct.reports','تقارير وقوائم مالية'],['acct.self','عرض كشفي المالي'],['exam.view','عرض الاختبارات والنتائج'],['exam.manage','إدارة الاختبارات وبنك الأسئلة'],['exam.enter','رصد الدرجات'],['edu.view','عرض الإدارة التعليمية'],['edu.manage','إدارة المناهج والخطط والتوزيع'],['lib.view','عرض المكتبة والكتب'],['lib.manage','إدارة الكتب والأنشطة'],['lib.borrow','إعارة واستعارة الكتب'],['trn.view','عرض النقل المدرسي'],['trn.manage','إدارة الحافلات والخطوط والتوزيع'],['trn.att','تسجيل ركوب الحافلة'],['trn.finance','اشتراكات النقل وصيانته وتكاليفه']];
+var PERM=[['classes.manage','الفصول والمواد'],['students.manage','إدارة الطلاب'],['teachers.manage','المعلمون'],['attendance.manage','تسجيل الحضور'],['grades.manage','رصد الدرجات'],['hw.manage','الواجبات والاختبارات'],['fees.manage','الرسوم والمدفوعات'],['announcements.manage','الإعلانات والإشعارات'],['lessons.approve','اعتماد تحضير الدروس'],['reports.view','التقارير والتصدير'],['users.manage','إدارة المستخدمين والطلبات'],['settings.manage','إعدادات المدرسة والهوية'],['slides.manage','إدارة شرائح الإعلانات'],['timetable.view','عرض الجدول'],['timetable.manage','إدارة الجدول الذكي'],['certs.view','عرض الشهادات'],['certs.issue','إصدار وإلغاء الشهادات'],['hr.view','عرض الموارد البشرية'],['hr.manage','إدارة ملفات الموظفين والعقود'],['hr.attendance','تسجيل حضور وانصراف الموظفين'],['hr.leaves','اعتماد إجازات الموظفين'],['hr.payroll','إعداد واعتماد الرواتب'],['hr.performance','تقييم وتطوير الأداء'],['hr.self','عرض ملفي وحضوري وراتبي'],['acct.view','عرض النظام المحاسبي'],['acct.manage','إدارة دليل الحسابات والإعدادات'],['acct.journal','ترحيل القيود المحاسبية'],['acct.invoice','إصدار الفواتير'],['acct.expense','تسجيل المصروفات'],['acct.loan','إدارة السلف والعهد'],['acct.payroll','ترحيل الرواتب محاسبيًا'],['acct.reports','تقارير وقوائم مالية'],['acct.self','عرض كشفي المالي'],['exam.view','عرض الاختبارات والنتائج'],['exam.manage','إدارة الاختبارات وبنك الأسئلة'],['exam.enter','رصد الدرجات'],['edu.view','عرض الإدارة التعليمية'],['edu.manage','إدارة المناهج والخطط والتوزيع'],['lib.view','عرض المكتبة والكتب'],['lib.manage','إدارة الكتب والأنشطة'],['lib.borrow','إعارة واستعارة الكتب'],['trn.view','عرض النقل المدرسي'],['trn.manage','إدارة الحافلات والخطوط والتوزيع'],['trn.att','تسجيل ركوب الحافلة'],['trn.finance','اشتراكات النقل وصيانته وتكاليفه'],['inv.view','عرض المشتريات والمخازن'],['inv.manage','إدارة الموردين والأصناف والمستودعات'],['inv.approve','اعتماد طلبات الشراء'],['inv.finance','ترحيل فواتير المشتريات وتسديدها']];
 var PERM_KEYS=PERM.map(function(p){return p[0];});
-var PERM_DEF={admin:PERM_KEYS.slice(),vice_principal:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.attendance','hr.leaves','hr.self','acct.view','acct.reports','exam.view','edu.view','lib.view','trn.view','trn.manage','trn.finance'],manager:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.manage','hr.attendance','hr.leaves','hr.self','acct.view','acct.journal','acct.invoice','acct.expense','acct.loan','acct.reports','exam.view','exam.manage','exam.enter','edu.view','edu.manage','lib.view','lib.manage','lib.borrow','trn.view','trn.manage','trn.att'],class_supervisor:['students.manage','teachers.manage','attendance.manage','timetable.view','timetable.manage','certs.view','hr.view','hr.attendance','hr.self'],teacher:['attendance.manage','grades.manage','hw.manage','timetable.view','certs.view','hr.self','exam.view','exam.enter','edu.view','lib.view','lib.borrow','trn.view','trn.att'],parent:['timetable.view','certs.view','exam.view','lib.view','trn.view'],student:['timetable.view','certs.view','exam.view','lib.view','trn.view']};
+var PERM_DEF={admin:PERM_KEYS.slice(),vice_principal:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.attendance','hr.leaves','hr.self','acct.view','acct.reports','exam.view','edu.view','lib.view','trn.view','trn.manage','trn.finance','inv.view','inv.approve'],manager:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.manage','hr.attendance','hr.leaves','hr.self','acct.view','acct.journal','acct.invoice','acct.expense','acct.loan','acct.reports','exam.view','exam.manage','exam.enter','edu.view','edu.manage','lib.view','lib.manage','lib.borrow','trn.view','trn.manage','trn.att','inv.view','inv.manage','inv.approve','inv.finance'],class_supervisor:['students.manage','teachers.manage','attendance.manage','timetable.view','timetable.manage','certs.view','hr.view','hr.attendance','hr.self','inv.view'],teacher:['attendance.manage','grades.manage','hw.manage','timetable.view','certs.view','hr.self','exam.view','exam.enter','edu.view','lib.view','lib.borrow','trn.view','trn.att','inv.view'],parent:['timetable.view','certs.view','exam.view','lib.view','trn.view'],student:['timetable.view','certs.view','exam.view','lib.view','trn.view']};
 var ROLE_LAB={admin:'مدير المدرسة',vice_principal:'وكيل المدرسة',class_supervisor:'مشرف الفصل',manager:'وكيل المدرسة',teacher:'معلم',parent:'ولي أمر',student:'طالب',super_admin:'مدير مزود الخدمة'};
 function permLabel(k){var f=PERM.filter(function(p){return p[0]===k;})[0];return f?f[1]:k;}
 function effPerms(role,stored){if(Array.isArray(stored)&&stored.length)return stored.filter(function(k){return PERM_KEYS.indexOf(k)>-1;});return (PERM_DEF[role]||[]).slice();}
@@ -659,7 +659,7 @@ var RT='home';
 var NAVS={
  parent:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'النتائج',i:'book'},{r:'att',l:'الحضور',i:'check'},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt']},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['tt','hw','msgs','thread','newmsg','notif','profile','me','media','report','honor','cal','bus','rate','games','gres','ai','certs','push','verifycert']}],
  teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres','ai','tt','certs','push','media','me','hrmy']}],
- admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','hr','hremployee','hrattendance','hrleave','hrpayroll','hrperformance','hrreports','hrsettings','xexam','xexamsetup','xqbank','xeresults','xekpi','edumain','educurr','edudist','eduplan','edulesson','edutrack','eduteach','edulevel','libmain','libbook','libborrow','libstats','trnmain','trnbus','trndriver','trnroute','trnassign','trntrip','trnmt','ac','acchart','acjournal','acinvoice','acexp','acloan','acpayroll','accash','acbal','acsettings','importdata','slides','ai','certs','push','media','me']}],
+ admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','hr','hremployee','hrattendance','hrleave','hrpayroll','hrperformance','hrreports','hrsettings','xexam','xexamsetup','xqbank','xeresults','xekpi','edumain','educurr','edudist','eduplan','edulesson','edutrack','eduteach','edulevel','libmain','libbook','libborrow','libstats','trnmain','trnbus','trndriver','trnroute','trnassign','trntrip','trnmt','invmain','invsup','invwh','invitem','invreq','invinv','invstock','invasset','ac','acchart','acjournal','acinvoice','acexp','acloan','acpayroll','accash','acbal','acsettings','importdata','slides','ai','certs','push','media','me']}],
  student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres','ai','certs','push','media','me']}],
  cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'me',l:'حسابي',i:'user'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'push',l:'إشعارات Push',i:'bell'},{r:'loginslides',l:'سلايدر الدخول',i:'megaphone'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'},{r:'errors',l:'الاستقرار والنسخ',i:'gear'}]
 };
@@ -786,6 +786,7 @@ function load(){
   try{if(eduInit())save();}catch(e){}
   try{if(libInit())save();}catch(e){}
   try{if(trnInit())save();}catch(e){}
+  try{if(invInit())save();}catch(e){}
   DB.cmsch=DB.cmsch||[{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}];
   DB.cmusers=DB.cmusers||[];
   DB.cmbc=DB.cmbc||[];
@@ -1151,7 +1152,7 @@ SCR.admin.ac=acctDashboard;SCR.admin.acchart=acctChartScreen;SCR.admin.acjournal
 
 
 /* ---------- shared view pieces ---------- */
-var EXP_ROUTES={students:1,student:1,newstudent:1,teachers:1,newteacher:1,editteacher:1,parents:1,editparent:1,classes:1,grades:1,att:1,fees:1,receipt:1,payment:1,report:1,print:1,mreport:1,honor:1,timetable:1,tt:1,certs:1,activity:1,xexam:1,xexamsetup:1,xqbank:1,xetake:1,xeenter:1,xeresults:1,xekpi:1,edumain:1,educurr:1,edudist:1,eduplan:1,edulesson:1,edutrack:1,eduteach:1,edulevel:1,libmain:1,libbook:1,libborrow:1,libstats:1,trnmain:1,trnbus:1,trndriver:1,trnroute:1,trnassign:1,trntrip:1,trnmt:1,ratings:1,years:1,hr:1,hremployee:1,hrattendance:1,hrleave:1,hrpayroll:1,hrperformance:1,hrreports:1,hrsettings:1,hrmy:1,ac:1,acchart:1,acjournal:1,acinvoice:1,acexp:1,acloan:1,acpayroll:1,accash:1,acbal:1,acsettings:1};
+var EXP_ROUTES={students:1,student:1,newstudent:1,teachers:1,newteacher:1,editteacher:1,parents:1,editparent:1,classes:1,grades:1,att:1,fees:1,receipt:1,payment:1,report:1,print:1,mreport:1,honor:1,timetable:1,tt:1,certs:1,activity:1,xexam:1,xexamsetup:1,xqbank:1,xetake:1,xeenter:1,xeresults:1,xekpi:1,edumain:1,educurr:1,edudist:1,eduplan:1,edulesson:1,edutrack:1,eduteach:1,edulevel:1,libmain:1,libbook:1,libborrow:1,libstats:1,trnmain:1,trnbus:1,trndriver:1,trnroute:1,trnassign:1,trntrip:1,trnmt:1,invmain:1,invsup:1,invwh:1,invitem:1,invreq:1,invinv:1,invstock:1,invasset:1,ratings:1,years:1,hr:1,hremployee:1,hrattendance:1,hrleave:1,hrpayroll:1,hrperformance:1,hrreports:1,hrsettings:1,hrmy:1,ac:1,acchart:1,acjournal:1,acinvoice:1,acexp:1,acloan:1,acpayroll:1,accash:1,acbal:1,acsettings:1};
 function page(title,lead,body,back){
   var exp=EXP_ROUTES[RT]?('<div class="exp-bar noprint" role="group" aria-label="تصدير">'
     +'<button type="button" class="btn ghost" data-a="exp_pdf">تصدير PDF</button>'
@@ -2846,7 +2847,7 @@ SCR.admin.importdata=function(){
 SCR.admin.more=function(){
   var hrRows=hrAllowed()?[['hr','الموارد البشرية','users'],['hremployee','الموظفون','users'],['hrattendance','الحضور والانصراف','check'],['hrleave','إجازات الموظفين','cal'],['hrpayroll','رواتب الموظفين','wallet'],['hrperformance','تقييم الأداء','chart'],['hrreports','تقارير الموارد البشرية','list'],['hrsettings','إعدادات الدوام والرواتب','gear']]:[];
   var acRows=acctAllowed()?[['ac','النظام المحاسبي','wallet'],['acjournal','القيود اليومية','list'],['acinvoice','الفواتير','book'],['acexp','المصروفات','wallet'],['acloan','السلف والعهد','users'],['acpayroll','رواتب (محاسبيًا)','wallet'],['acbal','القوائم المالية','chart'],['acsettings','إعدادات المحاسبة','gear']]:[];
-  var l=[['xexam','الاختبارات والنتائج','chart'],['xexamsetup','إعداد الاختبارات','list'],['xqbank','بنك الأسئلة','book'],['xeenter','رصد الدرجات','check'],['xeresults','النتائج والمعدلات','grad'],['xekpi','تحليل الأداء','chart'],['edumain','الإدارة التعليمية','book'],['educurr','المناهج الدراسية','grad'],['edudist','توزيع المواد','list'],['eduplan','الخطط الدراسية','cal'],['edulesson','توزيع الحصص','list'],['edutrack','تغطية المنهج','chart'],['eduteach','أداء المعلمين','users'],['edulevel','مستوى الطلاب','grad'],['libmain','المكتبة والأنشطة','book'],['libbook','الكتب','list'],['libborrow','الإعارة والاستعارة','cal'],['libstats','إحصائيات المكتبة','chart'],['trnmain','النقل المدرسي','bus'],['trnbus','الحافلات','bus'],['trndriver','السائقون','user'],['trnroute','خطوط السير','list'],['trnassign','توزيع الطلاب','users'],['trntrip','ركوب ورحلات','check'],['trnmt','الصيانة والتكاليف','wallet'],['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user']].concat(hrRows).concat(acRows).concat([['classes','الفصول والمواد','grad'],['timetable','الجداول الذكية','cal'],['certs','الشهادات','grad'],['push','إشعارات Push','bell'],['verifycert','التحقق من شهادة','check'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['gapprove','طلبات الاعتماد (تحضير وألعاب)','check'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check'],['payreq','طلبات الدفع','wallet'],['importdata','استيراد البيانات','list'],['slides','شرائح الإعلانات','megaphone'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user']]);
+  var l=[['xexam','الاختبارات والنتائج','chart'],['xexamsetup','إعداد الاختبارات','list'],['xqbank','بنك الأسئلة','book'],['xeenter','رصد الدرجات','check'],['xeresults','النتائج والمعدلات','grad'],['xekpi','تحليل الأداء','chart'],['edumain','الإدارة التعليمية','book'],['educurr','المناهج الدراسية','grad'],['edudist','توزيع المواد','list'],['eduplan','الخطط الدراسية','cal'],['edulesson','توزيع الحصص','list'],['edutrack','تغطية المنهج','chart'],['eduteach','أداء المعلمين','users'],['edulevel','مستوى الطلاب','grad'],['libmain','المكتبة والأنشطة','book'],['libbook','الكتب','list'],['libborrow','الإعارة والاستعارة','cal'],['libstats','إحصائيات المكتبة','chart'],['trnmain','النقل المدرسي','bus'],['trnbus','الحافلات','bus'],['trndriver','السائقون','user'],['trnroute','خطوط السير','list'],['trnassign','توزيع الطلاب','users'],['trntrip','ركوب ورحلات','check'],['trnmt','الصيانة والتكاليف','wallet'],['invmain','المشتريات والمخازن','list'],['invsup','الموردون','user'],['invwh','المستودعات','home'],['invitem','الأصناف','book'],['invreq','طلبات الشراء','check'],['invinv','فواتير المشتريات','wallet'],['invstock','الجرد والصرف والعهد','chart'],['invasset','الأصول والصيانة','gear'],['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user']].concat(hrRows).concat(acRows).concat([['classes','الفصول والمواد','grad'],['timetable','الجداول الذكية','cal'],['certs','الشهادات','grad'],['push','إشعارات Push','bell'],['verifycert','التحقق من شهادة','check'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['gapprove','طلبات الاعتماد (تحضير وألعاب)','check'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check'],['payreq','طلبات الدفع','wallet'],['importdata','استيراد البيانات','list'],['slides','شرائح الإعلانات','megaphone'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user']]);
   return page('المزيد','',moreList(l)+contactCard());
 };
 
@@ -3706,10 +3707,10 @@ SCR.cm.log=function(){
 /* ===== المساعد الذكي Gemini + مصفوفة صلاحيات الباقات (برو فأعلى فقط للذكاء) ===== */
 /* AI-TEST-START */
 var PLAN_PERM_DEFAULT={
- trial:{students:1,attendance:1,grades:1,fees:1,wallets:0,games:0,identity:0,reports:0,slides:1,wa:1,import:0,export:1,backup:0,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0,hr:0,acct:0,exam:0,edu:0,lib:0,trn:0},
- basic:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:0,reports:0,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0,hr:0,acct:0,exam:0,edu:0,lib:0,trn:0},
- advanced:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:1,exam:1,edu:1,lib:1,trn:1},
- full:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:1,exam:1,edu:1,lib:1,trn:1}
+ trial:{students:1,attendance:1,grades:1,fees:1,wallets:0,games:0,identity:0,reports:0,slides:1,wa:1,import:0,export:1,backup:0,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0,hr:0,acct:0,exam:0,edu:0,lib:0,trn:0,inv:0},
+ basic:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:0,reports:0,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0,hr:0,acct:0,exam:0,edu:0,lib:0,trn:0,inv:0},
+ advanced:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:1,exam:1,edu:1,lib:1,trn:1,inv:1},
+ full:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:1,exam:1,edu:1,lib:1,trn:1,inv:1}
 };
 var PERM_DEFS=[
  {k:'students',t:'إدارة الطلاب والفصول'},{k:'attendance',t:'الحضور والغياب'},{k:'grades',t:'الدرجات والنتائج'},
@@ -3719,7 +3720,7 @@ var PERM_DEFS=[
  {k:'import',t:'استيراد Excel / CSV'},{k:'export',t:'تصدير PDF / Excel'},{k:'backup',t:'النسخ الاحتياطي الكامل'},
  {k:'accounts',t:'إنشاء الحسابات والترقية'},{k:'ai',t:'مساعد الذكاء الاصطناعي (برو فأعلى فقط)'},
  {k:'unlim',t:'بلا حدود للطلاب والمستخدمين'},{k:'timetable',t:'الجدول الذكي (توليد وتعديل)'},
- {k:'certs',t:'الشهادات بتحقق QR'},{k:'push',t:'إشعارات Push الفورية (برو + الشراء الكامل افتراضيًا)'},{k:'hr',t:'نظام الموارد البشرية (برو + الشراء الكامل افتراضيًا)'},{k:'acct',t:'النظام المحاسبي المتكامل (برو + الشراء الكامل افتراضيًا)'},{k:'exam',t:'نظام الاختبارات والنتائج (برو + الشراء الكامل افتراضيًا)'},{k:'edu',t:'الإدارة التعليمية المتكاملة (برو + الشراء الكامل افتراضيًا)'},{k:'lib',t:'المكتبة والأنشطة (برو + الشراء الكامل افتراضيًا)'},{k:'trn',t:'إدارة النقل المدرسي (برو + الشراء الكامل افتراضيًا)'}
+ {k:'certs',t:'الشهادات بتحقق QR'},{k:'push',t:'إشعارات Push الفورية (برو + الشراء الكامل افتراضيًا)'},{k:'hr',t:'نظام الموارد البشرية (برو + الشراء الكامل افتراضيًا)'},{k:'acct',t:'النظام المحاسبي المتكامل (برو + الشراء الكامل افتراضيًا)'},{k:'exam',t:'نظام الاختبارات والنتائج (برو + الشراء الكامل افتراضيًا)'},{k:'edu',t:'الإدارة التعليمية المتكاملة (برو + الشراء الكامل افتراضيًا)'},{k:'lib',t:'المكتبة والأنشطة (برو + الشراء الكامل افتراضيًا)'},{k:'trn',t:'إدارة النقل المدرسي (برو + الشراء الكامل افتراضيًا)'},{k:'inv',t:'المشتريات والمخازن (برو + الشراء الكامل افتراضيًا)'}
 ];
 var PLAN_CODES=[['trial','التجريبية'],['basic','التوفير (الأساسية)'],['advanced','برو (المتقدمة)'],['full','الشراء الكامل']];
 function planPerm(){
@@ -3750,7 +3751,7 @@ function aiUpgradeHTML(feat){
  var wa='https://wa.me/967773201030?text='+encodeURIComponent('مرحبًا، أريد ترقية اشتراك مدرستنا في Smart School إلى باقة برو لتفعيل هذه الميزة.');
  return '<p class="lead">هذه الميزة خاصة بباقة برو (30,000 ر.ي/شهر) وباقة الشراء الكامل. خطتك الحالية: '+planLabel(planCode())+'. رقِّ خطتك لفتحها فورًا.</p>'
   +'<div class="btn-row"><a class="btn block" href="'+wa+'" target="_blank" rel="noopener">ترقية إلى باقة برو عبر واتساب Creative Media</a></div>'
-  +(feat==='exam'?'<p class="small">نظام الاختبارات والنتائج: إعداد الاختبارات، بنك الأسئلة، الاختبارات الإلكترونية، رصد درجات مرتبطة بالدرجات الحالية، توزيع الدرجات حسب المواد، المعدلات، النتائج الشهرية والفصلية والنهائية، كشوف وشهادات، الترتيب، وتحليل الأداء — يُفتح فور الترقية.</p>':feat==='trn'?'<p class="small">إدارة النقل المدرسي: الحافلات والسائقون وخطوط السير، توزيع الطلاب على الحافلات، اشتراكات النقل، الصيانة والتكاليف، حضور الركوب وإشعار وصول ولي الأمر — يُفتح فور الترقية.</p>':feat==='lib'?'<p class="small">المكتبة والأنشطة: كتب مع ملفات PDF وأرشيف دون اتصال، بحث فوري، نظام إعارة واستعارة بمواعيد وتأخيرات، وإحصائيات وربط بالمركز الإعلامي — يُفتح فور الترقية.</p>':feat==='edu'?'<p class="small">الإدارة التعليمية: المناهج الدراسية، توزيع المواد على الصفوف، الخطط الدراسية وتوزيع الحصص، الجداول، الحصص اليومية، متابعة تنفيذ المنهج، أداء المعلمين، ومستوى الطلاب — يُفتح فور الترقية.</p>':feat==='acct'?'<p class="small">النظام المحاسبي المتكامل: قيد محاسبي مزدوج، فواتير، رسوم، مصروفات، سلف، رواتب، ميزان مراجعة وقوائم مالية — يُفتح فور الترقية.</p>':feat==='hr'?'<p class="small">نظام الموارد البشرية مدمج في Smart School: ملفات الموظفين، الحضور والانصراف، الإجازات، الرواتب، الأداء، والامتثال — يُفتح فور الترقية.</p>':'<p class="small">المساعد الذكي يعمل عبر Gemini ويُدار مركزيًا من لوحة مزود الخدمة — باقة التوفير لا تشمله أبدًا.</p>');
+  +(feat==='exam'?'<p class="small">نظام الاختبارات والنتائج: إعداد الاختبارات، بنك الأسئلة، الاختبارات الإلكترونية، رصد درجات مرتبطة بالدرجات الحالية، توزيع الدرجات حسب المواد، المعدلات، النتائج الشهرية والفصلية والنهائية، كشوف وشهادات، الترتيب، وتحليل الأداء — يُفتح فور الترقية.</p>':feat==='inv'?'<p class="small">المشتريات والمخازن: طلبات الشراء واعتمادها، الموردون، فواتير المشتريات المرحّلة محاسبيًا، المستودعات، الجرد، الصرف، العهد، الأصول والصيانة — تُفتح فور الترقية.</p>':feat==='trn'?'<p class="small">إدارة النقل المدرسي: الحافلات والسائقون وخطوط السير، توزيع الطلاب على الحافلات، اشتراكات النقل، الصيانة والتكاليف، حضور الركوب وإشعار وصول ولي الأمر — يُفتح فور الترقية.</p>':feat==='lib'?'<p class="small">المكتبة والأنشطة: كتب مع ملفات PDF وأرشيف دون اتصال، بحث فوري، نظام إعارة واستعارة بمواعيد وتأخيرات، وإحصائيات وربط بالمركز الإعلامي — يُفتح فور الترقية.</p>':feat==='edu'?'<p class="small">الإدارة التعليمية: المناهج الدراسية، توزيع المواد على الصفوف، الخطط الدراسية وتوزيع الحصص، الجداول، الحصص اليومية، متابعة تنفيذ المنهج، أداء المعلمين، ومستوى الطلاب — يُفتح فور الترقية.</p>':feat==='acct'?'<p class="small">النظام المحاسبي المتكامل: قيد محاسبي مزدوج، فواتير، رسوم، مصروفات، سلف، رواتب، ميزان مراجعة وقوائم مالية — يُفتح فور الترقية.</p>':feat==='hr'?'<p class="small">نظام الموارد البشرية مدمج في Smart School: ملفات الموظفين، الحضور والانصراف، الإجازات، الرواتب، الأداء، والامتثال — يُفتح فور الترقية.</p>':'<p class="small">المساعد الذكي يعمل عبر Gemini ويُدار مركزيًا من لوحة مزود الخدمة — باقة التوفير لا تشمله أبدًا.</p>');
 }
 function aiCtx(kind){
  var late=0,paidN=0,absToday=0;
@@ -4234,7 +4235,7 @@ function lpItem(p,who){
 }
 SCR.teacher.more=function(){
   var hrRows=hrAllowed()?[['hrmy','ملفي وحضوري وراتبي','users']]:[];
-  return page('المزيد','',moreList([['xqbank','بنك الأسئلة','list'],['xeenter','رصد الدرجات','chart'],['xeresults','نتائج الاختبارات','grad'],['edulevel','مستوى طلابي','users'],['libbook','كتب المكتبة','book'],['trntrip','ركوب الحافلة','bus'],['tt','جدولي الأسبوعي','cal'],['certs','شهادات طلابي','grad'],['push','إشعارات Push','bell']].concat(hrRows).concat([['lessons','تحضير الدروس','book'],['games','الألعاب التعليمية','game'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user'],['notes','ملاحظات الطلاب للتقرير','list'],['cal','التقويم المدرسي','cal'],['msgs','الرسائل','msg']].concat(nfCanTeacher()?[['nsend','إرسال إشعار لفصلي','bell']]:[]))));
+  return page('المزيد','',moreList([['xqbank','بنك الأسئلة','list'],['xeenter','رصد الدرجات','chart'],['xeresults','نتائج الاختبارات','grad'],['edulevel','مستوى طلابي','users'],['libbook','كتب المكتبة','book'],['trntrip','ركوب الحافلة','bus'],['invitem','الأصناف','book'],['tt','جدولي الأسبوعي','cal'],['certs','شهادات طلابي','grad'],['push','إشعارات Push','bell']].concat(hrRows).concat([['lessons','تحضير الدروس','book'],['games','الألعاب التعليمية','game'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user'],['notes','ملاحظات الطلاب للتقرير','list'],['cal','التقويم المدرسي','cal'],['msgs','الرسائل','msg']].concat(nfCanTeacher()?[['nsend','إرسال إشعار لفصلي','bell']]:[]))));
 };
 SCR.teacher.lessons=function(){
   var mine=DB.lp.filter(function(p){return p.tid===ME.uid;}).sort(function(a,b){return a.d<b.d?1:-1;});
@@ -6487,6 +6488,7 @@ function routeBlocked(){
   if(['edumain','educurr','edudist','eduplan','edulesson','edutrack','eduteach','edulevel'].indexOf(r)>-1)return !(ME.role==='admin'||can('edu.view')||can('edu.manage'));
   if(['libmain','libbook','libborrow','libstats'].indexOf(r)>-1)return !(ME.role==='admin'||can('lib.view')||can('lib.manage')||can('lib.borrow'));
   if(['trnmain','trnbus','trndriver','trnroute','trnassign','trntrip','trnmt'].indexOf(r)>-1)return !(ME.role==='admin'||can('trn.view')||can('trn.manage')||can('trn.att')||can('trn.finance'));
+  if(['invmain','invsup','invwh','invitem','invreq','invinv','invstock','invasset'].indexOf(r)>-1)return !(ME.role==='admin'||can('inv.view')||can('inv.manage')||can('inv.approve')||can('inv.finance'));
   if(/^hr/.test(r))return !(ME.role==='admin'||can('hr.view')||can('hr.manage')||can('hr.attendance')||can('hr.leaves')||can('hr.payroll')||can('hr.performance'));
   if(ADMIN_ONLY[r])return !(ME.role==='admin'||can('settings.manage')||can('users.manage')||can('announcements.manage')||can('slides.manage'));
   if(r==='nsend')return !(ME.role==='admin'||(typeof nfCanTeacher==='function'&&nfCanTeacher()));
@@ -7435,6 +7437,303 @@ ACT.tp_notify=function(el){
 };
 
 
+
+/* ===== 14-inv: المشتريات والمخازن (Pro) مع الترحيل المحاسبي ===== */
+UI.inv={draft:null};
+function inv(){return DB.inv||{suppliers:[],warehouses:[],items:[],requests:[],invoices:[],moves:[],dispenses:[],custodies:[],assets:[],seq:0};}
+function invAllowed(){return hasPerm('inv');}
+function invCan(p){return !!ME&&(ME.role==='admin'||can(p));}
+function invView(){return invCan('inv.view')||invCan('inv.manage')||invCan('inv.approve')||invCan('inv.finance');}
+function invManage(){return invCan('inv.manage');}
+function invApprove(){return invCan('inv.approve')||invManage();}
+function invFin(){return invCan('inv.finance')||invManage();}
+function invAccId(){
+  try{
+    var A=DB.acct; if(!A||!Array.isArray(A.accounts))return '';
+    var a=A.accounts.filter(function(x){return x.code==='1301';})[0];
+    if(a)return a.id;
+    var id='a'+Date.now().toString(36);
+    A.accounts.push({id:id,code:'1301',name:'مخزون ومستودعات',type:'asset',open:0,active:1});
+    return id;
+  }catch(e){return '';}
+}
+function invInit(){
+  var changed=false; if(!DB)return false;
+  if(!DB.inv||typeof DB.inv!=='object'){DB.inv={suppliers:[],warehouses:[],items:[],requests:[],invoices:[],moves:[],dispenses:[],custodies:[],assets:[],seeded:false,seq:0};changed=true;}
+  var I=DB.inv;
+  ['suppliers','warehouses','items','requests','invoices','moves','dispenses','custodies','assets'].forEach(function(k){if(!Array.isArray(I[k])){I[k]=[];changed=true;}});
+  try{
+    var A=DB.acct;
+    if(A&&Array.isArray(A.accounts)&&!A.accounts.some(function(x){return x.code==='1301';})){
+      A.accounts.push({id:'a'+Date.now().toString(36),code:'1301',name:'مخزون ومستودعات',type:'asset',open:0,active:1});
+      changed=true;
+    }
+  }catch(e){}
+  if(!I.seeded){
+    I.seeded=true;changed=true;
+    I.warehouses.push({id:'w1',name:'المستودع الرئيسي — تجريبي',loc:''});
+    I.suppliers.push({id:'sp1',name:'مورد تجريبي — مكتبة وأدوات',phone:'',note:''});
+    I.items.push({id:'i1',name:'ورق تصوير A4 — تجريبي',unit:'رزمة',wh:'w1',warn:5,cat:'consumable'});
+    I.items.push({id:'i2',name:'أقلام — تجريبي',unit:'حبة',wh:'w1',warn:50,cat:'consumable'});
+    I.moves.push({id:'mv1',date:NOW,wh:'w1',item:'i1',qty:50,why:'in',ref:'افتتاحي',note:'رصيد افتتاحي'});
+    I.moves.push({id:'mv2',date:NOW,wh:'w1',item:'i2',qty:200,why:'in',ref:'افتتاحي',note:'رصيد افتتاحي'});
+    I.requests.push({id:'rq1',no:'PR-0001',title:'ورق تصوير — طلب تجريبي',item:'i1',qty:20,wh:'w1',by:'الإدارة',date:NOW,status:'new',note:''});
+    I.seq=1;
+    I.assets.push({id:'as1',name:'حاسوب مكتب — تجريبي',code:'AS-001',wh:'w1',qty:1,val:150000,cond:'جيد',status:'active',note:'',mt:[]});
+  }
+  return changed;
+}
+function invWhName(id){var w=by(inv().warehouses,id);return w?w.name:'—';}
+function invSupName(id){var s=by(inv().suppliers,id);return s?s.name:'—';}
+function invItemName(id){var it=by(inv().items,id);return it?it.name:'—';}
+function invQty(wh,item){var s=0;inv().moves.forEach(function(m){if(m.wh===wh&&m.item===item)s+=(+m.qty||0);});return s;}
+function invQtyAll(item){var s=0;inv().moves.forEach(function(m){if(m.item===item)s+=(+m.qty||0);});return s;}
+function invCustOut(item){var s=0;inv().custodies.forEach(function(c){if(c.item===item&&!c.returned)s+=(+c.qty||0);});return s;}
+function invAvail(wh,item){return invQty(wh,item)-invCustOut(item);}
+function invReqName(id){var r=by(inv().requests,id);return r?(r.no+' — '+r.title):'';}
+function invNextPR(){var I=inv();I.seq=(+I.seq||0)+1;return 'PR-'+String(I.seq).padStart(4,'0');}
+function invGate(){
+  if(!ME)return page('المشتريات والمخازن','',empty('سجل الدخول أولاً.'));
+  if(!invAllowed())return page('المشتريات والمخازن','طلبات الشراء واعتمادها، الموردون، فواتير المشتريات، المستودعات، الجرد، الصرف، العهد، الأصول والصيانة — داخل Smart School.',aiUpgradeHTML('inv'),'more');
+  if(!invView())return page('صلاحية غير كافية','هذه الوحدة تحتاج صلاحية المشتريات والمخازن من الإدارة.',empty('اطلب من المدير تفعيل صلاحية المشتريات لحسابك.'),'home');
+  return null;
+}
+function invTabs(cur){
+  var bs=[['invmain','لوحة المخازن'],['invsup','الموردون'],['invwh','المستودعات'],['invitem','الأصناف'],['invreq','طلبات الشراء'],['invinv','فواتير المشتريات'],['invstock','الجرد والصرف والعهد'],['invasset','الأصول والصيانة']];
+  return '<div class="hr-tabs" role="tablist" aria-label="أقسام المشتريات">'+bs.map(function(x){return '<button type="button" class="chip'+(cur===x[0]?' on':'')+'" data-a="go" data-r="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';
+}
+function invDash(){
+  var g=invGate(); if(g)return g;
+  var I=inv();
+  var low=I.items.filter(function(it){return invQty(it.wh,it.id)<=(+it.warn||0);});
+  var pend=I.requests.filter(function(r){return r.status==='new';});
+  var overdue=I.custodies.filter(function(c){return !c.returned&&c.date<=addDays(NOW,-30);});
+  var alerts=[];
+  low.forEach(function(it){alerts.push({t:'مخزون منخفض',sub:it.name+' — المتبقي '+invQty(it.wh,it.id),r:'invstock',cls:'warn'});});
+  if(pend.length)alerts.push({t:'طلبات شراء بانتظار الاعتماد',sub:pend.length+' طلبًا جديدًا',r:'invreq',cls:'bad'});
+  if(overdue.length)alerts.push({t:'عهد لم تُرجع',sub:overdue.length+' عهدة متأخرة',r:'invstock',cls:'warn'});
+  var invBal=0; try{var aid=acctAccounts().filter(function(a){return a.code==='1301';})[0]; if(aid)invBal=acctBalance(aid.id);}catch(e){}
+  return page('المشتريات والمخازن','طلبات الشراء واعتمادها، الموردون، فواتير المشتريات المرحّلة محاسبيًا، المستودعات، الجرد، الصرف، العهد، الأصول والصيانة.',
+    invTabs('invmain')+tiles([['أصناف',I.items.length,'في المستودعات',''],['موردون',I.suppliers.length,'مسجلون',''],['طلبات معلقة',pend.length,'بانتظار الاعتماد',pend.length?'warn':'ok'],['مخزون محاسبي',money(invBal),'حساب 1301','']])
+    +sec('تنبيهات',alerts.length?items(alerts.map(function(a){return item(h(a.t),h(a.sub),pill(a.cls==='bad'?'خطر':'تنبيه',a.cls||'warn')+btn('فتح','data-a="go" data-r="'+a.r+'"','ghost')); })):empty('لا تنبيهات حاليًا.'))
+    +sec('الأصناف والأرصدة',items(I.items.map(function(it){return item(h(it.name),h(invWhName(it.wh))+' · المتاح '+invAvail(it.wh,it.id)+' '+h(it.unit),pill(invQty(it.wh,it.id)<=(+it.warn||0)?'منخفض':'متوفر',invQty(it.wh,it.id)<=(+it.warn||0)?'warn':'ok')); }))) ,'more');
+}
+function invSupScreen(){
+  var g=invGate(); if(g)return g;
+  var rows=inv().suppliers.map(function(s){return item(h(s.name),h(s.phone||'')+(s.note?'<br><small class="hr-small">'+h(s.note)+'</small>':''),invManage()?'<button class="link" data-a="sup_del" data-id="'+s.id+'">حذف</button>':'');});
+  var form=invManage()?'<form class="card" data-f="supnew"><h2>مورد جديد</h2><div class="hr-form-grid">'
+    +fld('اسم المورد','<input class="in" name="name" maxlength="90" required>')
+    +fld('الهاتف','<input class="in" name="phone" maxlength="20">')
+    +fld('ملاحظة','<input class="in" name="note" maxlength="140">')
+    +fld('',''+btn('حفظ المورد','type="submit"','block'))+'</div></form>':'';
+  return page('إدارة الموردين','موردو المشتريات وجهات الاتصال بهم.',invTabs('invsup')+form+sec('الموردون',rows.length?items(rows):empty('لا موردين مسجلين.')),'more');
+}
+function invWhScreen(){
+  var g=invGate(); if(g)return g;
+  var rows=inv().warehouses.map(function(w){var n=inv().items.filter(function(it){return it.wh===w.id;}).length;return item(h(w.name),h(w.loc||'')+' · '+n+' صنفًا',invManage()?'<button class="link" data-a="wh_del" data-id="'+w.id+'">حذف</button>':'');});
+  var form=invManage()?'<form class="card" data-f="whnew"><h2>مستودع جديد</h2><div class="hr-form-grid">'
+    +fld('اسم المستودع','<input class="in" name="name" maxlength="90" required>')
+    +fld('الموقع','<input class="in" name="loc" maxlength="90">')
+    +fld('',''+btn('حفظ المستودع','type="submit"','block'))+'</div></form>':'';
+  return page('إدارة المستودعات','مستودعات المدرسة ومواقعها.',invTabs('invwh')+form+sec('المستودعات',rows.length?items(rows):empty('لا مستودعات مسجلة.')),'more');
+}
+function invItemScreen(){
+  var g=invGate(); if(g)return g;
+  var rows=inv().items.map(function(it){
+    var q=invQty(it.wh,it.id), av=invAvail(it.wh,it.id);
+    return [h(it.name),h(invWhName(it.wh)),q+' '+h(it.unit),av+' '+h(it.unit),pill(q<=(+it.warn||0)?'منخفض':'متوفر',q<=(+it.warn||0)?'warn':'ok')+(invManage()?'<button class="link" data-a="it_del" data-id="'+it.id+'">حذف</button>':'')];
+  });
+  var form=invManage()?'<form class="card" data-f="itnew"><h2>صنف جديد</h2><div class="hr-form-grid">'
+    +fld('اسم الصنف','<input class="in" name="name" maxlength="90" required>')
+    +fld('الوحدة','<input class="in" name="unit" maxlength="30" placeholder="رزمة / حبة / كرتون">')
+    +fld('المستودع',sel('wh',inv().warehouses.map(function(w){return [w.id,w.name];}),inv().warehouses[0]?inv().warehouses[0].id:''))
+    +fld('حد التنبيه','<input class="in" name="warn" type="number" min="0" value="5">')
+    +fld('النوع',sel('cat',[['consumable','مستهلك'],['asset','أصل']],'consumable'))
+    +fld('',''+btn('حفظ الصنف','type="submit"','block'))+'</div></form>':'';
+  return page('الأصناف والمخزون','أصناف المستودع وأرصدتها والمتاح بعد العهد.',invTabs('invitem')+form+sec('الأصناف',rows.length?tbl(['الصنف','المستودع','الرصيد','المتاح',''],rows):empty('لا أصناف مسجلة.')),'more');
+}
+function invReqScreen(){
+  var g=invGate(); if(g)return g;
+  var rows=inv().requests.slice().reverse().map(function(r){
+    var st={new:'جديد',approved:'معتمد',rejected:'مرفوض',fulfilled:'نُفّذ'}[r.status]||r.status;
+    var cls=r.status==='approved'?'ok':r.status==='rejected'?'bad':r.status==='fulfilled'?'':'warn';
+    var acts='';
+    if(invApprove()&&r.status==='new'){acts='<button class="link" data-a="req_ap" data-id="'+r.id+'" data-v="approved">اعتماد</button><button class="link" data-a="req_ap" data-id="'+r.id+'" data-v="rejected">رفض</button>';}
+    if(invApprove()){acts+='<button class="link" data-a="req_del" data-id="'+r.id+'">حذف</button>';}
+    return [h(r.no)+' · '+h(r.title),h(invItemName(r.item))+' × '+r.qty+' '+h((by(inv().items,r.item)||{}).unit||'')+'<br><small class="hr-small">'+h(invWhName(r.wh))+' · '+h(r.by||'')+' · '+dStr(r.date)+'</small>',pill(st,cls)+acts];
+  });
+  var form=invManage()?'<form class="card" data-f="reqnew"><h2>طلب شراء جديد</h2><div class="hr-form-grid">'
+    +fld('عنوان الطلب','<input class="in" name="title" maxlength="90" required>')
+    +fld('الصنف',sel('item',inv().items.map(function(it){return [it.id,it.name];}),inv().items[0]?inv().items[0].id:''))
+    +fld('الكمية','<input class="in" name="qty" type="number" min="1" value="10">')
+    +fld('المستودع',sel('wh',inv().warehouses.map(function(w){return [w.id,w.name];}),inv().warehouses[0]?inv().warehouses[0].id:''))
+    +fld('ملاحظة','<input class="in" name="note" maxlength="140">')
+    +fld('',''+btn('تسجيل الطلب','type="submit"','block'))+'</div></form>':'';
+  return page('طلبات الشراء واعتمادها','طلبات شراء جديدة ثم اعتمادها أو رفضها، وربطها بفاتورة مشتريات عند التنفيذ.',invTabs('invreq')+form+sec('الطلبات',rows.length?items(rows.map(function(x){return item(x[0],x[1],x[2]);})):empty('لا طلبات بعد.')),'more');
+}
+function invInvScreen(){
+  var g=invGate(); if(g)return g;
+  var I=inv();
+  var d=UI.inv.draft;
+  var draftHtml='<p class="hint hr-small">أنشئ فاتورة مشتريات: رأس الفاتورة ثم سطورها ثم ترحيلها. عند الترحيل تزداد المخزونات ويُرحّل قيد (مدين مخزون / دائن موردين) في النظام المحاسبي.</p>';
+  if(invManage()){
+    draftHtml+='<form class="card" data-f="invhead"><h2>رأس الفاتورة</h2><div class="hr-form-grid">'
+      +fld('المورد',sel('sup',I.suppliers.map(function(s){return [s.id,s.name];}),d?d.sup:(I.suppliers[0]?I.suppliers[0].id:'')))
+      +fld('المستودع',sel('wh',I.warehouses.map(function(w){return [w.id,w.name];}),d?d.wh:(I.warehouses[0]?I.warehouses[0].id:'')))
+      +fld('التاريخ','<input class="in" name="date" type="date" value="'+(d?d.date:NOW)+'">')
+      +fld('طلب مرتبط (اختياري)',sel('req',[['','بدون طلب']].concat(I.requests.filter(function(r){return r.status==='approved';}).map(function(r){return [r.id,r.no+' — '+r.title];})),d?d.req:''))
+      +fld('',''+btn('إنشاء/بدء المسودة','type="submit"','block'))+'</div></form>';
+    if(d){
+      draftHtml+='<form class="card" data-f="invline"><h2>إضافة سطر</h2><div class="hr-form-grid">'
+        +fld('الصنف',sel('item',I.items.map(function(it){return [it.id,it.name];}),I.items[0]?I.items[0].id:''))
+        +fld('الكمية','<input class="in" name="qty" type="number" min="1" value="1">')
+        +fld('سعر الوحدة','<input class="in" name="price" type="number" min="0" value="0">')
+        +fld('',''+btn('إضافة السطر','type="submit"','block'))+'</div></form>';
+      var total=d.lines.reduce(function(a,l){return a+(+l.qty||0)*(+l.price||0);},0);
+      draftHtml+='<div class="card"><h2>مسودة الفاتورة</h2>'+(d.lines.length?tbl(['الصنف','كمية','سعر','سطر'],d.lines.map(function(l){return [h(invItemName(l.item)),l.qty,money(l.price),money((+l.qty||0)*(+l.price||0))];})):empty('لا سطور بعد.'))
+        +'<p>الإجمالي: <b>'+money(total)+'</b></p>'+(invFin()?btn('ترحيل الفاتورة وإدخال المخزون','data-a="inv_post"','block'):'<p class="hint hr-small">الترحيل يحتاج صلاحية التر شيل المالي.</p>')+'</div>';
+    }
+  }
+  var rows=I.invoices.slice().reverse().map(function(v){
+    var st=v.status==='paid'?'مسددة':'مرحّلة';
+    var acts='';
+    if(invFin()&&v.status==='posted'){acts='<button class="link" data-a="inv_pay" data-id="'+v.id+'">تسديد</button>';}
+    if(invManage()){acts+='<button class="link" data-a="inv_del" data-id="'+v.id+'">حذف</button>';}
+    return item(h(v.no)+' · '+h(invSupName(v.sup)),h(v.date)+' · '+h(invWhName(v.wh))+' · الإجمالي '+money(v.total)+' · قيد '+(v.jno||'')+(v.req?'<br><small class="hr-small">طلب: '+h(invReqName(v.req))+'</small>':''),pill(st,v.status==='paid'?'ok':'warn')+acts);
+  });
+  return page('فواتير المشتريات','فواتير مشتريات رمت لجرد؟ لا — كل فاتورة مرحّلة تزيد مخزون المستودع وتُنشئ قيدًا محاسبيًا، وتسديدها يُطفئ مديونية الموردين.',draftHtml+invTabs('invinv')+sec('الفواتير',rows.length?items(rows):empty('لا فواتير مشتريات بعد.')),'more');
+}
+function invStockScreen(){
+  var g=invGate(); if(g)return g;
+  var I=inv();
+  var counts=I.moves.filter(function(m){return m.why==='count';}).slice(-8).reverse().map(function(m){
+    return item(h(invItemName(m.item)),dStr(m.date)+' · '+h(invWhName(m.wh))+' · تعديل '+(m.qty>0?'+':'')+m.qty+' '+h((by(I.items,m.item)||{}).unit||'')+' · '+h(m.note||''),'');
+  });
+  var disps=I.dispenses.slice().reverse().map(function(d){
+    return item(h(invItemName(d.item)),dStr(d.date)+' · '+h(invWhName(d.wh))+' · '+d.qty+' '+h((by(I.items,d.item)||{}).unit||'')+' · صرف إلى '+h(d.to)+(d.note?'<br><small class="hr-small">'+h(d.note)+'</small>':''),'');
+  });
+  var custs=I.custodies.slice().reverse().map(function(c){
+    var st=c.returned?'أُرجعت':'بحوزة';
+    var cls=c.returned?'':'warn';
+    var acts=c.returned?'':'<button class="link" data-a="cst_ret" data-id="'+c.id+'">تسجيل الإرجاع</button>';
+    return item(h(invItemName(c.item)),'لدى '+h(c.holder)+' · '+c.qty+' '+h((by(I.items,c.item)||{}).unit||'')+' · '+dStr(c.date)+(c.due?' · استحقاق '+dStr(c.due):'')+(c.note?'<br><small class="hr-small">'+h(c.note)+'</small>':''),pill(st,cls)+acts);
+  });
+  var cntForm=invManage()?'<form class="card" data-f="cntnew"><h2>جرد فعلي — تعديل فرق</h2><div class="hr-form-grid">'
+    +fld('المستودع',sel('wh',I.warehouses.map(function(w){return [w.id,w.name];}),I.warehouses[0]?I.warehouses[0].id:''))
+    +fld('الصنف',sel('item',I.items.map(function(it){return [it.id,it.name];}),I.items[0]?I.items[0].id:''))
+    +fld('الكمية الفعلية','<input class="in" name="actual" type="number" min="0" value="0">')
+    +fld('التاريخ','<input class="in" name="d" type="date" value="'+NOW+'">')
+    +fld('ملاحظة','<input class="in" name="note" maxlength="140">')
+    +fld('',''+btn('تسجيل الجرد','type="submit"','block'))+'</div></form>':'';
+  var dspForm=invManage()?'<form class="card" data-f="dspnew"><h2>صرف أدوات ومستلزمات</h2><div class="hr-form-grid">'
+    +fld('المستودع',sel('wh',I.warehouses.map(function(w){return [w.id,w.name];}),I.warehouses[0]?I.warehouses[0].id:''))
+    +fld('الصنف',sel('item',I.items.map(function(it){return [it.id,it.name];}),I.items[0]?I.items[0].id:''))
+    +fld('الكمية','<input class="in" name="qty" type="number" min="1" value="1">')
+    +fld('صُرف إلى','<input class="in" name="to" maxlength="80" placeholder="فصل / إدارة / جهة">')
+    +fld('ملاحظة','<input class="in" name="note" maxlength="140">')
+    +fld('',''+btn('تسجيل الصرف','type="submit"','block'))+'</div></form>':'';
+  var cstForm=invManage()?'<form class="card" data-f="cstnew"><h2>عهدة جديدة</h2><div class="hr-form-grid">'
+    +fld('الصنف',sel('item',I.items.map(function(it){return [it.id,it.name];}),I.items[0]?I.items[0].id:''))
+    +fld('الكمية','<input class="in" name="qty" type="number" min="1" value="1">')
+    +fld('بحوزة','<input class="in" name="holder" maxlength="80" required>')
+    +fld('استحقاق الإرجاع','<input class="in" name="due" type="date">')
+    +fld('ملاحظة','<input class="in" name="note" maxlength="140">')
+    +fld('',''+btn('تسجيل العهدة','type="submit"','block'))+'</div></form>':'';
+  return page('الجرد والصرف والعهد','جرد فعلي مع تسجيل فروقات، صرف أدوات، ومتابعة العهد حتى الإرجاع.',
+    invTabs('invstock')+cntForm+sec('آخر الجرود',counts.length?items(counts):empty('لا جرود بعد.'))+dspForm+sec('الصرف',disps.length?items(disps):empty('لا صرف بعد.'))+cstForm+sec('العهد',custs.length?items(custs):empty('لا عهد.')),'more');
+}
+function invAssetScreen(){
+  var g=invGate(); if(g)return g;
+  var rows=inv().assets.map(function(a){
+    var mts=(a.mt||[]).map(function(m){return '<div class="small">'+dStr(m.d)+' · '+h(m.note||'')+' · '+money(m.cost)+'</div>';}).join('');
+    return item(h(a.name),h(a.code||'')+' · '+h(invWhName(a.wh))+' · '+a.qty+' · القيمة '+money(a.val)+' · الحالة '+h(a.cond||'')+(a.note?'<br><small class="hr-small">'+h(a.note)+'</small>':'')+(mts?'<br>'+mts:''),
+      pill(a.status==='active'?'نشط':'غير نشط',a.status==='active'?'ok':'warn')+(invManage()?'<button class="link" data-a="as_del" data-id="'+a.id+'">حذف</button>':''));
+  });
+  var form=invManage()?'<form class="card" data-f="asnew"><h2>أصل جديد</h2><div class="hr-form-grid">'
+    +fld('اسم الأصل','<input class="in" name="name" maxlength="90" required>')
+    +fld('الكود','<input class="in" name="code" maxlength="30">')
+    +fld('المستودع',sel('wh',inv().warehouses.map(function(w){return [w.id,w.name];}),inv().warehouses[0]?inv().warehouses[0].id:''))
+    +fld('الكمية','<input class="in" name="qty" type="number" min="1" value="1">')
+    +fld('القيمة','<input class="in" name="val" type="number" min="0" value="0">')
+    +fld('الحالة',sel('cond',[['جيد','جيد'],['يحتاج صيانة','يحتاج صيانة'],['تالف','تالف']],'جيد'))
+    +fld('ملاحظة','<input class="in" name="note" maxlength="140">')
+    +fld('',''+btn('حفظ الأصل','type="submit"','block'))+'</div></form>':'';
+  var mtForm=invManage()?'<form class="card" data-f="asmtnew"><h2>صيانة أصل</h2><div class="hr-form-grid">'
+    +fld('الأصل',sel('asid',inv().assets.map(function(a){return [a.id,a.name];}),inv().assets[0]?inv().assets[0].id:''))
+    +fld('التاريخ','<input class="in" name="d" type="date" value="'+NOW+'">')
+    +fld('التكلفة','<input class="in" name="cost" type="number" min="0" value="0">')
+    +fld('ملاحظة','<input class="in" name="note" maxlength="140">')
+    +fld('',''+btn('تسجيل الصيانة','type="submit"','block'))+'</div></form>':'';
+  return page('الأصول المدرسية وصيانتها','أثاث وأجهزة المدرسة وقيمتها وحالتها وسجل صيانتها.',
+    invTabs('invasset')+form+mtForm+sec('الأصول',rows.length?items(rows):empty('لا أصول مسجلة.')),'more');
+}
+SCR.admin.invmain=invDash;SCR.admin.invsup=invSupScreen;SCR.admin.invwh=invWhScreen;SCR.admin.invitem=invItemScreen;SCR.admin.invreq=invReqScreen;SCR.admin.invinv=invInvScreen;SCR.admin.invstock=invStockScreen;SCR.admin.invasset=invAssetScreen;
+SCR.teacher.invitem=invItemScreen;
+
+FORM.supnew=function(f){inv().suppliers.push({id:'sp'+Date.now().toString(36),name:f.name.value.trim(),phone:f.phone.value.trim(),note:f.note.value.trim()});save();toast('حُفظ المورد');render();};
+FORM.whnew=function(f){inv().warehouses.push({id:'w'+Date.now().toString(36),name:f.name.value.trim(),loc:f.loc.value.trim()});save();toast('حُفظ المستودع');render();};
+FORM.itnew=function(f){inv().items.push({id:'i'+Date.now().toString(36),name:f.name.value.trim(),unit:f.unit.value.trim()||'حبة',wh:f.wh.value,warn:+f.warn.value||0,cat:f.cat.value});save();toast('حُفظ الصنف');render();};
+FORM.reqnew=function(f){inv().requests.push({id:'rq'+Date.now().toString(36),no:invNextPR(),title:f.title.value.trim(),item:f.item.value,qty:+f.qty.value||0,wh:f.wh.value,by:myName()||'',date:NOW,status:'new',note:f.note.value.trim()});save();toast('سُجّل طلب الشراء');render();};
+FORM.cntnew=function(f){
+  var wh=f.wh.value,item=f.item.value,actual=+f.actual.value||0,cur=invQty(wh,item),diff=actual-cur;
+  if(diff===0){toast('لا فرق — الرصيد الفعلي مطابق للنظام.');return;}
+  inv().moves.push({id:'mv'+Date.now().toString(36),date:f.d.value||NOW,wh:wh,item:item,qty:diff,why:'count',ref:'جرد',note:f.note.value.trim()});
+  save();toast('سُجّل الجرد: تعديل '+(diff>0?'+':'')+diff+' وحدة.');render();
+};
+FORM.dspnew=function(f){
+  var wh=f.wh.value,item=f.item.value,qty=+f.qty.value||0;
+  if(qty<=0){toast('أدخل كمية صحيحة.');return;}
+  if(invQty(wh,item)<qty){toast('الكمية أكبر من المتاح ('+invQty(wh,item)+'). سجّل جردًا أو اشترِ أولاً.');return;}
+  inv().moves.push({id:'mv'+Date.now().toString(36),date:NOW,wh:wh,item:item,qty:-qty,why:'out',ref:'صرف',note:f.note.value.trim()});
+  inv().dispenses.push({id:'dp'+Date.now().toString(36),date:NOW,wh:wh,item:item,qty:qty,to:f.to.value.trim(),note:f.note.value.trim()});
+  save();toast('سُجّل الصرف.');render();
+};
+FORM.cstnew=function(f){
+  var item=f.item.value,qty=+f.qty.value||0;
+  if(qty<=0){toast('أدخل كمية صحيحة.');return;}
+  inv().custodies.push({id:'cs'+Date.now().toString(36),date:NOW,item:item,qty:qty,holder:f.holder.value.trim(),due:f.due.value||'',returned:false,retDate:'',note:f.note.value.trim()});
+  save();toast('سُجّلت العهدة.');render();
+};
+FORM.asnew=function(f){inv().assets.push({id:'as'+Date.now().toString(36),name:f.name.value.trim(),code:f.code.value.trim(),wh:f.wh.value,qty:+f.qty.value||1,val:+f.val.value||0,cond:f.cond.value,status:'active',note:f.note.value.trim(),mt:[]});save();toast('حُفظ الأصل');render();};
+FORM.asmtnew=function(f){var a=by(inv().assets,f.asid.value);if(!a){toast('اختر أصلًا.');return;}a.mt=a.mt||[];a.mt.push({d:f.d.value||NOW,cost:+f.cost.value||0,note:f.note.value.trim()});if(f.note.value.indexOf('إصلاح')>-1||f.cond)a.cond=a.cond||'جيد';save();toast('سُجّلت الصيانة');render();};
+FORM.invhead=function(f){UI.inv.draft={sup:f.sup.value,wh:f.wh.value,date:f.date.value||NOW,req:f.req.value||'',lines:[]};toast('أُنشئت مسودة الفاتورة.');render();};
+FORM.invline=function(f){
+  if(!UI.inv.draft){toast('أنشئ رأس الفاتورة أولاً.');return;}
+  UI.inv.draft.lines.push({item:f.item.value,qty:+f.qty.value||0,price:+f.price.value||0});
+  toast('أُضيف السطر.');render();
+};
+
+ACT.sup_del=function(el){inv().suppliers=inv().suppliers.filter(function(x){return x.id!==el.dataset.id;});save();toast('حُذف المورد');render();};
+ACT.wh_del=function(el){inv().warehouses=inv().warehouses.filter(function(x){return x.id!==el.dataset.id;});save();toast('حُذف المستودع');render();};
+ACT.it_del=function(el){inv().items=inv().items.filter(function(x){return x.id!==el.dataset.id;});save();toast('حُذف الصنف');render();};
+ACT.req_ap=function(el){var r=by(inv().requests,el.dataset.id);if(r){r.status=el.dataset.v;save();toast(r.status==='approved'?'اعتُمد الطلب — اربطه بفاتورة مشتريات.':'رُفض الطلب.');render();}};
+ACT.req_del=function(el){inv().requests=inv().requests.filter(function(x){return x.id!==el.dataset.id;});save();toast('حُذف الطلب');render();};
+ACT.cst_ret=function(el){var c=by(inv().custodies,el.dataset.id);if(c){c.returned=true;c.retDate=NOW;save();toast('سُجّل إرجاع العهدة.');render();}};
+ACT.as_del=function(el){inv().assets=inv().assets.filter(function(x){return x.id!==el.dataset.id;});save();toast('حُذف الأصل');render();};
+ACT.inv_post=function(el){
+  var d=UI.inv.draft; if(!d||!d.lines.length){toast('أضف سطرًا واحدًا على الأقل.');return;}
+  var I=inv();
+  var total=d.lines.reduce(function(a,l){return a+(+l.qty||0)*(+l.price||0);},0);
+  if(total<=0){toast('أدخل أسعارًا صحيحة.');return;}
+  var acc=invAccId(); if(!acc){toast('تعذّر تجهيز حساب المخزون.');return;}
+  var no=acctNextNo('PIN');
+  var r=acctPost('فاتورة مشتريات '+no+' — '+invSupName(d.sup),d.date,[{aid:acc,dr:total,cr:0},{aid:'a6',dr:0,cr:total}],no);
+  if(!r.ok){toast(r.why);return;}
+  I.invoices.push({id:'vin'+Date.now().toString(36),no:no,date:d.date||NOW,sup:d.sup,wh:d.wh,req:d.req||'',lines:d.lines.map(function(l){return {item:l.item,qty:l.qty,price:l.price};}),total:total,status:'posted',jno:r.j.no});
+  d.lines.forEach(function(l){I.moves.push({id:'mv'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),date:d.date||NOW,wh:d.wh,item:l.item,qty:+l.qty||0,why:'in',ref:no,note:'فاتورة مشتريات'});});
+  if(d.req){var rq=by(I.requests,d.req); if(rq&&rq.status==='approved')rq.status='fulfilled';}
+  UI.inv.draft=null;
+  save();toast('رُحّلت '+no+' — أُدخلت المخزونات وأُنشئ قيد '+r.j.no+'.');render();
+};
+ACT.inv_pay=function(el){
+  var v=by(inv().invoices,el.dataset.id); if(!v)return;
+  var r=acctPost('سداد فاتورة مشتريات '+v.no+' — '+invSupName(v.sup),NOW,[{aid:'a6',dr:v.total,cr:0},{aid:'a1',dr:0,cr:v.total}],v.no+'-P');
+  if(!r.ok){toast(r.why);return;}
+  v.status='paid';v.payNo=r.j.no;save();toast('سُدّدت '+v.no+' — قيد '+r.j.no+'.');render();
+};
+ACT.inv_del=function(el){inv().invoices=inv().invoices.filter(function(x){return x.id!==el.dataset.id;});save();toast('حُذفت الفاتورة — القيد المحاسبي باقٍ للمراجعة.');render();};
+
+
 /* ===== Quick Add (+) feature (additive) =====
    QUICK_ADD_ACTIONS: extensible registry — every "create" entry point of the
    app is one row here. To add a future feature, push a row; no other code
@@ -7487,6 +7786,7 @@ var QUICK_ADD_ACTIONS=[
   {id:'a-edu',t:'حصة جديدة',i:'list',g:'school',r:'edulesson',p:'edu.manage',plan:'edu',focus:'[data-f="lsnew"]'},
   {id:'a-book',t:'كتاب جديد',i:'book',g:'school',r:'libbook',p:'lib.manage',plan:'lib',focus:'[data-f="bknew"]'},
   {id:'a-bus',t:'حافلة جديدة',i:'bus',g:'school',r:'trnbus',p:'trn.manage',plan:'trn',focus:'[data-f="bsnew"]'},
+  {id:'a-item',t:'صنف جديد',i:'book',g:'school',r:'invitem',p:'inv.manage',plan:'inv',focus:'[data-f="itnew"]'},
   {id:'t-att',t:'تسجيل حضور',i:'check',g:'teach',r:'att',p:'attendance.manage',roles:['teacher']},
   {id:'t-nsend',t:'إشعار لفصله',i:'bell',g:'teach',r:'nsend',roles:['teacher'],extra:function(){return nfCanTeacher();}},
   {id:'p-payproof',t:'إثبات دفع بالمحفظة',i:'wallet',g:'comm',r:'fees',roles:['parent'],focus:'[data-f="payreq"]',extra:function(){return (DB.wallets||[]).some(function(w){return w.on;});}},
@@ -8145,7 +8445,7 @@ boot();
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='1.9.0';
+var APP_V='2.0.0';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
