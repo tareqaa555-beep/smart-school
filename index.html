@@ -786,7 +786,7 @@ function load(){
   if(!ok){DB=seed();save();}
   DB.cfg=DB.cfg||{name:'Smart School',fees:{'الرابع':150000,'الخامس':160000,'السادس':180000}};
   DB.cfg.identity=DB.cfg.identity||{logo:'',slogan:'',phone:'',whatsapp:'',email:'',website:'',facebook:'',x:'',instagram:'',youtube:'',telegram:''};
-  DB.sub=DB.sub||{plan:'basic',status:'ساري',renew:'2027-01-01'};
+  DB.sub=DB.sub||{plan:'advanced',status:'ساري',renew:'2027-01-01'};
   DB.wallets=DB.wallets||[];
   DB.payreq=DB.payreq||[];
   DB.slides=DB.slides||[];
@@ -801,6 +801,9 @@ function load(){
   try{if(trnInit())save();}catch(e){}
   try{if(invInit())save();}catch(e){}
   DB.cmsch=DB.cmsch||[{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}];
+  if(!(DB.cmsch||[]).some(function(x){return x.id==='default';})){DB.cmsch.push({id:'default',name:'Smart School',manager:'ناصر العمراني',plan:(DB._defaultProV?'advanced':'advanced'),pay:'مسدد',on:true,mphone:'967773201030'});}
+  if(!DB._defaultProV&&DB.sub&&DB.sub.plan==='basic'){DB.sub.plan='advanced';DB.sub.status='ساري';DB._defaultProV=1;}
+  if(!DB._defaultProV){DB._defaultProV=1;}
   DB.cmusers=DB.cmusers||[];
   DB.cmbc=DB.cmbc||[];
   DB.cmAI=DB.cmAI||{on:true,provider:'gemini',apiKey:'',model:'gemini-2.0-flash'};
@@ -1584,8 +1587,8 @@ function seed(){
   var db={v:2,cl:[],te:[],st:[],pa:[],g:{},at:{},fe:{},hw:[],tt:{},an:[],nt:[],th:{},ops:[],perm:{},pv:{},tn:{},ev:[],rt:[],bus:{},lp:[],
     years:['2026-2027','2025-2026'],cur:'2026-2027',term:2,
     cfg:{name:'Smart School',fees:{'الرابع':150000,'الخامس':160000,'السادس':180000},identity:{logo:'',slogan:'',phone:'',whatsapp:'',email:'',website:'',facebook:'',x:'',instagram:'',youtube:'',telegram:''}},
-    sub:{plan:'basic',status:'ساري',renew:'2027-01-01'},
-    cmsch:[{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}]};
+    sub:{plan:'advanced',status:'ساري',renew:'2027-01-01'},
+    cmsch:[{id:'default',name:'Smart School',manager:'ناصر العمراني',plan:'متقدمة',pay:'مسدد',on:true,mphone:'967773201030'},{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}]};
   DB=db;
   db.cl=CL.map(function(c){return {id:c.id,name:c.name,grade:c.grade,subs:c.subs.slice()};});
 
@@ -3591,8 +3594,10 @@ function cmSchoolRow(x){
   var upBtn='';
   if(pc!=='full'){var next=pc==='advanced'?'full':'advanced';var nextLab=next==='full'?'ترقية للشراء الكامل':'ترقية للخطة المتقدمة (برو)';upBtn='<button type=\"button\" data-a=\"cms_upgrade\" data-id=\"'+x.id+'\" data-plan=\"'+next+'\">'+nextLab+'</button>';}
   var actBtn='<button type=\"button\" data-a=\"cms_activate\" data-id=\"'+x.id+'\">تفعيل الخطة المتقدمة</button>';
+  var downPlan=pc==='full'?'advanced':pc==='advanced'?'basic':null;
+  var downBtn=downPlan?'<button type=\"button\" data-a=\"cms_downgrade\" data-id=\"' +x.id+'\" data-plan=\"' +downPlan+'\">تخفيض إلى '+(downPlan==='advanced'?'برو (المتقدمة)':'التوفير (الأساسية)')+'</button>':'';
   return [h(x.name),'الخطة: '+h(cmPlanLab(x.plan))+' · السداد: '+h(x.pay)+' · الحالة: '+(x.on?'مفعّلة':'موقوفة'),
-    '<span class=\"st-btns\">'+actBtn+upBtn+'<button type=\"button\" data-a=\"cms_tog\" data-id=\"'+x.id+'\">'+(x.on?'إيقاف':'تفعيل')+'</button>'
+    '<span class=\"st-btns\">'+actBtn+upBtn+downBtn+'<button type=\"button\" data-a=\"cms_tog\" data-id=\"'+x.id+'\">'+(x.on?'إيقاف':'تفعيل')+'</button>'
     +'<button type=\"button\" data-a=\"cms_pay\" data-id=\"'+x.id+'\">'+(x.pay==='مسدد'?'تعليم كمتأخر':'تعليم كمسدد')+'</button>'
     +(wl?'<a class=\"btn ghost\" href=\"'+wl+'\" target=\"_blank\" rel=\"noopener\">واتساب</a>':'')+'</span>'];
 }
@@ -3628,8 +3633,10 @@ SCR.cm.subs=function(){
 ACT.cms_tog=function(el){if(!cmGuiard())return;var x=cmSchoolById(el.dataset.id);if(!x)return;x.on=!x.on;cmOps((x.on?'تفعيل ':'إيقاف ')+x.name);save();toast(x.on?'فُعّلت المدرسة':'أُوقفت المدرسة');render();};
 ACT.cms_pay=function(el){if(!cmGuiard())return;var x=cmSchoolById(el.dataset.id);if(!x)return;x.pay=x.pay==='مسدد'?'متأخر':'مسدد';cmOps('تحديث سداد '+x.name+' → '+x.pay);save();toast('حُدث السداد');render();};
 ACT.cms_suspend_late=function(){if(!cmGuiard())return;(DB.cmsch||[]).forEach(function(x){if(x.pay==='متأخر'&&x.on){x.on=false;}});cmOps('إيقاف سريع لكل المدارس متأخرة السداد');save();toast('أُوقفت المدارس متأخرة السداد');render();};
-ACT.cms_upgrade=function(el){if(!cmGuiard())return;var x=cmSchoolById(el.dataset.id);if(!x)return;var to=el.dataset.plan||'advanced';x.plan=cmPlanCode(to);x.pay='مسدد';x.on=true;if(x.aiOn===undefined)x.aiOn=canAIPlan(x.plan)?true:false;else x.aiOn=canAIPlan(x.plan)?true:x.aiOn;(DB.cmusers||[]).forEach(function(u){if(u.schoolId===x.id)u.plan=x.plan;});cmOps('ترقية مدرسة: '+x.name+' → '+cmPlanLab(x.plan)+' مع تسجيل الدفع والتفعيل');save();toast('✅ رُقّيت '+x.name+' إلى '+cmPlanLab(x.plan)+' وسُجّل الدفع والتفعيل');render();};
-ACT.cms_activate=function(el){if(!cmGuiard())return;var x=cmSchoolById(el.dataset.id);if(!x)return;x.plan='advanced';x.pay='مسدد';x.on=true;x.aiOn=true;(DB.cmusers||[]).forEach(function(u){if(u.schoolId===x.id)u.plan='advanced';});cmOps('تفعيل الخطة المتقدمة (برو): '+x.name+' مع تسجيل الدفع');save();toast('✅ فُعّلت الخطة المتقدمة (برو) لمدرسة '+x.name+' وسُجّل الدفع');render();};
+ACT.cms_upgrade=function(el){if(!cmGuiard())return;var x=cmSchoolById(el.dataset.id);if(!x)return;var to=el.dataset.plan||'advanced';x.plan=cmPlanCode(to);x.pay='مسدد';x.on=true;if(x.id==='default'){DB.sub=DB.sub||{plan:'advanced',status:'ساري',renew:'2027-01-01'};DB.sub.plan=cmPlanCode(to);DB.sub.status='ساري';}if(x.aiOn===undefined)x.aiOn=canAIPlan(x.plan)?true:false;else x.aiOn=canAIPlan(x.plan)?true:x.aiOn;(DB.cmusers||[]).forEach(function(u){if(u.schoolId===x.id)u.plan=x.plan;});cmOps('ترقية مدرسة: '+x.name+' → '+cmPlanLab(x.plan)+' مع تسجيل الدفع والتفعيل');save();toast('✅ رُقّيت '+x.name+' إلى '+cmPlanLab(x.plan)+' وسُجّل الدفع والتفعيل');render();};
+ACT.cms_activate=function(el){if(!cmGuiard())return;var x=cmSchoolById(el.dataset.id);if(!x)return;x.plan='advanced';x.pay='مسدد';x.on=true;x.aiOn=true;if(x.id==='default'){DB.sub=DB.sub||{plan:'advanced',status:'ساري',renew:'2027-01-01'};DB.sub.plan='advanced';DB.sub.status='ساري';}(DB.cmusers||[]).forEach(function(u){if(u.schoolId===x.id)u.plan='advanced';});cmOps('تفعيل الخطة المتقدمة (برو): '+x.name+' مع تسجيل الدفع');save();toast('✅ فُعّلت الخطة المتقدمة (برو) لمدرسة '+x.name+' وسُجّل الدفع');render();};
+
+ACT.cms_downgrade=function(el){if(!cmGuiard())return;var x=cmSchoolById(el.dataset.id);if(!x)return;var to=el.dataset.plan||'basic';x.plan=cmPlanCode(to);x.on=true;if(x.id==='default'){DB.sub=DB.sub||{plan:'advanced',status:'ساري',renew:'2027-01-01'};DB.sub.plan=cmPlanCode(to);DB.sub.status='ساري';}(DB.cmusers||[]).forEach(function(u){if(u.schoolId===x.id)u.plan=x.plan;});cmOps('تخفيض خطة مدرسة: '+x.name+' → '+cmPlanLab(x.plan));save();toast('خُفّضت خطة '+x.name+' إلى '+cmPlanLab(x.plan));render();};
 
 /* --- 1) إضافة مدير مدرسة / مستخدم --- */
 SCR.cm.addm=function(){
@@ -8558,7 +8565,7 @@ boot();
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='2.1.0';
+var APP_V='2.1.1';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
