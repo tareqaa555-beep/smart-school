@@ -72,6 +72,7 @@ p{margin:.3rem 0}
 
 /* Page shell */
 .wrap{padding:1rem 1rem 6.5rem;max-width:1200px;margin:0 auto;min-width:0}
+img{max-width:100%;height:auto}
 .auth{max-width:480px;padding-bottom:2rem}
 .bnav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;gap:.2rem;padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom))}
 .bnav a{flex:1 1 0;max-width:220px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;padding:.25rem;border-radius:12px;text-decoration:none;color:var(--muted);font-size:.8rem;font-weight:700}
@@ -330,6 +331,46 @@ h1{padding-inline-start:.65rem;border-inline-start:5px solid var(--gold-hi);bord
 .tt-daynav{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin:.4rem 0 .7rem}
 .tt-daycard .slot b{display:block}
 input[type=file].hiddenfile{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ===== Media Center / identity logo fix (v1.3.1) ===== */
+.id-logo{width:72px !important;height:72px !important;max-width:96px;max-height:96px;flex:none;display:grid;place-items:center;background:#fff;border-radius:14px;padding:4px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.id-logo img,.id-logo svg{width:100%;height:100%;max-width:88px;max-height:88px;object-fit:contain;display:block}
+.school-profile-logo{width:96px !important;height:96px !important;max-width:96px;max-height:96px}
+.school-profile-logo img{width:100%;height:100%;max-width:88px;max-height:88px;object-fit:contain;display:block}
+.profile-placeholder{width:96px;height:96px;max-width:96px;max-height:96px;flex:none;display:grid;place-items:center;border-radius:16px;background:var(--soft);color:var(--brand);font-size:2rem;font-weight:900;border:1px dashed var(--line)}
+.me-hero{flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;max-width:100%}
+.me-hero .media-profile-main{flex:1 1 220px;min-width:0;text-align:start}
+.me-hero .media-profile-main b{display:block;font-size:1.08rem;line-height:1.4}
+.media-card img.mimg{width:100%;height:auto;max-height:220px;object-fit:cover;border-radius:12px;display:block;background:var(--soft)}
+.media-card{margin-bottom:.9rem;overflow:hidden}
+.media-filter{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0}
+.media-filter .chip{flex:0 1 auto}
+.media-publish .fld{display:grid;gap:.35rem;margin:.55rem 0}
+.media-publish input.in,.media-publish textarea.in,.media-publish select.in{width:100%;max-width:100%;display:block;text-align:start}
+.media-publish textarea.in{min-height:96px}
+.wrap{padding-bottom:calc(11rem + env(safe-area-inset-bottom,0px))}
+.bnav{padding-bottom:calc(.3rem + env(safe-area-inset-bottom,0px))}
+#ss-cloud-bar{position:static !important;bottom:auto !important;margin:0 auto;max-width:100%}
+#ss-offline-badge{position:static !important;bottom:auto !important;margin:.6rem auto;max-width:min(92vw,520px)}
+body{padding-bottom:calc(8.5rem + env(safe-area-inset-bottom,0px))}
+#toast{bottom:calc(196px + env(safe-area-inset-bottom,0px))}
+.top{flex-wrap:wrap}
+.top .gsearch-wrap{flex:1 1 100%;order:2;width:100%;max-width:100%}
+.top .hd-act{display:flex;align-items:center;gap:.35rem;flex:none}
+.top .brand{flex:none}
+@media (max-width:640px){
+  .top{row-gap:.45rem}
+  .wrap{padding-inline:.75rem}
+  .id-logo{width:72px !important;height:72px !important}
+  .school-profile-logo{width:88px !important;height:88px !important}
+  .profile-placeholder{width:88px;height:88px}
+  .media-card img.mimg{max-height:220px}
+}
+@media (min-width:900px){
+  .wrap{margin-inline-start:88px;padding-bottom:6.5rem}
+  #ss-cloud-bar{position:static !important}
+  body{padding-bottom:0}
+  #toast{bottom:1.2rem}
+}
 </style>
 <style id="ux-design-system">
 /* ===== Unified design tokens ===== */
@@ -778,7 +819,7 @@ function identityStrip(){
   if(d.website)acts.push(['الموقع',d.website]);
   if(d.email)acts.push(['البريد','mailto:'+d.email]);
   return '<section class="card identity-hero" aria-label="هوية المدرسة">'
-    +(d.logo&&/^(https?:\/\/|data:image\/)/.test(d.logo)?'<span class="id-logo"><img loading="lazy" decoding="async" src="'+h(d.logo)+'" alt="شعار المدرسة"></span>':'<span class="id-logo">'+LOGO_SVG+'</span>')
+    +(d.logo&&/^(https?:\/\/|data:image\/)/.test(d.logo)?'<span class="id-logo"><img loading="lazy" decoding="async" width="72" height="72" src="'+h(d.logo)+'" alt="شعار المدرسة"></span>':'<span class="id-logo"><img loading="lazy" decoding="async" width="72" height="72" src="logo-sm.png" alt="شعار Smart School" onerror="this.onerror=null;this.src=LOGO_SVG_ICON()"></span>')
     +'<div class="id-main"><b>'+schoolName()+'</b>'+(d.slogan?'<p class="id-slogan">'+h(d.slogan)+'</p>':'')
     +(acts.length?'<div class="id-social">'+acts.map(function(x){return '<a href="'+h(x[1])+'"'+(/^(https?:\/\/)/.test(x[1])?' target="_blank" rel="noopener"':'')+'>'+x[0]+'</a>';}).join('')+'</div>':'')
     +'</div></section>';
@@ -5829,6 +5870,13 @@ function mediaSeed(){
 }
 function canNews(){return ME&&(ME.role==='admin'||ME.role==='cm'||can('announcements.manage'));}
 function canAct(){return ME&&(ME.role==='admin'||ME.role==='teacher'||ME.role==='cm');}
+function mediaLogoHTML(){
+  var d=idn();
+  if(d.logo&&/^(https?:\/\/|data:image\/)/.test(d.logo)){
+    return '<span class="id-logo school-profile-logo" aria-hidden="true"><img loading="lazy" decoding="async" width="88" height="88" src="'+h(d.logo)+'" alt="شعار المدرسة"></span>';
+  }
+  return '<span class="profile-placeholder" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 9h.01M15 9h.01M12 12h.01"/></svg></span>';
+}
 function mediaProfileHTML(){
   var d=idn(),soc=idSocialLinks(d);
   var rows=[];
@@ -5838,8 +5886,8 @@ function mediaProfileHTML(){
   if(d.email)rows.push(['البريد الإلكتروني','<a href="mailto:'+h(d.email)+'" dir="ltr">'+h(d.email)+'</a>']);
   if(d.website)rows.push(['الموقع الإلكتروني','<a href="'+h(d.website)+'" target="_blank" rel="noopener" dir="ltr">'+h(d.website)+'</a>']);
   return card('بروفايل المدرسة والتعريف بالمدرسة',
-    '<div class="me-hero"><span class="id-logo" style="width:72px;height:72px;flex:none;background:#fff;border-radius:14px;padding:4px;box-shadow:0 0 0 1px var(--line)">'+(d.logo&&/^(https?:\/\/|data:image\/)/.test(d.logo)?'<img loading="lazy" decoding="async" src="'+h(d.logo)+'" alt="شعار المدرسة" style="width:100%;height:100%;object-fit:contain">':LOGO_SVG)+'</span>'
-    +'<div style="flex:1;min-width:200px"><b>'+h(schoolName())+'</b>'+(d.slogan?'<p class="id-slogan">'+h(d.slogan)+'</p>':'')+'</div></div>'
+    '<div class="me-hero media-profile">'+mediaLogoHTML()
+    +'<div class="media-profile-main"><b>'+h(schoolName())+'</b>'+(d.slogan?'<p class="id-slogan">'+h(d.slogan)+'</p>':'')+'</div></div>'
     +(rows.length?('<dl class="kv">'+rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';}).join('')+'</dl>'):'<p class="hint">لم تُضف بيانات التعريف بعد — يضيفها المدير من إعدادات المدرسة والهوية.</p>')
     +(soc.length?'<div class="id-social" style="margin-top:.6rem">'+soc.map(function(x){return '<a href="'+h(x[1])+'" target="_blank" rel="noopener">'+x[0]+'</a>';}).join('')+'</div>':''));
 }
@@ -5853,7 +5901,7 @@ function mediaScreen(){
     var kindOpts=[];
     if(canNews())kindOpts.push(['news','خبر المدرسة']);
     if(canAct())kindOpts.push(['activity','نشاط صفّي بالصور']);
-    form=card('نشر جديد','<form data-f="media">'
+    form=card('نشر جديد','<form class="media-publish" data-f="media">'
       +fld('النوع',sel('kind',kindOpts,kindOpts[0][0]))
       +fld('الفصل (للأنشطة)',sel('cid',[['', 'بدون فصل']].concat((ME.role==='teacher'?myClasses():DB.cl).map(function(c){return [c.id,c.name];})),''))
       +fld('العنوان','<input class="in" name="t" maxlength="120" required>')
@@ -5869,9 +5917,9 @@ function mediaScreen(){
       +((ME.role==='admin'&&x.by===myName())?btn('حذف','data-a="media_del" data-id="'+x.id+'"','ghost'):'')+'</article>';
   }).join(''):emptyState('📰','لا منشورات بعد','انشر أول خبر أو نشاط من الأعلى.');
   return page('المركز الإعلامي','أخبار المدرسة وأنشطة الفصول وصورها وبروفايل المدرسة — لكل الحسابات.',
-    mediaProfileHTML()
-    +chips([['all','الكل'],['news','أخبار المدرسة'],['activity','أنشطة الفصول']],f,'mf')
-    +form+cq(cards),'media');
+    '<div class="media-wrap">'+mediaProfileHTML()
+    +'<div class="media-filter media-chip-row">'+chips([['all','الكل'],['news','أخبار المدرسة'],['activity','أنشطة الفصول']],f,'mf')+'</div>'
+    +form+'<div class="media-feed">'+cq(cards)+'</div></div>','media');
 }
 function cq(x){return x;}
 FORM.media=function(f){
@@ -5906,7 +5954,7 @@ boot();
     window.supabase && window.supabase.createClient;
   var bar = document.createElement('div');
   bar.id = 'ss-cloud-bar';
-  bar.style.cssText = 'position:fixed;bottom:0;right:0;left:0;z-index:50;display:flex;gap:.5rem;align-items:center;justify-content:center;padding:.45rem .75rem;background:rgba(31,95,168,.96);color:#fff;font-size:.85rem';
+  bar.style.cssText = 'position:fixed;right:0;left:0;z-index:50;display:flex;gap:.5rem;align-items:center;justify-content:center;padding:.45rem .75rem;background:rgba(31,95,168,.96);color:#fff;font-size:.85rem';
   document.body.appendChild(bar);
   if(!CFG_OK){
     bar.innerHTML = '<span>وضع تجريبي محلي — لم تُضبط قاعدة البيانات السحابية بعد</span>';
