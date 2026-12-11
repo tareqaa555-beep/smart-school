@@ -1259,3 +1259,33 @@ begin
 end $$;
 revoke all on function public.provider_save_push_settings(boolean,text,text) from public;
 grant execute on function public.provider_save_push_settings(boolean,text,text) to authenticated;
+
+-- ============================================================
+-- تحديث 7: المركز الإعلامي + صورة المستخدم (2026-12-11)
+-- أخبار المدرسة (الإدارة) + أنشطة الفصول بالصور (المعلم) + بروفايل المدرسة، لكل الحسابات.
+-- شغّله مرة واحدة في Supabase SQL Editor بعد تحديث 6.
+-- ============================================================
+create table if not exists public.media_posts (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools(id) on delete cascade,
+  kind text not null default 'news' check (kind in ('news','activity')),
+  title text not null,
+  body text not null default '',
+  image_url text not null default '',
+  class_id text null,
+  created_by uuid null references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists media_posts_school_idx on public.media_posts(school_id, created_at desc);
+alter table public.media_posts enable row level security;
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='media_posts' and policyname='school media') then
+    create policy "school media" on public.media_posts for all
+      using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = media_posts.school_id))
+      with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = media_posts.school_id));
+  end if;
+exception when others then null;
+end $$;
+-- صورة المستخدم: عمود avatar_url في profiles (إن لم يوجد)
+alter table public.profiles add column if not exists avatar_url text not null default '';
