@@ -572,9 +572,9 @@ var HWS=[[0,2,'hw','تمارين الكسور العشرية ص 45'],[1,4,'hw','
 var KIND={att:'الحضور',grade:'الدرجات',fee:'الرسوم',hw:'الواجبات',msg:'الرسائل',ann:'الإعلانات'};
 var ROLE={parent:'ولي أمر',teacher:'معلم',admin:'مدير المدرسة',vice_principal:'وكيل المدرسة',class_supervisor:'مشرف الفصل',manager:'وكيل المدرسة',student:'طالب',cm:'مزود الخدمة — Creative Media'};
 /* ---------- granular permissions + role promotion ---------- */
-var PERM=[['classes.manage','الفصول والمواد'],['students.manage','إدارة الطلاب'],['teachers.manage','المعلمون'],['attendance.manage','تسجيل الحضور'],['grades.manage','رصد الدرجات'],['hw.manage','الواجبات والاختبارات'],['fees.manage','الرسوم والمدفوعات'],['announcements.manage','الإعلانات والإشعارات'],['lessons.approve','اعتماد تحضير الدروس'],['reports.view','التقارير والتصدير'],['users.manage','إدارة المستخدمين والطلبات'],['settings.manage','إعدادات المدرسة والهوية'],['slides.manage','إدارة شرائح الإعلانات'],['timetable.view','عرض الجدول'],['timetable.manage','إدارة الجدول الذكي'],['certs.view','عرض الشهادات'],['certs.issue','إصدار وإلغاء الشهادات'],['hr.view','عرض الموارد البشرية'],['hr.manage','إدارة ملفات الموظفين والعقود'],['hr.attendance','تسجيل حضور وانصراف الموظفين'],['hr.leaves','اعتماد إجازات الموظفين'],['hr.payroll','إعداد واعتماد الرواتب'],['hr.performance','تقييم وتطوير الأداء'],['hr.self','عرض ملفي وحضوري وراتبي']];
+var PERM=[['classes.manage','الفصول والمواد'],['students.manage','إدارة الطلاب'],['teachers.manage','المعلمون'],['attendance.manage','تسجيل الحضور'],['grades.manage','رصد الدرجات'],['hw.manage','الواجبات والاختبارات'],['fees.manage','الرسوم والمدفوعات'],['announcements.manage','الإعلانات والإشعارات'],['lessons.approve','اعتماد تحضير الدروس'],['reports.view','التقارير والتصدير'],['users.manage','إدارة المستخدمين والطلبات'],['settings.manage','إعدادات المدرسة والهوية'],['slides.manage','إدارة شرائح الإعلانات'],['timetable.view','عرض الجدول'],['timetable.manage','إدارة الجدول الذكي'],['certs.view','عرض الشهادات'],['certs.issue','إصدار وإلغاء الشهادات'],['hr.view','عرض الموارد البشرية'],['hr.manage','إدارة ملفات الموظفين والعقود'],['hr.attendance','تسجيل حضور وانصراف الموظفين'],['hr.leaves','اعتماد إجازات الموظفين'],['hr.payroll','إعداد واعتماد الرواتب'],['hr.performance','تقييم وتطوير الأداء'],['hr.self','عرض ملفي وحضوري وراتبي'],['acct.view','عرض النظام المحاسبي'],['acct.manage','إدارة دليل الحسابات والإعدادات'],['acct.journal','ترحيل القيود المحاسبية'],['acct.invoice','إصدار الفواتير'],['acct.expense','تسجيل المصروفات'],['acct.loan','إدارة السلف والعهد'],['acct.payroll','ترحيل الرواتب محاسبيًا'],['acct.reports','تقارير وقوائم مالية'],['acct.self','عرض كشفي المالي']];
 var PERM_KEYS=PERM.map(function(p){return p[0];});
-var PERM_DEF={admin:PERM_KEYS.slice(),vice_principal:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.attendance','hr.leaves','hr.self'],manager:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.manage','hr.attendance','hr.leaves','hr.self'],class_supervisor:['students.manage','teachers.manage','attendance.manage','timetable.view','timetable.manage','certs.view','hr.view','hr.attendance','hr.self'],teacher:['attendance.manage','grades.manage','hw.manage','timetable.view','certs.view','hr.self'],parent:['timetable.view','certs.view'],student:['timetable.view','certs.view']};
+var PERM_DEF={admin:PERM_KEYS.slice(),vice_principal:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.attendance','hr.leaves','hr.self','acct.view','acct.reports'],manager:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.manage','hr.attendance','hr.leaves','hr.self','acct.view','acct.journal','acct.invoice','acct.expense','acct.loan','acct.reports'],class_supervisor:['students.manage','teachers.manage','attendance.manage','timetable.view','timetable.manage','certs.view','hr.view','hr.attendance','hr.self'],teacher:['attendance.manage','grades.manage','hw.manage','timetable.view','certs.view','hr.self'],parent:['timetable.view','certs.view'],student:['timetable.view','certs.view']};
 var ROLE_LAB={admin:'مدير المدرسة',vice_principal:'وكيل المدرسة',class_supervisor:'مشرف الفصل',manager:'وكيل المدرسة',teacher:'معلم',parent:'ولي أمر',student:'طالب',super_admin:'مدير مزود الخدمة'};
 function permLabel(k){var f=PERM.filter(function(p){return p[0]===k;})[0];return f?f[1]:k;}
 function effPerms(role,stored){if(Array.isArray(stored)&&stored.length)return stored.filter(function(k){return PERM_KEYS.indexOf(k)>-1;});return (PERM_DEF[role]||[]).slice();}
@@ -659,7 +659,7 @@ var RT='home';
 var NAVS={
  parent:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'النتائج',i:'book'},{r:'att',l:'الحضور',i:'check'},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt']},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['tt','hw','msgs','thread','newmsg','notif','profile','me','media','report','honor','cal','bus','rate','games','gres','ai','certs','push','verifycert']}],
  teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres','ai','tt','certs','push','media','me','hrmy']}],
- admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','hr','hremployee','hrattendance','hrleave','hrpayroll','hrperformance','hrreports','hrsettings','importdata','slides','ai','certs','push','media','me']}],
+ admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','hr','hremployee','hrattendance','hrleave','hrpayroll','hrperformance','hrreports','hrsettings','ac','acchart','acjournal','acinvoice','acexp','acloan','acpayroll','accash','acbal','acsettings','importdata','slides','ai','certs','push','media','me']}],
  student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres','ai','certs','push','media','me']}],
  cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'me',l:'حسابي',i:'user'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'push',l:'إشعارات Push',i:'bell'},{r:'loginslides',l:'سلايدر الدخول',i:'megaphone'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'},{r:'errors',l:'الاستقرار والنسخ',i:'gear'}]
 };
@@ -781,6 +781,7 @@ function load(){
   DB.media=DB.media||[];DB.uphotos=DB.uphotos||{};DB.upref=DB.upref||{};
   try{mediaSeed();}catch(e){}
   try{if(hrInit())save();}catch(e){}
+  try{if(acctInit())save();}catch(e){}
   DB.cmsch=DB.cmsch||[{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}];
   DB.cmusers=DB.cmusers||[];
   DB.cmbc=DB.cmbc||[];
@@ -828,8 +829,325 @@ function validSession(){
   return !!ST(ME.uid);
 }
 
+
+/* ===== Integrated Accounting System — Smart School (Pro only) =====
+   Double-entry ledger: chart of accounts, journals, invoices, fees,
+   payroll bridge, expenses, staff loans, cash book, trial balance
+   and financial statements. Journals are immutable once posted;
+   corrections use a reversal journal. All amounts in settings currency. */
+UI.ac={month:NOW.slice(0,7)};
+var ACCT_TYPES=[['asset','أصول'],['liability','خصوم'],['equity','حقوق ملكية'],['income','إيرادات'],['expense','مصروفات']];
+var ACCT_SEED=[
+ ['1101','الصندوق','asset'],['1102','البنوك والمحافظ','asset'],['1201','ذمم مدينة — رسوم','asset'],['2201','مستحقات رواتب','liability'],['2301','سلف وعهد موظفين','asset'],['2401','مديونية موردين','liability'],['3101','رأس مال افتتاحي','equity'],['4101','إيرادات رسوم مدرسية','income'],['4201','إيرادات أنشطة وخدمات','income'],['5101','مصاريف رواتب','expense'],['5201','مصاريف تشغيلية','expense'],['5301','إيجارات وصيانة','expense'],['5401','مصاريف إدارية','expense']
+];
+function acctInit(){
+  var changed=false;
+  if(!DB)return false;
+  if(!DB.acct||typeof DB.acct!=='object'){DB.acct={accounts:[],journals:[],invoices:[],expenses:[],loans:[],settings:{},seq:0,seeded:false};changed=true;}
+  var A=DB.acct;
+  if(!Array.isArray(A.accounts)){A.accounts=[];changed=true;}
+  if(!Array.isArray(A.journals)){A.journals=[];changed=true;}
+  if(!Array.isArray(A.invoices)){A.invoices=[];changed=true;}
+  if(!Array.isArray(A.expenses)){A.expenses=[];changed=true;}
+  if(!Array.isArray(A.loans)){A.loans=[];changed=true;}
+  var st=A.settings||{};var sd={fy:'2026-2027',currency:'ر.ي',openDate:'2026-01-01',openBal:0};
+  Object.keys(sd).forEach(function(k){if(st[k]===undefined){st[k]=sd[k];changed=true;}});
+  A.settings=st;
+  if(!A.accounts.length){
+    A.accounts=ACCT_SEED.map(function(x,i){return {id:'a'+(i+1),code:x[0],name:x[1],type:x[2],open:0,active:1};});
+    changed=true;
+  }
+  if(!A.seeded){
+    A.seeded=true;changed=true;
+    A.journals.push({id:'j-seed1',no:'JV-0001',date:'2026-01-01',ref:'افتتاحي',desc:'رصيد افتتاحي — الصندوق',lines:[{aid:'a1',dr:250000,cr:0},{aid:'a7',dr:0,cr:250000}],status:'posted',by:'الإدارة',ts:Date.now()});
+    A.seq=1;
+    A.invoices.push({id:'inv1',no:'INV-0001',date:'2026-12-01',party:'مدرسة منارة — قسط تجريبي',title:'رسوم فصل دراسي',total:60000,status:'paid',paid:60000,d:NOW});
+    A.journals.push({id:'j-seed2',no:'JV-0002',date:'2026-12-01',ref:'INV-0001',desc:'فاتورة رسوم تجريبية',lines:[{aid:'a3',dr:60000,cr:0},{aid:'a8',dr:0,cr:60000}],status:'posted',by:'الإدارة',ts:Date.now()});
+    A.journals.push({id:'j-seed3',no:'JV-0003',date:'2026-12-02',ref:'INV-0001-P',desc:'تحصيل فاتورة',lines:[{aid:'a1',dr:60000,cr:0},{aid:'a3',dr:0,cr:60000}],status:'posted',by:'الإدارة',ts:Date.now()});
+    A.expenses.push({id:'exp1',date:'2026-12-03',title:'صيانة مبنى تجريبية',amt:15000,acc:'a12',cash:'a1',note:'',d:NOW});
+    A.journals.push({id:'j-seed4',no:'JV-0004',date:'2026-12-03',ref:'EXP-0001',desc:'مصروف صيانة',lines:[{aid:'a12',dr:15000,cr:0},{aid:'a1',dr:0,cr:15000}],status:'posted',by:'الإدارة',ts:Date.now()});
+  }
+  return changed;
+}
+function acct(){return (DB&&DB.acct)||{accounts:[],journals:[],invoices:[],expenses:[],loans:[],settings:{fy:'2026-2027',currency:'ر.ي',openDate:'2026-01-01',openBal:0}};}
+function acctAccounts(){return acct().accounts||[];}
+function acctAcc(id){return by(acctAccounts(),id);}
+function acctAccName(id){var a=acctAcc(id);return a?(a.code+' — '+a.name):'';}
+function acctAllowed(){return hasPerm('acct');}
+function acctCan(p){return !!ME&&(ME.role==='admin'||can(p));}
+function acctViewCan(){return acctCan('acct.view')||acctCan('acct.manage');}
+function acctManageCan(){return acctCan('acct.manage');}
+function acctJournalCan(){return acctCan('acct.journal');}
+function acctInvoiceCan(){return acctCan('acct.invoice');}
+function acctExpenseCan(){return acctCan('acct.expense');}
+function acctLoanCan(){return acctCan('acct.loan');}
+function acctPayrollCan(){return acctCan('acct.payroll')||acctCan('hr.payroll');}
+function acctReportsCan(){return acctCan('acct.reports');}
+function acctGate(){
+  if(!ME)return page('النظام المحاسبي','',empty('سجل الدخول أولاً.'));
+  if(!acctAllowed())return page('النظام المحاسبي','محاسبة مزدوجة متكاملة: قيود وفواتير ومصروفات وسلف ورواتب وقوائم مالية داخل Smart School.',aiUpgradeHTML('acct'),'more');
+  if(!(acctViewCan()||acctManageCan()||acctJournalCan()||acctInvoiceCan()||acctExpenseCan()||acctLoanCan()||acctPayrollCan()||acctReportsCan()))
+    return page('صلاحية غير كافية','هذه الوحدة تحتاج صلاحية محاسبية من الإدارة.',empty('اطلب من المدير تفعيل صلاحية محاسبية مناسبة لحسابك.'),'home');
+  return null;
+}
+function acctNav(){
+  var cur=RT;
+  var bs=[['ac','لوحة المحاسبة','home'],['acchart','دليل الحسابات','list'],['acjournal','القيود','book'],['acinvoice','الفواتير','book'],['acexp','المصروفات','wallet'],['acloan','السلف','users'],['acpayroll','الرواتب','wallet'],['accash','دفتر الأستاذ','list'],['acbal','القوائم','chart'],['acsettings','الإعدادات','gear']];
+  return '<div class="hr-tabs" role="tablist" aria-label="أقسام المحاسبة">'+bs.map(function(x){return '<button type="button" class="chip'+(cur===x[0]?' on':'')+'" data-a="go" data-r="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';
+}
+function acctOps(t,b){DB.ops.push({t:t,body:b,d:NOW});}
+function acctNextNo(pref){var A=acct();A.seq=(+A.seq||0)+1;return pref+'-'+String(A.seq).padStart(4,'0');}
+function acctPost(desc,date,lines,ref){
+  var dr=0,cr=0,i;
+  for(i=0;i<lines.length;i++){var L=lines[i];if(!acctAcc(L.aid))return {ok:false,why:'حساب غير موجود'};
+    var d=+L.dr||0,c=+L.cr||0;if(d<0||c<0)return {ok:false,why:'لا تُقبل مبالغ سالبة؛ استخدم قيدًا عكسيًا'};
+    if(d&&c)return {ok:false,why:'السطر الواحد مدين أو دائن فقط'};
+    if(!d&&!c)return {ok:false,why:'سطر فارغ'};dr+=d;cr+=c;}
+  if(lines.length<2)return {ok:false,why:'القيد يحتاج سطرين على الأقل'};
+  if(Math.round(dr)!==Math.round(cr)||dr<=0)return {ok:false,why:'يجب تساوي المدين والدائن وأكبر من صفر (الفرق الآن '+Math.round(dr-cr)+')'};
+  var A=acct();
+  var no=acctNextNo('JV');
+  var j={id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),no:no,date:date||NOW,ref:ref||'',desc:desc||'',lines:lines.map(function(L){return {aid:L.aid,dr:+L.dr||0,cr:+L.cr||0};}),status:'posted',by:myName()||'الإدارة',ts:Date.now()};
+  A.journals.push(j);A.seq=A.seq;acctOps('ترحيل قيد',no+' — '+desc);save();
+  return {ok:true,j:j};
+}
+function acctReverse(jid){
+  var j=by(acct().journals||[],jid);if(!j)return;
+  if(j.reversed){toast('هذا القيد مُعكوس مسبقًا.');return;}
+  var lines=j.lines.map(function(L){return {aid:L.aid,dr:+L.cr||0,cr:+L.dr||0};});
+  var r=acctPost('عكس قيد '+j.no+' — '+j.desc,NOW,lines,'REV '+j.no);
+  if(r.ok){j.reversed=1;j.revNo=r.j.no;toast('تم إنشاء قيد العكس '+r.j.no+' — القيد الأصلي باقٍ ولا يُحذف.');render();}
+  else toast(r.why);
+}
+function acctBalance(aid){
+  var a=acctAcc(aid);if(!a)return 0;
+  var bal=+a.open||0;
+  (acct().journals||[]).forEach(function(j){(j.lines||[]).forEach(function(L){if(L.aid===aid)bal+=(+L.dr||0)-(+L.cr||0);});});
+  return bal;
+}
+function acctTypeBalance(tp){
+  var s=0;acctAccounts().forEach(function(a){if(a.type===tp)s+=acctBalance(a.id);});
+  return s;
+}
+function acctDrOnly(){return acctAccounts().slice();}
+function acctCashBalance(){return acctBalance('a1')+acctBalance('a2');}
+function acctReceivables(){return acctBalance('a3');}
+function acctPayrollAccrual(){return acctBalance('a4');}
+function acctMonthNet(m){
+  var rev=0,exp=0;
+  (acct().journals||[]).forEach(function(j){
+    if((j.date||'').slice(0,7)!==m)return;
+    (j.lines||[]).forEach(function(L){var a=acctAcc(L.aid);if(!a)return;
+      if(a.type==='income')rev+= (+L.cr||0)-(+L.dr||0);
+      if(a.type==='expense')exp+= (+L.dr||0)-(+L.cr||0);});
+  });
+  return {rev:rev,exp:exp,net:rev-exp};
+}
+function acctUnpaidInvoices(){return (acct().invoices||[]).filter(function(x){return x.status!=='paid';});}
+function acctDashboard(){
+  var g=acctGate();if(g)return g;
+  var m=UI.ac.month||NOW.slice(0,7),net=acctMonthNet(m);
+  var unpaid=acctUnpaidInvoices();
+  var alerts=[];
+  if(unpaid.length)alerts.push({t:'فواتير غير مسددة',sub:unpaid.length+' فاتورة بقيمة '+money(unpaid.reduce(function(s,x){return s+(+x.total||0)-(+x.paid||0);},0)),r:'acinvoice',cls:'warn'});
+  var pendPay=0;
+  try{var hp=hr&&hr();if(hp&&hp.payroll&&hp.payroll[m]){Object.keys(hp.payroll[m]).forEach(function(k){var r=hp.payroll[m][k];if(r&&r.status==='approved'||r&&r.status==='paid')pendPay++;});}}catch(e){}
+  if(pendPay)alerts.push({t:'رواتب HR معتمدة بانتظار محاسبي',sub:pendPay+' سجلًا — راجع رواتب (محاسبيًا) للترحيل',r:'acpayroll',cls:'warn'});
+  var secAlerts=sec('تنبيهات', alerts.length?items(alerts.map(function(a){return item(h(a.t),h(a.sub),pill(a.cls||'',a.cls)+btn('فتح','data-a="go" data-r="'+a.r+'"','ghost')); })):empty('لا تنبيهات حاليًا.'));
+  var recent=items((acct().journals||[]).slice(-6).reverse().map(function(j){return item(j.no+' — '+h(j.desc||''),dStr(j.date)+' · '+h(j.by||''),pill('مُرحّل','ok')+'<button class="link" data-a="ac_rev" data-id="'+j.id+'">عكس</button>');}));
+  var balHTML=tiles([['الصندوق والمحافظ',money(acctCashBalance()),'أصول نقدية','ok'],['ذمم مدينة (رسوم)',money(acctReceivables()),'فواتير مستحقة',''],['مستحقات رواتب',money(acctPayrollAccrual()),'خصوم قصيرة',''],['صافي الشهر',money(net.net),htmlMonth(m)+' · إيراد '+money(net.rev)+' − مصروف '+money(net.exp),net.net>=0?'ok':'warn']]);
+  return page('النظام المحاسبي','محاسبة مزدوجة متكاملة وفق أحدث النظم: قيود وفواتير ومصروفات وسلف ورواتب وقوائم مالية. القيود المرحّلة لا تُحذف أبدًا — التصحيح بعكس قيد.',acctNav()+balHTML+secAlerts+sec('آخر القيود المرحّلة',recent||empty('لا قيود بعد.'))+acctMonthForm(),'more');
+}
+function acctMonthForm(){
+  return '<form class="card" data-f="acmonth" style="margin-top:.8rem"><div class="hr-form-grid">'+fld('شهر العرض','<input class="in" name="month" type="month" value="'+(UI.ac.month||NOW.slice(0,7))+'">')+fld('',''+btn('عرض الشهر','type="submit"','block ghost'))+'</div></form>';
+}
+function acctChartScreen(){
+  var g=acctGate();if(g)return g;
+  var rows=acctAccounts().map(function(a){return [h(a.code),h(a.name),h((ACCT_TYPES.filter(function(x){return x[0]===a.type;})[0]||[])[1]||a.type),money(acctBalance(a.id)),a.active?'نشط':'موقوف'];});
+  var form='';
+  if(acctManageCan()){
+    form='<form class="card" data-f="acchart"><h2>إضافة حساب جديد</h2><div class="hr-form-grid">'+fld('الكود','<input class="in" name="code" maxlength="12" required placeholder="6101">')+fld('الاسم','<input class="in" name="name" maxlength="80" required>')+fld('النوع',sel('type',ACCT_TYPES,'expense'))+fld('رصيد افتتاحي','<input class="in" name="open" type="number" min="0" value="0">')+fld('',''+btn('إضافة الحساب','type="submit"','block'))+'</div></form>';
+  }
+  return page('دليل الحسابات','كل حساب له كود ونوع ورصيد افتتاحي. الرصيد الحالي = الافتتاحي + مدين − دائن من القيود.',acctNav()+sec('الحسابات',tbl(['الكود','الاسم','النوع','الرصيد الحالي','الحالة'],rows))+form,'ac');
+}
+function acctJournalScreen(){
+  var g=acctGate();if(g)return g;
+  var js=(acct().journals||[]).slice().reverse();
+  var rows=js.map(function(j){
+    var lines=(j.lines||[]).map(function(L){return ( +L.dr? acctAccName(L.aid)+' (مدين '+money(L.dr)+')': acctAccName(L.aid)+' (دائن '+money(L.cr)+')');}).join('<br>');
+    return [h(j.no),dStr(j.date),h(j.desc||''),lines,h(j.by||''),pill('مُرحّل','ok')+(acctJournalCan()?'<button class="link" data-a="ac_rev" data-id="'+j.id+'">عكس</button>':'')];
+  });
+  var accOpts=acctAccounts().filter(function(a){return a.active;}).map(function(a){return [a.id,a.code+' — '+a.name];});
+  var form='';
+  if(acctJournalCan()){
+    form='<form class="card" data-f="acjournal"><h2>قيد جديد — قيد مزدوج متوازن</h2><p class="hint hr-small">أدخل حسابًا مدينًا وحسابًا دائنًا بنفس المبلغ. سيُرفض أي قيد غير متوازن.</p><div class="hr-form-grid">'+fld('التاريخ','<input class="in" name="date" type="date" value="'+NOW+'">')+fld('الوصف','<input class="in" name="desc" maxlength="160" required placeholder="توريد / مصروف / تسوية...">')+fld('حساب مدين',sel('drAcc',accOpts,'a1'))+fld('مبلغ مدين','<input class="in" name="drAmt" type="number" min="1" required>')+fld('حساب دائن',sel('crAcc',accOpts,'a7'))+fld('مبلغ دائن','<input class="in" name="crAmt" type="number" min="1" required>')+fld('مرجع','<input class="in" name="ref" maxlength="40" placeholder="فاتورة/إذن">')+fld('',''+btn('ترحيل القيد','type="submit"','block'))+'</div></form>';
+  }
+  return page('القيود اليومية','دفتر اليومية: كل قيد مرحّل برقم تسلسلي لا يتكرر ولا يُحذف. التصحيح بقيد عكس.',acctNav()+sec('القيود ('+js.length+')',tbl(['الرقم','التاريخ','الوصف','السطور','بواسطة','إجراء'],rows))+form,'ac');
+}
+function acctInvoiceScreen(){
+  var g=acctGate();if(g)return g;
+  var invs=(acct().invoices||[]).slice().reverse();
+  var rows=invs.map(function(x){return [h(x.no),dStr(x.date),h(x.party||''),h(x.title||''),money(x.total),money(x.paid||0),pill(x.status==='paid'?'مسددة':x.status==='partial'?'جزئية':'مستحقة',x.status==='paid'?'ok':x.status==='partial'?'warn':'bad'),(acctInvoiceCan()&&x.status!=='paid'?'<button class="link" data-a="ac_inv_paid" data-id="'+x.id+'" data-amt="'+((+x.total||0)-(+x.paid||0))+'">تحصيل المتبقي</button>':'')];});
+  var form='';
+  if(acctInvoiceCan()){
+    form='<form class="card" data-f="acinvoice"><h2>فاتورة جديدة (إيرادات رسوم/خدمات)</h2><div class="hr-form-grid">'+fld('التاريخ','<input class="in" name="date" type="date" value="'+NOW+'">')+fld('الطرف / المدرسة','<input class="in" name="party" maxlength="80" required>')+fld('البيان','<input class="in" name="title" maxlength="120" required>')+fld('المبلغ الكلي','<input class="in" name="total" type="number" min="1" required>')+fld('حساب إيراد',sel('revAcc',acctAccounts().filter(function(a){return a.type==='income';}).map(function(a){return [a.id,a.code+' — '+a.name];}),'a8'))+fld('',''+btn('إصدار الفاتورة وترحيلها','type="submit"','block'))+'</div></form>';
+  }
+  return page('الفواتير','فاتورة تُرحّل فورًا: مدين ذمم مدينة / دائن إيراد. التحصيل: مدين صندوق / دائن ذمم مدينة.',acctNav()+sec('الفواتير',tbl(['الرقم','التاريخ','الطرف','البيان','الإجمالي','المُحصّل','الحالة','إجراء'],rows))+form,'ac');
+}
+function acctExpScreen(){
+  var g=acctGate();if(g)return g;
+  var exs=(acct().expenses||[]).slice().reverse();
+  var rows=exs.map(function(x){return [dStr(x.date),h(x.title||''),acctAccName(x.acc),money(x.amt),h(x.note||'')];});
+  var form='';
+  if(acctExpenseCan()){
+    form='<form class="card" data-f="acexp"><h2>مصروف جديد</h2><div class="hr-form-grid">'+fld('التاريخ','<input class="in" name="date" type="date" value="'+NOW+'">')+fld('البند','<input class="in" name="title" maxlength="100" required>')+fld('حساب مصروف',sel('acc',acctAccounts().filter(function(a){return a.type==='expense';}).map(function(a){return [a.id,a.code+' — '+a.name];}),'a10'))+fld('من حساب نقدي',sel('cash',acctAccounts().filter(function(a){return a.id==='a1'||a.id==='a2';}).map(function(a){return [a.id,a.code+' — '+a.name];}),'a1'))+fld('المبلغ','<input class="in" name="amt" type="number" min="1" required>')+fld('ملاحظة','<input class="in" name="note" maxlength="120">')+fld('',''+btn('تسجيل المصروف وترحيله','type="submit"','block'))+'</div></form>';
+  }
+  return page('المصروفات','مصروف يُرحّل: مدين مصروف / دائن نقدية. قابل للتصدير والتدقيق.',acctNav()+sec('المصروفات',tbl(['التاريخ','البند','الحساب','المبلغ','ملاحظة'],rows))+form,'ac');
+}
+function acctLoanScreen(){
+  var g=acctGate();if(g)return g;
+  var loans=(acct().loans||[]).slice().reverse();
+  var emps=[];try{emps=hrEmployees();}catch(e){}
+  var rows=loans.map(function(L){var paid=+L.paid||0,tot=+L.amt||0;return [h(L.name||L.eid||''),dStr(L.date),money(tot),money(paid),money(tot-paid),h(L.note||''),(acctLoanCan()&&tot-paid>0?'<button class="link" data-a="ac_loan_repay" data-id="'+L.id+'" data-amt="'+(tot-paid)+'">تسديد كامل</button>':'')];});
+  var form='';
+  if(acctLoanCan()){
+    var opts=emps.map(function(e){return [e.id,e.name+' — '+(e.job||'موظف')];});
+    form='<form class="card" data-f="acloan"><h2>سلفة / عهدة جديدة</h2><p class="hint hr-small">الصرف: مدين سلف وعهد / دائن نقدية · الخصم من الراتب أو السداد: مدين نقدية / دائن سلف وعهد.</p><div class="hr-form-grid">'+fld('الموظف',sel('eid',opts,'') )+fld('التاريخ','<input class="in" name="date" type="date" value="'+NOW+'">')+fld('المبلغ','<input class="in" name="amt" type="number" min="1" required>')+fld('ملاحظة','<input class="in" name="note" maxlength="120">')+fld('',''+btn('صرف السلفة وترحيلها','type="submit"','block'))+'</div></form>';
+  }
+  return page('السلف والعهد','سلف الموظفين وعهد المستودع: تُسدد من الرواتب أو نقدًا، وكلها بقيود مزدوجة.',acctNav()+sec('السلف',tbl(['الموظف','التاريخ','المبلغ','المسدد','المتبقي','ملاحظة','إجراء'],rows))+form,'ac');
+}
+function acctPayrollScreen(){
+  var g=acctGate();if(g)return g;
+  if(!acctPayrollCan())return page('رواتب (محاسبيًا)','لترحيل الرواتب محاسبيًا مطلوب صلاحية رواتب.',empty('اطلب من المدير صلاحية الرواتب.'),'ac');
+  var m=UI.ac.month||NOW.slice(0,7);
+  var emps=[];try{emps=hrActiveEmployees();}catch(e){}
+  if(!emps.length)return page('رواتب (محاسبيًا)','',acctNav()+empty('لا موظفون نشطون في HR بعد.')+acctMonthForm(),'ac');
+  var rows=emps.map(function(e){
+    var c={net:0,status:'draft'};try{if(typeof hrPayCalc==='function')c=hrPayCalc(e.id,m);}catch(err){}
+    var posted=acct().journals.some(function(j){return j.ref==='PAY-'+m+'-'+e.id;});
+    return [h(e.name),h(e.dept||''),money(c.net),pill(c.status,c.status==='paid'?'ok':c.status==='approved'?'ok':'warn'),posted?pill('مُرحّلة','ok'):(c.net>0?'<button class="link" data-a="ac_pay_post" data-id="'+e.id+'" data-m="'+m+'">ترحيل محاسبي</button>':'')];
+  });
+  var total=0;emps.forEach(function(e){try{total+=(hrPayCalc(e.id,m).net||0);}catch(err){}});
+  return page('رواتب (محاسبيًا)','جسر HR × المحاسبة: ترحيل صافي الراتب — مدين مصاريف رواتب / دائن مستحقات رواتب. الدفع لاحقًا: مدين مستحقات / دائن نقدية.',acctNav()+acctMonthForm()+sec('مسير '+htmlMonth(m)+' — الإجمالي '+money(total),tbl(['الموظف','القسم','الصافي','حالة HR','إجراء محاسبي'],rows)),'ac');
+}
+function acctCashScreen(){
+  var g=acctGate();if(g)return g;
+  var rows=[];
+  (acct().journals||[]).forEach(function(j){
+    (j.lines||[]).forEach(function(L){if(L.aid==='a1'||L.aid==='a2')rows.push([dStr(j.date),h(j.no),h(j.desc||''),acctAccName(L.aid), +L.dr?money(L.dr):'', +L.cr?money(L.cr):'']);});
+  });
+  rows.reverse();
+  return page('دفتر الأستاذ — النقدية','كشف حساب الصندوق والبنوك والمحافظ: كل حركة نقدية بقيودها.',acctNav()+sec('الحركات النقدية',tbl(['التاريخ','القيد','الوصف','الحساب','مدين','دائن'],rows.length?rows:[[ '—','—','لا حركات بعد','','','']])),'ac');
+}
+function acctBalScreen(){
+  var g=acctGate();if(g)return g;
+  var tbMap={};
+  acctAccounts().forEach(function(a){tbMap[a.id]={a:a,dr:0,cr:0};});
+  (acct().journals||[]).forEach(function(j){(j.lines||[]).forEach(function(L){var r=tbMap[L.aid];if(r){r.dr+=+L.dr||0;r.cr+=+L.cr||0;}});});
+  var tbRows=Object.keys(tbMap).map(function(id){var r=tbMap[id];return [h(r.a.code),h(r.a.name),money(r.dr),money(r.cr),money(acctBalance(id))];});
+  var rev=0,exp=0;
+  acctAccounts().forEach(function(a){var b=acctBalance(a.id);if(a.type==='income')rev+=-b;if(a.type==='expense')exp+=b;});
+  var net=rev-exp;
+  var assets=acctTypeBalance('asset'),liab=acctTypeBalance('liability'),eq=acctTypeBalance('equity');
+  var isRows=[['إيرادات',money(rev)],['مصروفات','-'+money(exp)],['صافي الدخل',money(net)]];
+  var bsRows=[['أصول',money(assets)],['خصوم',money(liab)],['حقوق ملكية (رأس + صافي)',money(-eq+net)],['تحقق: أصول − (خصوم+حقوق)',money(assets-(liab+(-eq+net)))]];
+  return page('القوائم المالية','ميزان مراجعة وقائمة دخل وميزانية — تُشتق كلها تلقائيًا من القيود المزدوجة وتُصدّر PDF/Excel.',acctNav()+sec('ميزان المراجعة',tbl(['الكود','الحساب','مدين','دائن','الرصيد'],tbRows))+sec('قائمة الدخل',tbl(['البند','المبلغ'],isRows))+sec('الميزانية العمومية',tbl(['البند','المبلغ'],bsRows)),'ac');
+}
+function acctSettingsScreen(){
+  var g=acctGate();if(g)return g;
+  var s=acct().settings||{};
+  var form='';
+  if(acctManageCan()){
+    form='<form class="card" data-f="acsettings"><h2>إعدادات السنة والعملة</h2><div class="hr-form-grid">'+fld('السنة المالية','<input class="in" name="fy" maxlength="20" value="'+h(s.fy||'')+'">')+fld('العملة','<input class="in" name="currency" maxlength="12" value="'+h(s.currency||'ر.ي')+'">')+fld('تاريخ الافتتاح','<input class="in" name="openDate" type="date" value="'+h(s.openDate||NOW)+'">')+fld('',''+btn('حفظ الإعدادات','type="submit"','block'))+'</div></form>';
+  }
+  return page('إعدادات المحاسبة','السنة المالية والعملة ورصيد الافتتاح. تُزامن مع السحابة عند ربط Supabase.',acctNav()+tiles([['السنة المالية',h(s.fy||'—'),'',''],['العملة',h(s.currency||'ر.ي'),'',''],['الحسابات',acctAccounts().length,'حسابًا في الدليل',''],['القيود',acct().journals.length,'قيدًا مرحّلًا','']])+form,'ac');
+}
+
+FORM.acchart=function(f){
+  if(!acctManageCan()){toast('ليست لديك صلاحية إدارة الحسابات.');return;}
+  var code=String(f.code.value||'').trim(),name=String(f.name.value||'').trim();
+  if(!code||!name){toast('الكود والاسم مطلوبان.');return;}
+  if(acctAccounts().some(function(a){return a.code===code;})){toast('الكود مستخدم مسبقًا.');return;}
+  var A=acct();
+  A.accounts.push({id:'a'+Date.now().toString(36),code:code,name:name,type:f.type.value,open:+f.open.value||0,active:1});
+  acctOps('إضافة حساب',code+' — '+name);save();toast('تمت إضافة الحساب.');render();
+};
+FORM.acjournal=function(f){
+  if(!acctJournalCan()){toast('ليست لديك صلاحية الترحيل.');return;}
+  var r=acctPost(String(f.desc.value||'').trim(),f.date.value,[{aid:f.drAcc.value,dr:+f.drAmt.value,cr:0},{aid:f.crAcc.value,dr:0,cr:+f.crAmt.value}],String(f.ref.value||'').trim());
+  if(!r.ok){toast(r.why);return;}
+  toast('تم ترحيل القيد '+r.j.no+' بنجاح.');render();
+};
+FORM.acinvoice=function(f){
+  if(!acctInvoiceCan()){toast('ليست لديك صلاحية الفواتير.');return;}
+  var total=+f.total.value||0;if(total<=0){toast('أدخل مبلغًا صحيحًا.');return;}
+  var A=acct();var no=acctNextNo('INV');
+  var inv={id:'inv'+Date.now().toString(36),no:no,date:f.date.value,party:String(f.party.value||'').trim(),title:String(f.title.value||'').trim(),total:total,status:'due',paid:0,d:NOW};
+  var r=acctPost('فاتورة '+no+' — '+inv.title,inv.date,[{aid:'a3',dr:total,cr:0},{aid:f.revAcc.value,dr:0,cr:total}],no);
+  if(!r.ok){toast(r.why);return;}
+  A.invoices.push(inv);acctOps('إصدار فاتورة',no+' — '+inv.party+' '+money(total));save();toast('أُصدرت '+no+' ورُحّلت.');render();
+};
+FORM.acexp=function(f){
+  if(!acctExpenseCan()){toast('ليست لديك صلاحية المصروفات.');return;}
+  var amt=+f.amt.value||0;if(amt<=0){toast('أدخل مبلغًا صحيحًا.');return;}
+  var no=acctNextNo('EXP');
+  var r=acctPost('مصروف: '+String(f.title.value||'').trim(),f.date.value,[{aid:f.acc.value,dr:amt,cr:0},{aid:f.cash.value,dr:0,cr:amt}],no);
+  if(!r.ok){toast(r.why);return;}
+  acct().expenses.push({id:'exp'+Date.now().toString(36),date:f.date.value,title:String(f.title.value||'').trim(),amt:amt,acc:f.acc.value,cash:f.cash.value,note:String(f.note.value||'').trim(),d:NOW,no:no});
+  acctOps('تسجيل مصروف',f.title.value+' '+money(amt));save();toast('سُجّل ورُحّل '+no+'.');render();
+};
+FORM.acloan=function(f){
+  if(!acctLoanCan()){toast('ليست لديك صلاحية السلف.');return;}
+  var amt=+f.amt.value||0;if(amt<=0){toast('أدخل مبلغًا صحيحًا.');return;}
+  var eid=f.eid.value;if(!eid){toast('اختر موظفًا.');return;}
+  var en='';try{var e=hrEmp(eid);if(e)en=e.name;}catch(err){}
+  var no=acctNextNo('LN');
+  var r=acctPost('سلفة/عهدة: '+en,f.date.value,[{aid:'a5',dr:amt,cr:0},{aid:'a1',dr:0,cr:amt}],no);
+  if(!r.ok){toast(r.why);return;}
+  acct().loans.push({id:'ln'+Date.now().toString(36),eid:eid,name:en,date:f.date.value,amt:amt,paid:0,note:String(f.note.value||'').trim(),no:no,d:NOW});
+  acctOps('صرف سلفة',en+' '+money(amt));save();toast('صُرفت السلفة ورُحّلت.');render();
+};
+FORM.acmonth=function(f){UI.ac.month=f.month.value||NOW.slice(0,7);render();};
+FORM.acsettings=function(f){
+  if(!acctManageCan()){toast('ليست لديك صلاحية الإدارة.');return;}
+  var A=acct();A.settings.fy=String(f.fy.value||'').trim();A.settings.currency=String(f.currency.value||'').trim()||'ر.ي';A.settings.openDate=f.openDate.value||NOW;
+  acctOps('تحديث إعدادات المحاسبة',A.settings.fy);save();toast('حُفظت إعدادات المحاسبة.');render();
+};
+ACT.ac_rev=function(el){if(!acctJournalCan()){toast('ليست لديك صلاحية الترحيل.');return;} if(window.confirm('إنشاء قيد عكس لهذا القيد؟ لن يُحذف القيد الأصلي.'))acctReverse(el.dataset.id);};
+ACT.ac_inv_paid=function(el){
+  if(!acctInvoiceCan()){toast('ليست لديك صلاحية الفواتير.');return;}
+  var inv=by(acct().invoices||[],el.dataset.id);if(!inv)return;
+  var amt=+el.dataset.amt||((+inv.total||0)-(+inv.paid||0));if(amt<=0){toast('لا متبقي.');return;}
+  var r=acctPost('تحصيل '+inv.no+' — '+inv.party,NOW,[{aid:'a1',dr:amt,cr:0},{aid:'a3',dr:0,cr:amt}],inv.no+'-P');
+  if(!r.ok){toast(r.why);return;}
+  inv.paid=(+inv.paid||0)+amt;inv.status=(+inv.paid>=(+inv.total||0))?'paid':'partial';
+  acctOps('تحصيل فاتورة',inv.no+' '+money(amt));save();toast('حُصّلت '+money(amt)+'.');render();
+};
+ACT.ac_loan_repay=function(el){
+  if(!acctLoanCan()){toast('ليست لديك صلاحية السلف.');return;}
+  var L=by(acct().loans||[],el.dataset.id);if(!L)return;
+  var amt=+el.dataset.amt||((+L.amt||0)-(+L.paid||0));if(amt<=0){toast('لا متبقي.');return;}
+  var r=acctPost('سداد سلفة: '+(L.name||''),NOW,[{aid:'a1',dr:amt,cr:0},{aid:'a5',dr:0,cr:amt}],'LN-PAY');
+  if(!r.ok){toast(r.why);return;}
+  L.paid=(+L.paid||0)+amt;acctOps('سداد سلفة',(L.name||'')+' '+money(amt));save();toast('سُددت '+money(amt)+'.');render();
+};
+ACT.ac_pay_post=function(el){
+  if(!acctPayrollCan()){toast('ليست لديك صلاحية الرواتب.');return;}
+  var eid=el.dataset.id,m=el.dataset.m;
+  var ref='PAY-'+m+'-'+eid;
+  if(acct().journals.some(function(j){return j.ref===ref;})){toast('مُرحّلة محاسبيًا مسبقًا.');return;}
+  var c=null;try{c=hrPayCalc(eid,m);}catch(err){}
+  if(!c||+c.net<=0){toast('صافي الراتب غير موجب.');return;}
+  var r=acctPost('راتب '+(hrEmpName(eid)||eid)+' — '+htmlMonth(m),NOW,[{aid:'a10',dr:Math.min(+c.net, 999999999),cr:0},{aid:'a4',dr:0,cr:+c.net}],ref);
+  if(!r.ok){toast(r.why);return;}
+  acctOps('ترحيل راتب محاسبي',(hrEmpName(eid)||eid)+' '+money(c.net));save();toast('رُحّل الراتب محاسبيًا.');render();
+};
+
+SCR.admin.ac=acctDashboard;SCR.admin.acchart=acctChartScreen;SCR.admin.acjournal=acctJournalScreen;SCR.admin.acinvoice=acctInvoiceScreen;SCR.admin.acexp=acctExpScreen;SCR.admin.acloan=acctLoanScreen;SCR.admin.acpayroll=acctPayrollScreen;SCR.admin.accash=acctCashScreen;SCR.admin.acbal=acctBalScreen;SCR.admin.acsettings=acctSettingsScreen;
+
+
 /* ---------- shared view pieces ---------- */
-var EXP_ROUTES={students:1,student:1,newstudent:1,teachers:1,newteacher:1,editteacher:1,parents:1,editparent:1,classes:1,grades:1,att:1,fees:1,receipt:1,payment:1,report:1,print:1,mreport:1,honor:1,timetable:1,tt:1,certs:1,activity:1,ratings:1,years:1,hr:1,hremployee:1,hrattendance:1,hrleave:1,hrpayroll:1,hrperformance:1,hrreports:1,hrsettings:1,hrmy:1};
+var EXP_ROUTES={students:1,student:1,newstudent:1,teachers:1,newteacher:1,editteacher:1,parents:1,editparent:1,classes:1,grades:1,att:1,fees:1,receipt:1,payment:1,report:1,print:1,mreport:1,honor:1,timetable:1,tt:1,certs:1,activity:1,ratings:1,years:1,hr:1,hremployee:1,hrattendance:1,hrleave:1,hrpayroll:1,hrperformance:1,hrreports:1,hrsettings:1,hrmy:1,ac:1,acchart:1,acjournal:1,acinvoice:1,acexp:1,acloan:1,acpayroll:1,accash:1,acbal:1,acsettings:1};
 function page(title,lead,body,back){
   var exp=EXP_ROUTES[RT]?('<div class="exp-bar noprint" role="group" aria-label="تصدير">'
     +'<button type="button" class="btn ghost" data-a="exp_pdf">تصدير PDF</button>'
@@ -2523,7 +2841,8 @@ SCR.admin.importdata=function(){
 };
 SCR.admin.more=function(){
   var hrRows=hrAllowed()?[['hr','الموارد البشرية','users'],['hremployee','الموظفون','users'],['hrattendance','الحضور والانصراف','check'],['hrleave','إجازات الموظفين','cal'],['hrpayroll','رواتب الموظفين','wallet'],['hrperformance','تقييم الأداء','chart'],['hrreports','تقارير الموارد البشرية','list'],['hrsettings','إعدادات الدوام والرواتب','gear']]:[];
-  var l=[['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user']].concat(hrRows).concat([['classes','الفصول والمواد','grad'],['timetable','الجداول الذكية','cal'],['certs','الشهادات','grad'],['push','إشعارات Push','bell'],['verifycert','التحقق من شهادة','check'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['gapprove','طلبات الاعتماد (تحضير وألعاب)','check'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check'],['payreq','طلبات الدفع','wallet'],['importdata','استيراد البيانات','list'],['slides','شرائح الإعلانات','megaphone'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user']]);
+  var acRows=acctAllowed()?[['ac','النظام المحاسبي','wallet'],['acjournal','القيود اليومية','list'],['acinvoice','الفواتير','book'],['acexp','المصروفات','wallet'],['acloan','السلف والعهد','users'],['acpayroll','رواتب (محاسبيًا)','wallet'],['acbal','القوائم المالية','chart'],['acsettings','إعدادات المحاسبة','gear']]:[];
+  var l=[['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user']].concat(hrRows).concat(acRows).concat([['classes','الفصول والمواد','grad'],['timetable','الجداول الذكية','cal'],['certs','الشهادات','grad'],['push','إشعارات Push','bell'],['verifycert','التحقق من شهادة','check'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['gapprove','طلبات الاعتماد (تحضير وألعاب)','check'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check'],['payreq','طلبات الدفع','wallet'],['importdata','استيراد البيانات','list'],['slides','شرائح الإعلانات','megaphone'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user']]);
   return page('المزيد','',moreList(l)+contactCard());
 };
 
@@ -3385,8 +3704,8 @@ SCR.cm.log=function(){
 var PLAN_PERM_DEFAULT={
  trial:{students:1,attendance:1,grades:1,fees:1,wallets:0,games:0,identity:0,reports:0,slides:1,wa:1,import:0,export:1,backup:0,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0,hr:0,acct:0},
  basic:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:0,reports:0,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0,hr:0,acct:0},
- advanced:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:0},
- full:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:0}
+ advanced:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:1},
+ full:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:1}
 };
 var PERM_DEFS=[
  {k:'students',t:'إدارة الطلاب والفصول'},{k:'attendance',t:'الحضور والغياب'},{k:'grades',t:'الدرجات والنتائج'},
@@ -3396,7 +3715,7 @@ var PERM_DEFS=[
  {k:'import',t:'استيراد Excel / CSV'},{k:'export',t:'تصدير PDF / Excel'},{k:'backup',t:'النسخ الاحتياطي الكامل'},
  {k:'accounts',t:'إنشاء الحسابات والترقية'},{k:'ai',t:'مساعد الذكاء الاصطناعي (برو فأعلى فقط)'},
  {k:'unlim',t:'بلا حدود للطلاب والمستخدمين'},{k:'timetable',t:'الجدول الذكي (توليد وتعديل)'},
- {k:'certs',t:'الشهادات بتحقق QR'},{k:'push',t:'إشعارات Push الفورية (برو + الشراء الكامل افتراضيًا)'},{k:'hr',t:'نظام الموارد البشرية (برو + الشراء الكامل افتراضيًا)'},{k:'acct',t:'النظام المحاسبي (تهيئة صلاحيات — المرحلة الثانية)'}
+ {k:'certs',t:'الشهادات بتحقق QR'},{k:'push',t:'إشعارات Push الفورية (برو + الشراء الكامل افتراضيًا)'},{k:'hr',t:'نظام الموارد البشرية (برو + الشراء الكامل افتراضيًا)'},{k:'acct',t:'النظام المحاسبي المتكامل (برو + الشراء الكامل افتراضيًا)'}
 ];
 var PLAN_CODES=[['trial','التجريبية'],['basic','التوفير (الأساسية)'],['advanced','برو (المتقدمة)'],['full','الشراء الكامل']];
 function planPerm(){
@@ -3427,7 +3746,7 @@ function aiUpgradeHTML(feat){
  var wa='https://wa.me/967773201030?text='+encodeURIComponent('مرحبًا، أريد ترقية اشتراك مدرستنا في Smart School إلى باقة برو لتفعيل هذه الميزة.');
  return '<p class="lead">هذه الميزة خاصة بباقة برو (30,000 ر.ي/شهر) وباقة الشراء الكامل. خطتك الحالية: '+planLabel(planCode())+'. رقِّ خطتك لفتحها فورًا.</p>'
   +'<div class="btn-row"><a class="btn block" href="'+wa+'" target="_blank" rel="noopener">ترقية إلى باقة برو عبر واتساب Creative Media</a></div>'
-  +(feat==='hr'?'<p class="small">نظام الموارد البشرية مدمج في Smart School: ملفات الموظفين، الحضور والانصراف، الإجازات، الرواتب، الأداء، والامتثال — يُفتح فور الترقية.</p>':'<p class="small">المساعد الذكي يعمل عبر Gemini ويُدار مركزيًا من لوحة مزود الخدمة — باقة التوفير لا تشمله أبدًا.</p>');
+  +(feat==='acct'?'<p class="small">النظام المحاسبي المتكامل: قيد محاسبي مزدوج، فواتير، رسوم، مصروفات، سلف، رواتب، ميزان مراجعة وقوائم مالية — يُفتح فور الترقية.</p>':feat==='hr'?'<p class="small">نظام الموارد البشرية مدمج في Smart School: ملفات الموظفين، الحضور والانصراف، الإجازات، الرواتب، الأداء، والامتثال — يُفتح فور الترقية.</p>':'<p class="small">المساعد الذكي يعمل عبر Gemini ويُدار مركزيًا من لوحة مزود الخدمة — باقة التوفير لا تشمله أبدًا.</p>');
 }
 function aiCtx(kind){
  var late=0,paidN=0,absToday=0;
@@ -6159,6 +6478,7 @@ function routeBlocked(){
   if(r==='timetable')return !(ME.role==='admin'||ME.role==='cm'||can('timetable.manage'));
   if(r==='ccerts'||r==='certs')return (ME.role==='admin'||ME.role==='cm'||ME.role==='teacher'||ME.role==='parent'||ME.role==='student')?false:true;
   if(r==='hrmy')return !(ME.role==='admin'||ME.role==='teacher');
+  if(['ac','acchart','acjournal','acinvoice','acexp','acloan','acpayroll','accash','acbal','acsettings'].indexOf(r)>-1)return !(ME.role==='admin'||can('acct.view')||can('acct.manage')||can('acct.journal')||can('acct.invoice')||can('acct.expense')||can('acct.loan')||can('acct.payroll')||can('acct.reports'));
   if(/^hr/.test(r))return !(ME.role==='admin'||can('hr.view')||can('hr.manage')||can('hr.attendance')||can('hr.leaves')||can('hr.payroll')||can('hr.performance'));
   if(ADMIN_ONLY[r])return !(ME.role==='admin'||can('settings.manage')||can('users.manage')||can('announcements.manage')||can('slides.manage'));
   if(r==='nsend')return !(ME.role==='admin'||(typeof nfCanTeacher==='function'&&nfCanTeacher()));
@@ -6370,6 +6690,10 @@ var QUICK_ADD_ACTIONS=[
   {id:'add-student',t:'إضافة طالب',i:'user',g:'school',r:'newstudent',p:'students.manage'},
   {id:'add-teacher',t:'إضافة معلم',i:'user',g:'school',r:'newteacher',p:'teachers.manage'},
   {id:'add-employee',t:'إضافة موظف',i:'users',g:'school',r:'hremployee',idv:'new',p:'hr.manage',plan:'hr'},
+  {id:'add-journal',t:'قيد محاسبي',i:'list',g:'school',r:'acjournal',p:'acct.journal',plan:'acct'},
+  {id:'add-invoice',t:'فاتورة جديدة',i:'book',g:'school',r:'acinvoice',p:'acct.invoice',plan:'acct'},
+  {id:'add-expense',t:'مصروف جديد',i:'wallet',g:'school',r:'acexp',p:'acct.expense',plan:'acct'},
+  {id:'add-loan',t:'سلفة / عهدة',i:'users',g:'school',r:'acloan',p:'acct.loan',plan:'acct'},
   {id:'add-class',t:'إضافة فصل',i:'building',g:'school',r:'classes',p:'classes.manage',focus:'[data-f="cls"]'},
   {id:'add-subject',t:'إضافة مادة',i:'book',g:'school',r:'settings',p:'settings.manage',focus:'[data-f="cfgsubj"]'},
   {id:'add-news',t:'نشر خبر',i:'megaphone',g:'school',r:'media',mk:'news',roles:['admin','cm'],extra:function(){return canNews();}},
@@ -7046,7 +7370,7 @@ boot();
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='1.5.0';
+var APP_V='1.6.0';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
