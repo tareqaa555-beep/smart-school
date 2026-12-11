@@ -382,12 +382,14 @@ body{padding-bottom:calc(8.5rem + env(safe-area-inset-bottom,0px))}
 <style id="qa-fix">
 /* ===== Quick Add FAB + bottom sheet + More icon grid (additive) ===== */
 .bnav-seat{flex:0 0 64px;min-width:64px}
-.qfab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(48px + env(safe-area-inset-bottom,0px));z-index:30;width:56px;height:56px;border-radius:50%;border:2px solid #fff;background:var(--grad-brand);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 22px -8px rgba(31,95,168,.65);transition:opacity .18s var(--ease),transform .18s var(--ease)}
-.qfab .ico{width:26px;height:26px}
+.bnav{-webkit-mask:radial-gradient(circle 35px at 50% -8px,transparent 35px,#000 36px);mask:radial-gradient(circle 35px at 50% -8px,transparent 35px,#000 36px)}
+.qfab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(9px + env(safe-area-inset-bottom,0px));z-index:30;width:50px;height:50px;border-radius:50%;border:2px solid #fff;background:var(--grad-brand);color:#fff;display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 14px -6px rgba(31,95,168,.6);transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.qfab .ico{width:19px;height:19px}
+.qfab-t{font-size:9px;font-weight:800;line-height:1;text-align:center}
 .qfab:active{transform:translateX(-50%) scale(.94)}
 body.qa-on{overflow:hidden}
 body.qa-on .qfab{opacity:0;pointer-events:none}
-@media(min-width:900px){.qfab{left:calc(50% + 44px)}}
+@media(min-width:900px){.qfab{left:calc(50% + 44px);bottom:calc(48px + env(safe-area-inset-bottom,0px))}.bnav{-webkit-mask:none;mask:none}}
 .qa-scrim{position:fixed;inset:0;z-index:40;background:rgba(8,18,43,.5);opacity:0;visibility:hidden;transition:opacity .2s var(--ease),visibility .2s}
 .qa-sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:78vh;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:22px 22px 0 0;border-top:1px solid var(--line);box-shadow:var(--shadow-2);transform:translateY(102%);transition:transform .24s var(--ease);padding-bottom:env(safe-area-inset-bottom,0px)}
 body.qa-on .qa-scrim{opacity:1;visibility:visible}
@@ -425,6 +427,27 @@ body.qa-on .qa-sheet{transform:translateY(0)}
 @media print{.qfab,.qa-scrim,.qa-sheet{display:none!important}}
 </style>
 
+<style id="media-sheet">
+/* ===== Media publish bottom sheet (v1.4.1) ===== */
+.media-pub-row{margin:.6rem 0 .2rem}
+.media-pub-btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:52px;font-size:1.05rem;font-weight:900}
+.media-pub-btn .ico{width:22px;height:22px}
+body.mp-on{overflow:hidden}
+body.mp-on .qfab{opacity:0;pointer-events:none}
+.mp-scrim{position:fixed;inset:0;z-index:42;background:rgba(8,18,43,.5);animation:mp-fade .18s var(--ease) both}
+.mp-sheet{position:fixed;left:0;right:0;bottom:0;z-index:43;max-height:84dvh;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:22px 22px 0 0;border-top:1px solid var(--line);box-shadow:var(--shadow-2);padding-bottom:env(safe-area-inset-bottom,0px);animation:mp-up .24s var(--ease) both}
+@keyframes mp-up{from{transform:translateY(104%)}to{transform:translateY(0)}}
+@keyframes mp-fade{from{opacity:0}to{opacity:1}}
+.mp-grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:.55rem auto 0;flex:none}
+.mp-head{display:flex;align-items:center;justify-content:space-between;padding:.45rem 1rem .35rem}
+.mp-head h2{margin:0}
+.mp-x{width:44px;height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:50%;font-size:1.35rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+.mp-body{overflow-y:auto;overscroll-behavior:contain;padding:.4rem 1rem 1rem}
+.mp-actions{display:grid;gap:.55rem;margin-top:.7rem}
+.mp-actions .btn{min-height:50px;font-weight:900;font-size:1rem}
+@media(min-width:900px){.mp-sheet{left:50%;right:auto;width:min(640px,92vw);animation:mp-upc .24s var(--ease) both}@keyframes mp-upc{from{transform:translate(-50%,104%)}to{transform:translate(-50%,0)}}}
+@media print{.mp-scrim,.mp-sheet,.media-pub-row{display:none!important}}
+</style>
 <style id="ux-design-system">
 /* ===== Unified design tokens ===== */
 :root{
@@ -1017,7 +1040,7 @@ function shell(body){
   });
   if(navItems.length>1)navItems.splice(Math.floor(navItems.length/2),0,'<span class="bnav-seat" aria-hidden="true"></span>');
   var bn='<nav class="bnav" aria-label="القائمة">'+navItems.join('')+'</nav>';
-  var fab='<button type="button" class="qfab" data-a="qadd" aria-label="إضافة سريعة — كل إنشاء جديد" aria-haspopup="dialog" aria-expanded="false">'+ico('plus')+'</button>';
+  var fab='<button type="button" class="qfab" data-a="qadd" aria-label="إضافة سريعة — كل إنشاء جديد" aria-haspopup="dialog" aria-expanded="false">'+ico('plus')+'<span class="qfab-t">إضافة سريعة</span></button>';
   return '<div class="demo">Smart School — نموذج تجريبي، بيانات وهمية</div>'+top+'<main class="wrap">'+body+'</main>'+bn+fab+qaSheetHTML();
 }
 function render(){
@@ -2736,7 +2759,7 @@ SCR.admin.reports=function(){
 /* --- activity log --- */
 
 SCR.admin.changelog=function(){
-  var notes=[['1.4.0','2026-12-11','زر + اختصار سريع للإضافة لكل الأدوار + المزيد أيقونات + اشتراك المدرسة في حسابي + إطار صورة الحساب + صفحة دخول بهوية خفيفة وسلايدر تسويقي قابل للإدارة من لوحة مزود الخدمة'],['1.3.0','2026-12-11','إصلاح الهيدر (شعار فقط) + رسالة ترحيب + حسابي تحت الصورة + تغيير الصورة + تدقيق صلاحيات + تقييد التصدير + حصص الغد + المركز الإعلامي'],['1.2.0','2026-12-11','نظام تصميم موحد + ليلي + تكبير خط + بحث عالمي + تنقل لكل الأدوار + جولة + مفضلة + Skeleton + Toast مع تراجع + مراقبة أخطاء + نسخ مجدول + سجل نشاط + تنبيه تحديث'],['1.1.0','2026-12-11','إصلاح الشهادات والطباعة (1e7063a)'],['1.0.0','2026-12-10','الجدول الذكي + شهادات QR + Push']];
+  var notes=[['1.4.2','2026-12-11','المركز الإعلامي: زر «نشر جديد» يفتح النموذج كورقة سفلية + زر + مدمج داخل الشريط السفلي بفتحة علوية (50px مع تسمية «إضافة سريعة»)'],['1.4.0','2026-12-11','زر + اختصار سريع للإضافة لكل الأدوار + المزيد أيقونات + اشتراك المدرسة في حسابي + إطار صورة الحساب + صفحة دخول بهوية خفيفة وسلايدر تسويقي قابل للإدارة من لوحة مزود الخدمة'],['1.3.0','2026-12-11','إصلاح الهيدر (شعار فقط) + رسالة ترحيب + حسابي تحت الصورة + تغيير الصورة + تدقيق صلاحيات + تقييد التصدير + حصص الغد + المركز الإعلامي'],['1.2.0','2026-12-11','نظام تصميم موحد + ليلي + تكبير خط + بحث عالمي + تنقل لكل الأدوار + جولة + مفضلة + Skeleton + Toast مع تراجع + مراقبة أخطاء + نسخ مجدول + سجل نشاط + تنبيه تحديث'],['1.1.0','2026-12-11','إصلاح الشهادات والطباعة (1e7063a)'],['1.0.0','2026-12-10','الجدول الذكي + شهادات QR + Push']];
   return page('سجل التغييرات (Changelog)','إصدارات التطبيق — تُحدَّث من version.json وREADME.', items(notes.map(function(n){return item('v'+n[0]+' · '+n[1],n[2]);})),'more');
 };
 SCR.admin.activity=function(){
@@ -6056,20 +6079,33 @@ function mediaScreen(){
   var f=UI.mf||'all';
   var list=(DB.media||[]).filter(function(x){return f==='all'||x.kind===f;});
   var canPub=canNews()||canAct();
-  var form='';
+  var pubBtn='',sheet='';
   if(canPub){
     var kindOpts=[];
     if(canNews())kindOpts.push(['news','خبر المدرسة']);
     if(canAct())kindOpts.push(['activity','نشاط صفّي بالصور']);
     var _want=(UI.mk==='activity'&&canAct())?'activity':(UI.mk==='news'&&canNews())?'news':kindOpts[0][0];
-    form=card('نشر جديد','<form class="media-publish" data-f="media">'
+    if(UI.mk==='news'||UI.mk==='activity'){UI.mpOpen=true;UI.mk='';}
+    var _open=!!UI.mpOpen;
+    if(_open)document.body.classList.add('mp-on');else document.body.classList.remove('mp-on');
+    pubBtn='<div class="media-pub-row">'+btn(ico('plus')+' نشر جديد','data-a="mp_open" aria-haspopup="dialog" aria-expanded="'+(_open?'true':'false')+'"','block media-pub-btn')+'</div>';
+    if(_open){
+      sheet='<div class="mp-scrim" data-a="mp_close" aria-hidden="true"></div>'
+      +'<section class="mp-sheet" role="dialog" aria-modal="true" aria-label="نشر جديد">'
+      +'<div class="mp-grab" aria-hidden="true"></div>'
+      +'<div class="mp-head"><h2>نشر جديد</h2><button type="button" class="mp-x" data-a="mp_close" aria-label="إغلاق">×</button></div>'
+      +'<div class="mp-body"><form class="media-publish" data-f="media">'
       +fld('النوع',sel('kind',kindOpts,_want))
       +fld('الفصل (للأنشطة)',sel('cid',[['', 'بدون فصل']].concat((ME.role==='teacher'?myClasses():DB.cl).map(function(c){return [c.id,c.name];})),''))
       +fld('العنوان','<input class="in" name="t" maxlength="120" required>')
       +fld('النص','<textarea class="in" name="body" rows="3" maxlength="600" required></textarea>')
       +fld('رابط صورة (اختياري)','<input class="in" name="imgurl" dir="ltr" maxlength="600" placeholder="https://… أو اتركه فارغًا">')
       +fld('أو ارفع صورة','<input type="file" accept="image/*" name="imgfile" class="in" aria-label="رفع صورة">')
-      +btn('نشر','type="submit"','block')+'</form><p class="hint">الأخبار للإدارة، والأنشطة بالصور للمعلم — وكلها تظهر للجميع في المركز الإعلامي.</p>');
+      +'<div class="mp-actions">'+btn('نشر','type="submit"','block')+btn('إلغاء','data-a="mp_close"','ghost block')+'</div>'
+      +'</form><p class="hint">الأخبار للإدارة، والأنشطة بالصور للمعلم — وكلها تظهر للجميع في المركز الإعلامي.</p></div></section>';
+    }
+  }else{
+    document.body.classList.remove('mp-on');
   }
   var cards=list.length?list.map(function(x){
     var cl=x.cid?CLS(x.cid):null;
@@ -6080,7 +6116,7 @@ function mediaScreen(){
   return page('المركز الإعلامي','أخبار المدرسة وأنشطة الفصول وصورها وبروفايل المدرسة — لكل الحسابات.',
     '<div class="media-wrap">'+mediaProfileHTML()
     +'<div class="media-filter media-chip-row">'+chips([['all','الكل'],['news','أخبار المدرسة'],['activity','أنشطة الفصول']],f,'mf')+'</div>'
-    +form+'<div class="media-feed">'+cq(cards)+'</div></div>','media');
+    +pubBtn+sheet+'<div class="media-feed">'+cq(cards)+'</div></div>','media');
 }
 function cq(x){return x;}
 FORM.media=function(f){
@@ -6093,11 +6129,19 @@ FORM.media=function(f){
   var finish=function(img){
     var rec={id:'md'+Date.now().toString(36),kind:kind,t:t,body:body,img:img||url||phImg(kind==='news'?'أخبار المدرسة':'نشاط صفّي','#1F5FA8','#7A8B3D'),cid:f.cid.value||'',by:myName()||ROLE[ME.role],d:NOW};
     DB.media.unshift(rec);DB.ops.push({t:kind==='news'?'خبر مدرسة':'نشاط صفّي',body:t,d:NOW});
-    save();toast('✅ نُشر في المركز الإعلامي');render();
+    UI.mpOpen=false;UI.mf='all';document.body.classList.remove('mp-on');save();toast('✅ نُشر في المركز الإعلامي');render();
   };
   if(file)compressTo(file,800,finish);else finish(url||null);
 };
 ACT.media_del=function(el){DB.media=(DB.media||[]).filter(function(x){return x.id!==el.dataset.id;});save();toast('حُذف المنشور');render();};
+ACT.mp_open=function(){
+  UI.mpOpen=true;document.body.classList.add('mp-on');render();
+  setTimeout(function(){var el=document.querySelector('.mp-sheet .media-publish [name="t"]');if(el)el.focus({preventScroll:true});},320);
+};
+ACT.mp_close=function(){
+  UI.mpOpen=false;UI.mk='';document.body.classList.remove('mp-on');render();
+};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&UI.mpOpen)ACT.mp_close();});
 SCR.parent.media=mediaScreen;SCR.teacher.media=mediaScreen;SCR.admin.media=mediaScreen;SCR.student.media=mediaScreen;SCR.cm.media=mediaScreen;
 
 /* ===== Quick Add (+) feature (additive) =====
@@ -6800,7 +6844,7 @@ boot();
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='1.4.0';
+var APP_V='1.4.2';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
