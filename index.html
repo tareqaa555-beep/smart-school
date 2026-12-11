@@ -60,6 +60,13 @@ p{margin:.3rem 0}
 .logo-badge.sm{width:54px;height:54px}
 .logo-badge.sm img{height:100%;object-fit:contain}
 .logo-badge.lg{width:min(100%,260px);margin:0 auto .5rem;padding:.6rem .8rem;border-radius:16px}
+.logo-badge.xs{width:60px;height:60px;margin:0 auto .35rem;padding:.3rem;border-radius:14px}
+.login-hero{padding:.7rem .7rem .6rem;margin-bottom:.6rem}
+.login-hero .hero-name{font-size:1.12rem}
+.login-hero small{font-size:.82rem}
+.login-hero .lead{margin:.15rem 0 0;font-size:.9rem}
+.bnr[data-r=login]{background:linear-gradient(135deg,#0B3D91,#1F7A8C)}
+.bnr-cta{display:inline-block;margin-top:.35rem;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);padding:.15rem .6rem;border-radius:999px;font-weight:700;font-size:.82rem;width:max-content;position:relative;z-index:1}
 .logo-badge.pr{width:150px;padding:.35rem .5rem;border-radius:10px;box-shadow:none;border:1px solid var(--line)}
 .login-hero{display:grid;justify-items:center;text-align:center;gap:.2rem}
 .hero-name{display:block;font-size:1.25rem;line-height:1.3}
@@ -372,6 +379,52 @@ body{padding-bottom:calc(8.5rem + env(safe-area-inset-bottom,0px))}
   #toast{bottom:1.2rem}
 }
 </style>
+<style id="qa-fix">
+/* ===== Quick Add FAB + bottom sheet + More icon grid (additive) ===== */
+.bnav-seat{flex:0 0 64px;min-width:64px}
+.qfab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(48px + env(safe-area-inset-bottom,0px));z-index:30;width:56px;height:56px;border-radius:50%;border:2px solid #fff;background:var(--grad-brand);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 22px -8px rgba(31,95,168,.65);transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.qfab .ico{width:26px;height:26px}
+.qfab:active{transform:translateX(-50%) scale(.94)}
+body.qa-on{overflow:hidden}
+body.qa-on .qfab{opacity:0;pointer-events:none}
+@media(min-width:900px){.qfab{left:calc(50% + 44px)}}
+.qa-scrim{position:fixed;inset:0;z-index:40;background:rgba(8,18,43,.5);opacity:0;visibility:hidden;transition:opacity .2s var(--ease),visibility .2s}
+.qa-sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:78vh;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:22px 22px 0 0;border-top:1px solid var(--line);box-shadow:var(--shadow-2);transform:translateY(102%);transition:transform .24s var(--ease);padding-bottom:env(safe-area-inset-bottom,0px)}
+body.qa-on .qa-scrim{opacity:1;visibility:visible}
+body.qa-on .qa-sheet{transform:translateY(0)}
+.qa-grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:.55rem auto 0;flex:none}
+.qa-head{display:flex;align-items:center;justify-content:space-between;padding:.45rem 1rem .35rem}
+.qa-head h2{margin:0}
+.qa-x{width:44px;height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:50%;font-size:1.35rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+.qa-body{overflow-y:auto;padding:.4rem 1rem .9rem}
+.qa-sec{margin-top:.55rem}
+.qa-sec h3{color:var(--muted);font-size:.9rem;margin:.35rem 0 .45rem}
+.qa-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.qa-item{display:flex;flex-direction:column;align-items:center;gap:.45rem;min-height:96px;padding:.65rem .4rem;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--ink);font:inherit;font-weight:800;font-size:.85rem;line-height:1.3;text-align:center;cursor:pointer;box-shadow:var(--shadow-1);transition:transform .12s var(--ease),background .15s var(--ease)}
+.qa-item:active{transform:scale(.96)}
+.qa-item .qa-ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+.qa-item .qa-ico .ico{width:26px;height:26px}
+.qa-empty{display:grid;justify-items:center;gap:.4rem;text-align:center;padding:1.4rem 1rem}
+.qa-empty .qa-ico.big{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+.qa-empty .qa-ico.big .ico{width:28px;height:28px}
+.qa-empty b{font-size:1.05rem}
+.qa-empty p{margin:0;color:var(--muted);font-size:.9rem}
+.qa-flash{outline:3px solid var(--brand);outline-offset:2px;border-radius:10px}
+/* More icon grid */
+.mg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.mg-tile{display:flex;flex-direction:column;align-items:center;gap:.45rem;min-height:100px;padding:.7rem .4rem;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--ink);font:inherit;font-weight:800;font-size:.85rem;line-height:1.35;text-align:center;cursor:pointer;box-shadow:var(--shadow-1);transition:transform .12s var(--ease),background .15s var(--ease)}
+.mg-tile:active{transform:scale(.96)}
+.mg-tile .mg-ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+.mg-tile .mg-ico .ico{width:28px;height:28px}
+.mg-tile .pill{font-size:.7rem}
+@media(min-width:900px){.mg-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.qa-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:360px){.mg-grid{gap:.45rem}.mg-tile{font-size:.8rem}}
+/* Header avatar ring (light+dark) */
+.avatar-btn{width:40px;height:40px;border:2px solid var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 18%,transparent),0 4px 10px -4px rgba(31,95,168,.45);background:var(--soft);color:var(--brand)}
+.avatar-btn span{font-weight:900}
+@media print{.qfab,.qa-scrim,.qa-sheet{display:none!important}}
+</style>
+
 <style id="ux-design-system">
 /* ===== Unified design tokens ===== */
 :root{
@@ -521,7 +574,9 @@ var ICON={
   edit:'M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3',
   ban:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.5 5.5l13 13',
   building:'M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M2 21h20M8 8h2M8 12h2M8 16h2',
-  up:'M12 19V5M5 12l7-7 7 7'
+  up:'M12 19V5M5 12l7-7 7 7',
+  game:'M7 8.5h10a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5-1.4 0-2.5-.8-3.5-2H10.5c-1 1.2-2.1 2-3.5 2-2.8 0-5-2.2-5-5a5 5 0 0 1 5-5zM8 10.5v4M6 12.5h4M16.5 10.5h.01M18.5 13.5h.01',
+  sliders:'M3 7h10M21 7h-4M3 12h4M21 12h-8M3 17h14M21 17h-2M15 5v4M9 10v4M19 15v4'
 };
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[n]+'"/></svg>';}
 var LOGO_SVG='<img src="logo.png" alt="Smart School" loading="lazy" decoding="async">';
@@ -561,7 +616,7 @@ var NAVS={
  teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'media',l:'المركز الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres','ai','tt','certs','push','media','me']}],
  admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'media',l:'المركز الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','importdata','slides','ai','certs','push','media','me']}],
  student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'media',l:'المركز الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres','ai','certs','push','media','me']}],
- cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'media',l:'المركز الإعلامي',i:'megaphone'},{r:'me',l:'حسابي',i:'user'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'push',l:'إشعارات Push',i:'bell'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'},{r:'errors',l:'الاستقرار والنسخ',i:'gear'}]
+ cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'media',l:'المركز الإعلامي',i:'megaphone'},{r:'me',l:'حسابي',i:'user'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'push',l:'إشعارات Push',i:'bell'},{r:'loginslides',l:'سلايدر الدخول',i:'megaphone'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'},{r:'errors',l:'الاستقرار والنسخ',i:'gear'}]
 };
 var EXTRA='.accts button.card{width:100%;text-align:inherit;cursor:pointer;color:var(--ink);font:inherit;background:var(--surface)}'
 +'.accts .card b{font-size:1.05rem}.fld{display:grid;gap:.3rem;margin:.6rem 0}.fld>span{font-weight:700;font-size:.95rem}'
@@ -677,6 +732,7 @@ function load(){
   DB.wallets=DB.wallets||[];
   DB.payreq=DB.payreq||[];
   DB.slides=DB.slides||[];
+  DB.loginslides=DB.loginslides||[];
   DB.media=DB.media||[];DB.uphotos=DB.uphotos||{};DB.upref=DB.upref||{};
   try{mediaSeed();}catch(e){}
   DB.cmsch=DB.cmsch||[{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}];
@@ -841,8 +897,8 @@ function loginView(){
     +btn('إرسال طلب إنشاء الحساب','type="submit"','block')
     +'<p class="small" style="margin:.6rem 0 0"><button type="button" class="link" data-a="reg">إلغاء</button></p></form>':'';
   return '<div class="demo">Smart School — نظام إدارة المدارس</div><div class="auth">'
-    +'<div class="hero login-hero">'+logoBadge('lg')+'<b class="hero-name">Smart School</b><small>نظام إدارة المدرسة</small>'
-    +'<p class="lead" style="color:inherit;opacity:.92">ادخل برقم هاتفك وكلمة المرور.</p></div>'
+    +'<div class="hero login-hero">'+logoBadge('xs')+'<b class="hero-name">Smart School</b><small>نظام إدارة المدرسة</small>'
+    +'<p class="lead" style="color:inherit;opacity:.92">ادخل برقم هاتفك وكلمة المرور.</p></div>'+loginBannerHTML()
     +'<form class="card" data-f="login"><h2>تسجيل الدخول</h2>'
     +fld('رقم الهاتف — اسم الدخول','<input class="in" name="phone" inputmode="tel" dir="ltr" required maxlength="20" placeholder="7xxxxxxxx">')
     +fld('كلمة المرور','<input class="in" name="pw" type="password" required minlength="4">')
@@ -881,6 +937,22 @@ function banner(role){
     +list.map(function(s,i){
       var inner=(s[3]?'<img loading="lazy" decoding="async" class="bnr-bg" src="'+h(s[3])+'" alt="" aria-hidden="true">':'')
         +'<span class="bnr-art" aria-hidden="true"></span><span class="bnr-ic" aria-hidden="true">'+ico(s[2])+'</span><b>'+h(s[0])+'</b><p>'+h(s[1])+'</p>';
+      if(s[4])inner='<a href="'+h(s[4])+'" target="_blank" rel="noopener">'+inner+'</a>';
+      return '<div class="bnr-s'+(i?'':' on')+'" aria-hidden="'+(i?'true':'false')+'">'+inner+'</div>';}).join('')
+    +'<div class="bnr-dots">'+list.map(function(s,i){return '<button type="button" data-a="bdot" data-i="'+i+'" aria-label="شريحة '+(i+1)+'"'+(i?'':' class="on"')+'></button>';}).join('')+'</div></section>';
+}
+var LOGIN_D=[['الجدول الذكي بدون تعارض','توليد جدول حصص أسبوعي تلقائيًا، مع منع أي تعارض للمعلم أو القاعة — بضغطة واحدة.','cal'],['شهادات QR قابلة للتحقق','شهادات إلكترونية برمز QR وروابط تحقق عامة بدون تسجيل دخول.','grad'],['مساعد ذكي لكل دور','دعم ذكي للمعلم والطالب وولي الأمر: تلخيص، تحضير، وتوجيه فوري.','star'],['إدارة الحضور والرسوم والمركز الإعلامي','حضور، رسوم، ونشاطات، وشهادات — في منصة واحدة لكل مدرستك.','wallet']];
+function activeLoginSlides(){
+  var all=(DB.loginslides||[]).filter(function(x){return x&&x.on!==false;});
+  return all.map(function(x){return [x.t||'',x.d||'',x.ico||'megaphone',x.img||'',x.link||'',x.btn||'']});
+}
+function loginBannerHTML(){
+  var list=(DB.loginslides&&DB.loginslides.length)?activeLoginSlides():LOGIN_D;
+  if(!list||!list.length)return '';BN.i=0;
+  return '<section class="bnr" id="bnr" data-r="login" role="region" aria-roledescription="carousel" aria-label="مميزات Smart School">'
+    +list.map(function(s,i){
+      var inner=(s[3]?'<img loading="lazy" decoding="async" class="bnr-bg" src="'+h(s[3])+'" alt="" aria-hidden="true">':'')
+        +'<span class="bnr-art" aria-hidden="true"></span><span class="bnr-ic" aria-hidden="true">'+ico(s[2])+'</span><b>'+h(s[0])+'</b><p>'+h(s[1])+'</p>'+(s[5]?'<span class="bnr-cta">'+h(s[5])+'</span>':'');
       if(s[4])inner='<a href="'+h(s[4])+'" target="_blank" rel="noopener">'+inner+'</a>';
       return '<div class="bnr-s'+(i?'':' on')+'" aria-hidden="'+(i?'true':'false')+'">'+inner+'</div>';}).join('')
     +'<div class="bnr-dots">'+list.map(function(s,i){return '<button type="button" data-a="bdot" data-i="'+i+'" aria-label="شريحة '+(i+1)+'"'+(i?'':' class="on"')+'></button>';}).join('')+'</div></section>';
@@ -939,15 +1011,18 @@ function shell(body){
     +'<div class="hd-act"><button type="button" class="avatar-btn" data-a="myaccount" aria-label="حسابي والإعدادات والتفضيلات" title="حسابي">'+(_ph?('<img src="'+_ph+'" alt="صورة المستخدم">'):('<span aria-hidden="true">'+h((myName()||'؟').charAt(0))+'</span>'))+'</button>'
     +'<button class="ib" data-a="theme" aria-label="تبديل الوضع" title="تبديل الوضع">'+ico(isDark()?'sun':'moon')+'</button>'
     +'<button class="ib bell" data-a="go" data-r="notif" aria-label="الإشعارات" title="الإشعارات">'+ico('bell')+(bellCount()?'<span class="bdg">'+bellCount()+'</span>':'')+'</button></div></header>';
-  var bn='<nav class="bnav" aria-label="القائمة">'+nav.filter(function(n){return !(n.r==='ai'&&ME.role!=='cm'&&!aiEnabled());}).map(function(n){
+  var navItems=nav.filter(function(n){return !(n.r==='ai'&&ME.role!=='cm'&&!aiEnabled());}).map(function(n){
     var on=n.r===RT||(n.sub&&n.sub.indexOf(RT)>-1);
     return '<a href="#" data-a="go" data-r="'+n.r+'"'+(on?' class="on" aria-current="page"':'')+'>'+ico(n.i)+'<span>'+n.l+'</span></a>';
-  }).join('')+'</nav>';
-  return '<div class="demo">Smart School — نموذج تجريبي، بيانات وهمية</div>'+top+'<main class="wrap">'+body+'</main>'+bn;
+  });
+  if(navItems.length>1)navItems.splice(Math.floor(navItems.length/2),0,'<span class="bnav-seat" aria-hidden="true"></span>');
+  var bn='<nav class="bnav" aria-label="القائمة">'+navItems.join('')+'</nav>';
+  var fab='<button type="button" class="qfab" data-a="qadd" aria-label="إضافة سريعة — كل إنشاء جديد" aria-haspopup="dialog" aria-expanded="false">'+ico('plus')+'</button>';
+  return '<div class="demo">Smart School — نموذج تجريبي، بيانات وهمية</div>'+top+'<main class="wrap">'+body+'</main>'+bn+fab+qaSheetHTML();
 }
 function render(){
   var app=$('app');
-  if(!ME){app.innerHTML=loginView();return;}
+  if(!ME){app.innerHTML=loginView();bnrStart();return;}
   syncNotif();
   var m=SCR[ME.role],fn=m[RT]||(RT==='certview'&&SCR.certview)||(RT==='verifycert'&&SCR.verifycert)||m.home,out;
   try{out=fn();}
@@ -1713,7 +1788,7 @@ SCR.admin.home=function(){
       ['المحصل من الرسوم',money(tot.col),'من '+money(tot.exp)+' صافي',''],['نسبة التحصيل',pct(collPct),'',''],
       ['المتبقي على الأسر',money(tot.rem),'قيد السداد','warn'],['متأخرون عن السداد',late.length,'طالب',late.length?'warn':''],
       ['بلاغات دفع',tot.claims,'بانتظار تأكيدك',tot.claims?'warn':''],['درجات بانتظار الاعتماد',pg,'درجة',pg?'warn':'']])
-    +qk+alerts+subCardHTML()+sec('آخر العمليات',ops));
+    +qk+alerts+sec('آخر العمليات',ops));
 };
 SCR.admin.students=function(){
   var q=(UI.q||'').trim(),list=DB.st.filter(function(s){
@@ -2470,7 +2545,7 @@ SCR.admin.settings=function(){
     +(UI.backup?backupSummaryHTML():'')
     +'</section>'
     +card('الفصول','<p class="lead">'+DB.cl.length+' فصول حالياً. أضف أو راجع الفصول والمواد من صفحة الفصول.</p>'+btn('إدارة الفصول','data-a="go" data-r="classes"','block ghost'))
-    +subCardHTML(),'more');
+    ,'more');
 };
 function backupSummaryHTML(){
   var d=UI.backup.data;
@@ -2661,7 +2736,7 @@ SCR.admin.reports=function(){
 /* --- activity log --- */
 
 SCR.admin.changelog=function(){
-  var notes=[['1.3.0','2026-12-11','إصلاح الهيدر (شعار فقط) + رسالة ترحيب + حسابي تحت الصورة + تغيير الصورة + تدقيق صلاحيات + تقييد التصدير + حصص الغد + المركز الإعلامي'],['1.2.0','2026-12-11','نظام تصميم موحد + ليلي + تكبير خط + بحث عالمي + تنقل لكل الأدوار + جولة + مفضلة + Skeleton + Toast مع تراجع + مراقبة أخطاء + نسخ مجدول + سجل نشاط + تنبيه تحديث'],['1.1.0','2026-12-11','إصلاح الشهادات والطباعة (1e7063a)'],['1.0.0','2026-12-10','الجدول الذكي + شهادات QR + Push']];
+  var notes=[['1.4.0','2026-12-11','زر + اختصار سريع للإضافة لكل الأدوار + المزيد أيقونات + اشتراك المدرسة في حسابي + إطار صورة الحساب + صفحة دخول بهوية خفيفة وسلايدر تسويقي قابل للإدارة من لوحة مزود الخدمة'],['1.3.0','2026-12-11','إصلاح الهيدر (شعار فقط) + رسالة ترحيب + حسابي تحت الصورة + تغيير الصورة + تدقيق صلاحيات + تقييد التصدير + حصص الغد + المركز الإعلامي'],['1.2.0','2026-12-11','نظام تصميم موحد + ليلي + تكبير خط + بحث عالمي + تنقل لكل الأدوار + جولة + مفضلة + Skeleton + Toast مع تراجع + مراقبة أخطاء + نسخ مجدول + سجل نشاط + تنبيه تحديث'],['1.1.0','2026-12-11','إصلاح الشهادات والطباعة (1e7063a)'],['1.0.0','2026-12-10','الجدول الذكي + شهادات QR + Push']];
   return page('سجل التغييرات (Changelog)','إصدارات التطبيق — تُحدَّث من version.json وREADME.', items(notes.map(function(n){return item('v'+n[0]+' · '+n[1],n[2]);})),'more');
 };
 SCR.admin.activity=function(){
@@ -2835,6 +2910,91 @@ FORM.slide=function(f){
   DB.ops.push({t:'شرائح الإعلانات',body:(ex?'عُدّلت شريحة: ':'أُضيفت شريحة: ')+t,d:NOW});
   UI.slideId=''; UI.slideimg='';
   save(); toast(ex?'حُفظت تعديلات الشريحة':'أُضيفت الشريحة — ستظهر في الرئيسية'); render();
+};
+
+/* --- provider login slider management (Creative Media only) --- */
+function loginSlideById(id){ var x=null; (DB.loginslides||[]).forEach(function(s){ if(s.id===id)x=s; }); return x; }
+function loginSlideListHTML(){
+  var all=DB.loginslides||[];
+  if(!all.length)return '<p class="lead">لا توجد شرائح مخصصة بعد — ستظهر الشرائح التسويقية الأربعة الافتراضية في صفحة الدخول. أضف أول شريحة من النموذج بالأسفل.</p>';
+  return '<div class="items">'+all.map(function(s,i){
+    var on=s.on!==false;
+    return '<div class="card" style="margin:.5rem 0">'
+      +'<div class="row" style="justify-content:space-between;align-items:center;gap:.5rem"><b>'+(i+1)+'. '+h(s.t||'بدون عنوان')+'</b>'+pill(on?'ظاهرة':'موقوفة',on?'ok':'bad')+'</div>'
+      +(s.img?'<img loading="lazy" decoding="async" src="'+h(s.img)+'" alt="معاينة شريحة الدخول" style="max-width:100%;border-radius:10px;margin:.4rem 0;display:block">':'')
+      +'<p class="small">'+h(s.d||'')+(s.link?' · <span dir="ltr">'+h(s.link)+'</span>':'')+(s.btn?' · زر: '+h(s.btn):'')+'</p>'
+      +'<div class="btn-row"><button type="button" class="btn ghost" data-a="lslide_edit" data-id="'+s.id+'">تعديل</button>'
+      +'<button type="button" class="btn ghost" data-a="lslide_tog" data-id="'+s.id+'">'+(on?'إيقاف':'تفعيل')+'</button>'
+      +'<button type="button" class="btn ghost" data-a="lslide_up" data-id="'+s.id+'"'+(i?'':' disabled')+'>↑ تقديم</button>'
+      +'<button type="button" class="btn ghost" data-a="lslide_down" data-id="'+s.id+'"'+(i<all.length-1?'':' disabled')+'>↓ تأخير</button>'
+      +'<button type="button" class="btn ghost" data-a="lslide_del" data-id="'+s.id+'">حذف</button></div></div>';
+  }).join('')+'</div>';
+}
+function loginSlideFormHTML(){
+  var ed=UI.lslideId?loginSlideById(UI.lslideId):null;
+  var imgUrl=ed&&ed.img&&ed.img.indexOf('data:')!==0?ed.img:'';
+  var imgData=UI.lslideimg||(ed&&ed.img&&ed.img.indexOf('data:')===0?ed.img:'');
+  return '<form class="card" data-f="lslide"><h2>'+(ed?'تعديل شريحة الدخول':'شريحة دخول جديدة')+'</h2>'
+    +'<input type="hidden" name="sid" value="'+(ed?h(ed.id):'')+'">'
+    +fld('العنوان','<input class="in" name="t" maxlength="80" required value="'+(ed?h(ed.t||''):'')+'" placeholder="مثال: الجدول الذكي بدون تعارض">')
+    +fld('الوصف','<textarea class="in" name="d" maxlength="300" placeholder="رسالة تسويقية قصيرة">'+(ed?h(ed.d||''):'')+'</textarea>')
+    +fld('رابط الضغط (اختياري)','<input class="in" name="link" dir="ltr" maxlength="300" value="'+(ed?h(ed.link||''):'')+'" placeholder="https://...">')
+    +fld('نص الزر (اختياري)','<input class="in" name="btn" maxlength="40" value="'+(ed?h(ed.btn||''):'')+'" placeholder="اعرف المزيد">')
+    +fld('رابط صورة (اختياري)','<input class="in" name="imgurl" dir="ltr" value="'+h(imgUrl)+'" placeholder="https://...">')
+    +'<label class="fld"><span>أو ارفع صورة من الجهاز (تُصغّر تلقائيًا)</span><input class="in" type="file" name="slidefile" accept="image/png,image/jpeg,image/webp" data-c="lslide_img"></label>'
+    +(imgData?'<div style="margin:.4rem 0"><img loading="lazy" decoding="async" src="'+imgData+'" alt="معاينة" style="max-width:100%;border-radius:10px;display:block"></div>':'')
+    +'<label class="check"><input type="checkbox" name="on"'+(!ed||ed.on!==false?' checked':'')+'> شريحة ظاهرة (مفعّلة)</label>'
+    +btn(ed?'حفظ تعديل الشريحة':'إضافة الشريحة','type="submit"','block')
+    +'<div class="btn-row"><button type="button" class="btn ghost" data-a="lslide_new">إلغاء / شريحة جديدة</button></div></form>';
+}
+SCR.cm.loginslides=function(){
+  if(!cmGuiard())return cmGuardPage();
+  return page('سلايدر صفحة الدخول','إدارة شرائح صفحة الدخول التسويقية: إضافة وتعديل وحذف وترتيب وتفعيل/إيقاف. التغييرات تُحفظ وتظهر فورًا في صفحة الدخول بدون أي تغيير في الكود. إن كانت القائمة فارغة تُعرض 4 شرائح افتراضية. هذه الشاشة خاصة بمزود الخدمة فقط.',''+sec('الشرائح الحالية',loginSlideListHTML())+sec('إضافة / تعديل',loginSlideFormHTML()),'home');
+};
+ACT.lslide_new=function(){ UI.lslideId=''; UI.lslideimg=''; RT='loginslides'; render(); };
+ACT.lslide_edit=function(el){ UI.lslideId=el.dataset.id; UI.lslideimg=''; RT='loginslides'; render(); };
+ACT.lslide_del=function(el){var _i=-1,_c=null; (DB.loginslides||[]).forEach(function(s,k){if(s.id===el.dataset.id){_i=k;_c=s;}}); if(_i<0)return;
+  DB.loginslides.splice(_i,1); if(UI.lslideId===el.dataset.id){UI.lslideId='';UI.lslideimg='';}
+  DB.ops.push({t:'سلايدر الدخول',body:'حُذفت شريحة دخول',d:NOW}); save(); toast('حُذفت شريحة الدخول','info',{undo:function(){DB.loginslides.splice(Math.min(_i,DB.loginslides.length),0,_c);save();toast('أُعيدت الشريحة ✓','success');render();},ms:8000}); render();
+};
+ACT.lslide_tog=function(el){ var s=loginSlideById(el.dataset.id); if(!s)return; s.on=s.on===false?true:false; save(); toast(s.on?'شُغّلت الشريحة':'أُوقفت الشريحة'); render(); };
+ACT.lslide_up=function(el){ var a=DB.loginslides||[],i=-1; a.forEach(function(s,k){if(s.id===el.dataset.id)i=k;}); if(i>0){var t=a[i];a[i]=a[i-1];a[i-1]=t;save();render();} };
+ACT.lslide_down=function(el){ var a=DB.loginslides||[],i=-1; a.forEach(function(s,k){if(s.id===el.dataset.id)i=k;}); if(i>-1&&i<a.length-1){var t=a[i];a[i]=a[i+1];a[i+1]=t;save();render();} };
+ACT.lslide_img=function(inp){
+  var file=inp.files&&inp.files[0]; if(!file)return;
+  if(file.size>3*1024*1024){toast('الصورة أكبر من 3 ميجابايت — اختر صورة أصغر.');return;}
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var maxW=1200, ratio=Math.min(1,maxW/img.width)||1;
+      var cv=document.createElement('canvas'); cv.width=Math.round(img.width*ratio); cv.height=Math.round(img.height*ratio);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      var url=cv.toDataURL('image/jpeg',0.82);
+      if(url.length>1400000){toast('الصورة ما زالت كبيرة بعد التصغير — جرّب صورة أصغر.');return;}
+      UI.lslideimg=url; render();
+    };
+    img.onerror=function(){toast('تعذّر قراءة الصورة.');};
+    img.src=rd.result;
+  };
+  rd.onerror=function(){toast('تعذّر قراءة الملف.');};
+  rd.readAsDataURL(file);
+};
+FORM.lslide=function(f){
+  if(!cmGuiard())return;
+  var t=String(f.t.value||'').trim();
+  if(!t){toast('أدخل عنوان الشريحة.');return;}
+  DB.loginslides=DB.loginslides||[];
+  var id=f.sid.value||'';
+  var img=UI.lslideimg||String(f.imgurl.value||'').trim();
+  var ex=id?loginSlideById(id):null;
+  if(!img&&ex)img=ex.img||'';
+  var rec={id:ex?ex.id:'ls'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:t,d:String(f.d.value||'').trim().slice(0,300),img:img,link:String(f.link.value||'').trim().slice(0,300),btn:String(f.btn.value||'').trim().slice(0,40),on:!!f.on.checked,ico:ex&&ex.ico?ex.ico:'megaphone'};
+  if(ex){ var ix=DB.loginslides.indexOf(ex); DB.loginslides[ix]=rec; }
+  else DB.loginslides.push(rec);
+  DB.ops.push({t:'سلايدر الدخول',body:(ex?'عُدّلت شريحة دخول: ':'أُضيفت شريحة دخول: ')+t,d:NOW});
+  UI.lslideId=''; UI.lslideimg='';
+  save(); toast(ex?'حُفظت تعديلات الشريحة':'أُضيفت الشريحة — ستظهر في صفحة الدخول'); render();
 };
 
 /* --- role promotion + granular permissions (local demo) --- */
@@ -3490,7 +3650,7 @@ function monthList(){
 }
 function curRM(ms){return UI.rm&&ms.indexOf(UI.rm)>-1?UI.rm:ms[0];}
 function tnKey(sid,m){return sid+'|'+m;}
-function moreList(l){return items(l.map(function(x){return '<div class="mrow"><span class="mtile">'+ico(x[2])+'</span><span class="mtxt"><b>'+x[1]+'</b>'+(x[3]||'')+'</span><button class="link" data-a="go" data-r="'+x[0]+'">فتح</button><span class="mchev">'+ico('chl')+'</span></div>';}));}
+function moreList(l){return '<div class="mg-grid">'+l.map(function(x){return '<button type="button" class="mg-tile" data-a="go" data-r="'+x[0]+'"><span class="mg-ico">'+ico(x[2])+'</span><span class="mg-t">'+x[1]+'</span>'+(x[3]||'')+'</button>';}).join('')+'</div>';}
 function monthOf(sid,m){
   var p=0,a=0,l=0,e=0,n=0;
   Object.keys(DB.at).forEach(function(d){
@@ -5767,7 +5927,7 @@ ACT.ttday=function(el){UI.stday=(+el.dataset.v||0);render();};
 ACT.ttday_off=function(el){UI.stdayOff=((+UI.stdayOff||0)+(+el.dataset.v||0));render();};
 
 /* --- route permission guard: hide nothing the role may not use --- */
-var CM_ONLY={addm:1,appr:1,send:1,offers:1,perms:1,subs:1,log:1,errors:1};
+var CM_ONLY={addm:1,appr:1,send:1,offers:1,perms:1,subs:1,log:1,errors:1,loginslides:1,ai:1,push:1};
 var ADMIN_ONLY={settings:1,promote:1,accounts:1,requests:1,payreq:1,importdata:1,activity:1,slides:1,years:1,ann:1,notifs:1};
 function routeBlocked(){
   if(!ME)return false;
@@ -5848,7 +6008,7 @@ function myAccountScreen(){
       +'<p><button type="button" class="chip'+(pr.notif?' on':'')+'" data-a="pref" data-k="notif">إشعارات داخل التطبيق '+(pr.notif?'مفعّلة':'موقوفة')+'</button> '
       +'<button type="button" class="chip'+(pr.weekly?' on':'')+'" data-a="pref" data-k="weekly">ملخص أسبوعي '+(pr.weekly?'مفعّل':'موقوف')+'</button></p>'
       +'<p class="hint">الوضع الليلي والخط والمفضلة والجولة تُحفظ لكل مستخدم لوحده، وتفضيلات الإشعار تُحفظ مع حسابك.</p>')
-    +card('تسجيل الخروج',btn('تسجيل الخروج','data-a="logout_confirm"','block')+'<p class="hint">Smart School — نموذج تجريبي، بيانات وهمية.</p>')
+    +(ME.role==='admin'?subCardHTML():'')+card('تسجيل الخروج',btn('تسجيل الخروج','data-a="logout_confirm"','block')+'<p class="hint">Smart School — نموذج تجريبي، بيانات وهمية.</p>')
     +contactCard(),'me');
 }
 SCR.parent.me=myAccountScreen;SCR.teacher.me=myAccountScreen;SCR.admin.me=myAccountScreen;SCR.student.me=myAccountScreen;SCR.cm.me=myAccountScreen;
@@ -5901,8 +6061,9 @@ function mediaScreen(){
     var kindOpts=[];
     if(canNews())kindOpts.push(['news','خبر المدرسة']);
     if(canAct())kindOpts.push(['activity','نشاط صفّي بالصور']);
+    var _want=(UI.mk==='activity'&&canAct())?'activity':(UI.mk==='news'&&canNews())?'news':kindOpts[0][0];
     form=card('نشر جديد','<form class="media-publish" data-f="media">'
-      +fld('النوع',sel('kind',kindOpts,kindOpts[0][0]))
+      +fld('النوع',sel('kind',kindOpts,_want))
       +fld('الفصل (للأنشطة)',sel('cid',[['', 'بدون فصل']].concat((ME.role==='teacher'?myClasses():DB.cl).map(function(c){return [c.id,c.name];})),''))
       +fld('العنوان','<input class="in" name="t" maxlength="120" required>')
       +fld('النص','<textarea class="in" name="body" rows="3" maxlength="600" required></textarea>')
@@ -5938,6 +6099,111 @@ FORM.media=function(f){
 };
 ACT.media_del=function(el){DB.media=(DB.media||[]).filter(function(x){return x.id!==el.dataset.id;});save();toast('حُذف المنشور');render();};
 SCR.parent.media=mediaScreen;SCR.teacher.media=mediaScreen;SCR.admin.media=mediaScreen;SCR.student.media=mediaScreen;SCR.cm.media=mediaScreen;
+
+/* ===== Quick Add (+) feature (additive) =====
+   QUICK_ADD_ACTIONS: extensible registry — every "create" entry point of the
+   app is one row here. To add a future feature, push a row; no other code
+   changes are needed. Row fields:
+     id    unique key
+     t     Arabic label
+     i     ICON key (clean line icons only)
+     g     group key (see QA_GROUPS)
+     r     destination route (SCR[role][r] must exist for the role)
+     idv   optional UI.id value (e.g. 'new' for creation forms)
+     mk    optional media kind pre-select ('news' | 'activity')
+     act   optional custom action name (e.g. 'l2g')
+     p     optional PERM key (can(p))
+     plan  optional plan feature key (hasPerm(plan))
+     roles optional base-role allow list (ME.role)
+     extra optional predicate function
+     focus optional CSS selector to flash/focus after navigation
+   Visibility rule: an entry shows ONLY if the role screen exists AND
+   can(p) AND hasPerm(plan) AND extra() pass — tapping can never hit a
+   permission error. If nothing passes, the sheet shows an honest empty
+   state instead of fake buttons. */
+var QA_GROUPS=[['school','إدارة المدرسة'],['teach','للمعلم'],['comm','تواصل ومتابعة']];
+var QUICK_ADD_ACTIONS=[
+  {id:'add-student',t:'إضافة طالب',i:'user',g:'school',r:'newstudent',p:'students.manage'},
+  {id:'add-teacher',t:'إضافة معلم',i:'user',g:'school',r:'newteacher',p:'teachers.manage'},
+  {id:'add-class',t:'إضافة فصل',i:'building',g:'school',r:'classes',p:'classes.manage',focus:'[data-f="cls"]'},
+  {id:'add-subject',t:'إضافة مادة',i:'book',g:'school',r:'settings',p:'settings.manage',focus:'[data-f="cfgsubj"]'},
+  {id:'add-news',t:'نشر خبر',i:'megaphone',g:'school',r:'media',mk:'news',roles:['admin','cm'],extra:function(){return canNews();}},
+  {id:'add-activity',t:'نشر نشاط إعلامي',i:'star',g:'school',r:'media',mk:'activity',roles:['admin','cm'],extra:function(){return canAct();}},
+  {id:'add-notif',t:'إضافة إشعار',i:'bell',g:'school',r:'notifs',p:'announcements.manage'},
+  {id:'add-payment',t:'تسجيل دفع / رسوم',i:'wallet',g:'school',r:'payment',p:'fees.manage'},
+  {id:'add-cert',t:'إصدار شهادة',i:'grad',g:'school',r:'certs',p:'certs.issue',focus:'[data-f="cert_issue"]'},
+  {id:'add-game',t:'إنشاء لعبة',i:'game',g:'school',r:'gedit',idv:'new',plan:'games',roles:['admin','cm']},
+  {id:'add-user',t:'إضافة حساب / مستخدم',i:'users',g:'school',r:'accounts',p:'users.manage',plan:'accounts'},
+  {id:'add-wallet',t:'إضافة حساب محفظة',i:'wallet',g:'school',r:'settings',p:'settings.manage',plan:'wallets',focus:'[data-f="wallet"]'},
+  {id:'add-slide',t:'إضافة شريحة إعلانية',i:'list',g:'school',r:'slides',p:'slides.manage',plan:'slides'},
+  {id:'t-lesson',t:'تحضير درس جديد',i:'edit',g:'teach',r:'lesson',idv:'new',roles:['teacher'],extra:function(){return !!TE(ME.uid);}},
+  {id:'t-l2g',t:'تحويل درس إلى لعبة',i:'game',g:'teach',act:'l2g',plan:'games',roles:['teacher'],extra:function(){return (DB.lp||[]).some(function(x){return x.tid===ME.uid&&x.st!=='sub';});}},
+  {id:'t-activity',t:'نشاط صفّي بالصور',i:'star',g:'teach',r:'media',mk:'activity',roles:['teacher'],extra:function(){return canAct();}},
+  {id:'t-game',t:'إنشاء لعبة',i:'game',g:'teach',r:'gedit',idv:'new',plan:'games',roles:['teacher']},
+  {id:'t-hw',t:'واجب / اختبار',i:'list',g:'teach',r:'hw',p:'hw.manage',roles:['teacher'],focus:'[data-f="hwnew"]'},
+  {id:'t-grades',t:'رصد درجة',i:'chart',g:'teach',r:'grades',p:'grades.manage',roles:['teacher'],focus:'[data-f="grades"]'},
+  {id:'t-att',t:'تسجيل حضور',i:'check',g:'teach',r:'att',p:'attendance.manage',roles:['teacher']},
+  {id:'t-nsend',t:'إشعار لفصله',i:'bell',g:'teach',r:'nsend',roles:['teacher'],extra:function(){return nfCanTeacher();}},
+  {id:'p-payproof',t:'إثبات دفع بالمحفظة',i:'wallet',g:'comm',r:'fees',roles:['parent'],focus:'[data-f="payreq"]',extra:function(){return (DB.wallets||[]).some(function(w){return w.on;});}},
+  {id:'p-msg',t:'مراسلة',i:'msg',g:'comm',r:'newmsg',roles:['parent']}
+];
+function qaOk(a){
+  if(!ME||!a)return false;
+  if(a.roles&&a.roles.indexOf(ME.role)<0)return false;
+  if(a.r){var scr=SCR[ME.role];if(!scr||typeof scr[a.r]!=='function')return false;}
+  if(a.p&&!can(a.p))return false;
+  if(a.plan&&!hasPerm(a.plan))return false;
+  if(a.extra&&!a.extra())return false;
+  return true;
+}
+function qaList(){return QUICK_ADD_ACTIONS.filter(qaOk);}
+function qaFocus(sel){setTimeout(function(){var el=document.querySelector(sel);if(!el)return;el.scrollIntoView({block:'center'});if(el.focus)el.focus({preventScroll:true});el.classList.add('qa-flash');setTimeout(function(){el.classList.remove('qa-flash');},1800);},80);}
+function qaGo(a){
+  qaClose();
+  UI.mk=a.mk||'';
+  if(a.act==='l2g'){
+    var p=(DB.lp||[]).filter(function(x){return x.tid===ME.uid&&x.st!=='sub';}).sort(function(x,y){return x.d<y.d?1:-1;})[0];
+    if(!p){toast('لا يوجد درس محفوظ لتحويله بعد — احفظ مسودة درس أولاً.');return;}
+    UI.gfrom=p.id;UI.id='new';RT='gedit';render();window.scrollTo(0,0);return;
+  }
+  RT=a.r;if(a.idv!==undefined)UI.id=a.idv;render();window.scrollTo(0,0);
+  if(a.focus)qaFocus(a.focus);
+}
+function qaSheetHTML(){
+  var list=qaList();
+  var body;
+  if(list.length){
+    body=QA_GROUPS.map(function(g){
+      var its=list.filter(function(a){return a.g===g[0];});
+      if(!its.length)return '';
+      return '<section class="qa-sec"><h3>'+h(g[1])+'</h3><div class="qa-grid">'+its.map(function(a){
+        return '<button type="button" class="qa-item" data-a="qa_go" data-id="'+a.id+'"><span class="qa-ico">'+ico(a.i)+'</span><span class="qa-t">'+h(a.t)+'</span></button>';
+      }).join('')+'</div></section>';
+    }).join('');
+  }else{
+    body='<div class="qa-empty" role="status"><span class="qa-ico big">'+ico('plus')+'</span><b>لا توجد إجراءات إنشاء متاحة لدورك</b><p>أماكن الإضافة التي تملك صلاحيتها ستظهر هنا تلقائيًا.</p></div>';
+  }
+  return '<div class="qa-scrim" data-a="qa_close" aria-hidden="true"></div><section class="qa-sheet" role="dialog" aria-modal="true" aria-label="إضافة سريعة"><div class="qa-grab" aria-hidden="true"></div><div class="qa-head"><h2>إضافة سريعة</h2><button type="button" class="qa-x" data-a="qa_close" aria-label="إغلاق">×</button></div><div class="qa-body">'+body+'</div></section>';
+}
+function qaClose(){
+  UI.qaOpen=false;
+  document.body.classList.remove('qa-on');
+  var f=document.querySelector('.qfab');
+  if(f){f.classList.remove('open');f.setAttribute('aria-expanded','false');}
+}
+ACT.qadd=function(){
+  UI.qaOpen=!UI.qaOpen;
+  document.body.classList.toggle('qa-on',UI.qaOpen);
+  var f=document.querySelector('.qfab');
+  if(f){f.classList.toggle('open',UI.qaOpen);f.setAttribute('aria-expanded',UI.qaOpen?'true':'false');}
+};
+ACT.qa_close=function(){qaClose();};
+ACT.qa_go=function(el){
+  var a=null,i;
+  for(i=0;i<QUICK_ADD_ACTIONS.length;i++)if(QUICK_ADD_ACTIONS[i].id===el.dataset.id)a=QUICK_ADD_ACTIONS[i];
+  if(a&&qaOk(a))qaGo(a);
+};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&UI.qaOpen)qaClose();});
 
 boot();
 })();
@@ -6534,7 +6800,7 @@ boot();
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='1.3.0';
+var APP_V='1.4.0';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
