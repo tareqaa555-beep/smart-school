@@ -804,6 +804,7 @@ function load(){
   if(!(DB.cmsch||[]).some(function(x){return x.id==='default';})){DB.cmsch.push({id:'default',name:'Smart School',manager:'ناصر العمراني',plan:(DB._defaultProV?'advanced':'advanced'),pay:'مسدد',on:true,mphone:'967773201030'});}
   if(!DB._defaultProV&&DB.sub&&DB.sub.plan==='basic'){DB.sub.plan='advanced';DB.sub.status='ساري';DB._defaultProV=1;}
   if(!DB._defaultProV){DB._defaultProV=1;}
+  try{save();}catch(e){}
   DB.cmusers=DB.cmusers||[];
   DB.cmbc=DB.cmbc||[];
   DB.cmAI=DB.cmAI||{on:true,provider:'gemini',apiKey:'',model:'gemini-2.0-flash'};
@@ -8565,7 +8566,7 @@ boot();
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='2.1.1';
+var APP_V='2.1.2';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
