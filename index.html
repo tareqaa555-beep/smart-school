@@ -81,10 +81,12 @@ p{margin:.3rem 0}
 .wrap{padding:1rem 1rem 6.5rem;max-width:1200px;margin:0 auto;min-width:0}
 img{max-width:100%;height:auto}
 .auth{max-width:480px;padding-bottom:2rem}
-.bnav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;gap:.2rem;padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom))}
-.bnav a{flex:1 1 0;max-width:220px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;padding:.25rem;border-radius:12px;text-decoration:none;color:var(--muted);font-size:.8rem;font-weight:700}
-.bnav a.on{color:var(--brand);background:var(--soft)}
-.bnav a svg{width:24px;height:24px}
+.bnav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:8px;right:8px;z-index:6;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:0 10px 28px -12px rgba(11,61,145,.28),0 2px 6px rgba(0,0,0,.06);display:flex;align-items:stretch;justify-content:center;gap:0;padding:6px 4px 5px}
+.bnav a{flex:1 1 0;min-width:0;max-width:220px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border-radius:16px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:700;line-height:1.15}
+.bnav a.on{color:#fff;background:var(--grad-brand);box-shadow:0 4px 12px -4px rgba(11,61,145,.5)}
+.bnav a svg{width:23px;height:23px;flex:none}
+.bnav a span{font-size:11px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}
+.bnav a:active{transform:scale(.95)}
 .ico{width:22px;height:22px;flex:none}
 .ico path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:5.5rem;width:max-content;max-width:min(92%,520px);background:var(--ink);color:var(--surface);padding:.7rem 1rem;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;z-index:9;font-weight:700}
@@ -254,7 +256,7 @@ h1{padding-inline-start:.65rem;border-inline-start:5px solid var(--gold-hi);bord
 .chip.on{background:var(--grad-brand);color:var(--on-brand);box-shadow:0 4px 10px -6px rgba(184,40,40,.7)}
 .bnav{box-shadow:0 -6px 18px -12px rgba(42,18,18,.35)}
 .bnav a{transition:background .2s var(--ease),color .2s var(--ease)}
-.bnav a.on{background:var(--soft);box-shadow:inset 0 -3px 0 var(--gold-hi)}
+.bnav a.on{background:var(--soft);box-shadow:inset 0 -3px 0 var(--gold-hi)} /* overridden later by qa-fix final navy pill */
 .pill{border-radius:999px;box-shadow:inset 0 0 0 1px rgba(42,18,18,.08)}
 .pill.ok{background:rgba(30,107,63,.12)} .pill.warn{background:rgba(248,152,56,.16)} .pill.bad{background:rgba(163,50,42,.12)}
 .st-btns button{transition:transform .12s var(--ease),background .2s var(--ease)}
@@ -381,15 +383,12 @@ body{padding-bottom:calc(8.5rem + env(safe-area-inset-bottom,0px))}
 </style>
 <style id="qa-fix">
 /* ===== Quick Add FAB + bottom sheet + More icon grid (additive) ===== */
-.bnav-seat{flex:0 0 64px;min-width:64px}
-.bnav{-webkit-mask:radial-gradient(circle 35px at 50% -8px,transparent 35px,#000 36px);mask:radial-gradient(circle 35px at 50% -8px,transparent 35px,#000 36px)}
-.qfab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(9px + env(safe-area-inset-bottom,0px));z-index:30;width:50px;height:50px;border-radius:50%;border:2px solid #fff;background:var(--grad-brand);color:#fff;display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 14px -6px rgba(31,95,168,.6);transition:opacity .18s var(--ease),transform .18s var(--ease)}
-.qfab .ico{width:19px;height:19px}
-.qfab-t{font-size:9px;font-weight:800;line-height:1;text-align:center}
-.qfab:active{transform:translateX(-50%) scale(.94)}
+.qfab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:30;width:50px;height:50px;border-radius:50%;border:2.5px solid #fff;background:linear-gradient(135deg,#1B4F9C,#2F6BB3);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 12px 22px -8px rgba(11,61,145,.55);transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.qfab .ico{width:24px;height:24px}
+.qfab:active{transform:translateX(-50%) scale(.92)}
 body.qa-on{overflow:hidden}
 body.qa-on .qfab{opacity:0;pointer-events:none}
-@media(min-width:900px){.qfab{left:calc(50% + 44px);bottom:calc(48px + env(safe-area-inset-bottom,0px))}.bnav{-webkit-mask:none;mask:none}}
+@media(min-width:900px){.qfab{left:calc(50% + 44px);bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 .qa-scrim{position:fixed;inset:0;z-index:40;background:rgba(8,18,43,.5);opacity:0;visibility:hidden;transition:opacity .2s var(--ease),visibility .2s}
 .qa-sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:78vh;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:22px 22px 0 0;border-top:1px solid var(--line);box-shadow:var(--shadow-2);transform:translateY(102%);transition:transform .24s var(--ease);padding-bottom:env(safe-area-inset-bottom,0px)}
 body.qa-on .qa-scrim{opacity:1;visibility:visible}
@@ -420,11 +419,16 @@ body.qa-on .qa-sheet{transform:translateY(0)}
 .mg-tile .mg-ico .ico{width:28px;height:28px}
 .mg-tile .pill{font-size:.7rem}
 @media(min-width:900px){.mg-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.qa-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:360px){.mg-grid{gap:.45rem}.mg-tile{font-size:.8rem}}
+@media(max-width:380px){.mg-grid{gap:.45rem}.mg-tile{font-size:.8rem}.bnav a span{font-size:10px}.bnav a svg{width:21px;height:21px}}
 /* Header avatar ring (light+dark) */
 .avatar-btn{width:40px;height:40px;border:2px solid var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 18%,transparent),0 4px 10px -4px rgba(31,95,168,.45);background:var(--soft);color:var(--brand)}
 .avatar-btn span{font-weight:900}
 @media print{.qfab,.qa-scrim,.qa-sheet{display:none!important}}
+/* ===== Bottom nav final polish (approved mockup A1425617) ===== */
+.bnav a svg{width:24px;height:24px}
+.bnav a.on{background:#1B4F9C;color:#fff;box-shadow:0 4px 12px -4px rgba(27,79,156,.55)}
+.bnav a.on svg{color:#fff;stroke:#fff}
+.bnav a.on span{color:#fff}
 </style>
 
 <style id="media-sheet">
@@ -635,11 +639,11 @@ var SCR={parent:{},teacher:{},admin:{},student:{},cm:{}};
 var ACT={},FORM={};
 var RT='home';
 var NAVS={
- parent:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'النتائج',i:'book'},{r:'att',l:'الحضور',i:'check'},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt']},{r:'media',l:'المركز الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['tt','hw','msgs','thread','newmsg','notif','profile','me','media','report','honor','cal','bus','rate','games','gres','ai','certs','push','verifycert']}],
- teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'media',l:'المركز الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres','ai','tt','certs','push','media','me']}],
- admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'media',l:'المركز الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','importdata','slides','ai','certs','push','media','me']}],
- student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'media',l:'المركز الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres','ai','certs','push','media','me']}],
- cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'media',l:'المركز الإعلامي',i:'megaphone'},{r:'me',l:'حسابي',i:'user'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'push',l:'إشعارات Push',i:'bell'},{r:'loginslides',l:'سلايدر الدخول',i:'megaphone'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'},{r:'errors',l:'الاستقرار والنسخ',i:'gear'}]
+ parent:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'النتائج',i:'book'},{r:'att',l:'الحضور',i:'check'},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt']},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['tt','hw','msgs','thread','newmsg','notif','profile','me','media','report','honor','cal','bus','rate','games','gres','ai','certs','push','verifycert']}],
+ teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres','ai','tt','certs','push','media','me']}],
+ admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','importdata','slides','ai','certs','push','media','me']}],
+ student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres','ai','certs','push','media','me']}],
+ cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'me',l:'حسابي',i:'user'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'push',l:'إشعارات Push',i:'bell'},{r:'loginslides',l:'سلايدر الدخول',i:'megaphone'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'},{r:'errors',l:'الاستقرار والنسخ',i:'gear'}]
 };
 var EXTRA='.accts button.card{width:100%;text-align:inherit;cursor:pointer;color:var(--ink);font:inherit;background:var(--surface)}'
 +'.accts .card b{font-size:1.05rem}.fld{display:grid;gap:.3rem;margin:.6rem 0}.fld>span{font-weight:700;font-size:.95rem}'
@@ -1038,9 +1042,8 @@ function shell(body){
     var on=n.r===RT||(n.sub&&n.sub.indexOf(RT)>-1);
     return '<a href="#" data-a="go" data-r="'+n.r+'"'+(on?' class="on" aria-current="page"':'')+'>'+ico(n.i)+'<span>'+n.l+'</span></a>';
   });
-  if(navItems.length>1)navItems.splice(Math.floor(navItems.length/2),0,'<span class="bnav-seat" aria-hidden="true"></span>');
   var bn='<nav class="bnav" aria-label="القائمة">'+navItems.join('')+'</nav>';
-  var fab='<button type="button" class="qfab" data-a="qadd" aria-label="إضافة سريعة — كل إنشاء جديد" aria-haspopup="dialog" aria-expanded="false">'+ico('plus')+'<span class="qfab-t">إضافة سريعة</span></button>';
+  var fab='<button type="button" class="qfab" data-a="qadd" aria-label="إضافة سريعة — كل إنشاء جديد" aria-haspopup="dialog" aria-expanded="false">'+ico('plus')+'</button>';
   return '<div class="demo">Smart School — نموذج تجريبي، بيانات وهمية</div>'+top+'<main class="wrap">'+body+'</main>'+bn+fab+qaSheetHTML();
 }
 function render(){
@@ -6844,7 +6847,7 @@ boot();
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='1.4.2';
+var APP_V='1.4.3';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
