@@ -839,6 +839,7 @@ function save(){
 function login(role,uid){
   if(FORM.login&&FORM.login._ok)FORM.login._ok();
   ME={role:role,uid:uid};LS.set(SK,JSON.stringify(ME));RT='home';
+  try{var _qp=LS.get('ss-qr-pending');if(_qp){var _staff=['teacher','vice_principal','manager','class_supervisor','board','accountant','procurement','secretary','psych','admin'];if(_staff.indexOf(role)>-1){RT='hrmy';UI.qrGatePending=true;}}}catch(e){}
   var k=role==='parent'?kidsOf(uid)[0]:role==='student'?ST(uid):null;
   UI.kid=k?k.id:UI.kid;
 }
@@ -1405,6 +1406,8 @@ function splashRun(){
 /* ===== Guide assistant — وين ألقى؟ (local, offline, role/plan aware) ===== */
 var GUIDE_INDEX=[
  {r:'hrmy',t:'تسجيل الحضور والانصراف (حضوري)',k:['حضور وانصراف','تسجيل الحضور','حضوري','انصراف','دوام','حضور الموظف','تسجيل حضور'],path:'الرئيسية ← ملفي وحضوري وراتبي ← حضور الآن / انصراف الآن',roles:['teacher','vice_principal','manager','class_supervisor','board','accountant','procurement','secretary','psych','admin'],plan:'hr',flash:'[data-a="hr_att_in"]'},
+ {r:'hrmy',t:'QR الحضور والانصراف — رمزي ومسح البوابة',k:['وين qr الحضور','qr الحضور','رمز الحضور','كيف اسجل بالمسح','امسح qr','مسح الحضور','كيو ار الحضور','وين QR الحضور','كيف اسجل بالمسح'],path:'ملفي وحضوري وراتبي ← QR الحضور ← امسح QR البوابة (أو الرمز اليدوي)',roles:['teacher','vice_principal','manager','class_supervisor','board','accountant','procurement','secretary','psych','admin'],plan:'hr',flash:'[data-a="hr_gate_scan"]'},
+ {r:'hrattendance',t:'QR بوابة المدرسة — توليد وطباعة ومسح الموظفين',k:['qr البوابه','بوابة المدرسه','qr بوابة','توليد qr','طباعة qr البوابة','امسح qr موظف','وين QR البوابة'],path:'الموارد البشرية ← حضور وانصراف الموظفين ← QR البوابة (توليد وطباعة) + امسح QR موظف أو الرمز اليدوي',roles:['admin','vice_principal','manager','class_supervisor'],plan:'hr',flash:'[data-a="hr_gate_print"]'},
  {r:'newstudent',t:'إضافة طالب',k:['إضافة طالب','اضيف طالب','طالب جديد','اضافة طالب','فين اضيف'],path:'الرئيسية ← إضافة طالب (أو زر + ← إضافة طالب)',roles:['admin','vice_principal','manager','secretary','class_supervisor']},
  {r:'certs',t:'الشهادات',k:['شهادة','شهادتي','فين شهادتي','شهادات','شهادة تقدير'],path:'الرئيسية ← (المزيد) ← الشهادات',roles:['teacher','student','parent','admin','board','accountant','psych','secretary']},
  {r:'payment',t:'الدفع والرسوم',k:['دفع','زر الدفع','رسوم','قسط','سداد','فاتورة','ادفع','فين ادفع'],path:'الشريط السفلي ← الرسوم ← تسجيل دفع / إثبات دفع',roles:['admin','accountant','parent','secretary']},
@@ -1437,10 +1440,10 @@ var GUIDE_INDEX=[
  {r:null,wa:1,t:'ترقية إلى باقة برو',k:['ترقية','برو','اشتراك','باقة'],path:'ترقية عبر واتساب Creative Media — زر مباشر بالأسفل',roles:['admin','teacher','student','parent','board','accountant','procurement','secretary','psych','vice_principal','manager','class_supervisor']}
 ];
 var GUIDE_CHIPS={
- teacher:['وين تسجيل الحضور والانصراف؟','فين أحضّر درس؟','كيف أحول الدرس للعبة؟','فين الواجبات؟','فين حضور الطلاب؟','كيف أحوّل الدرس لقصة؟'],
+ teacher:['وين تسجيل الحضور والانصراف؟','وين QR الحضور؟','كيف أسجل بالمسح؟','فين أحضّر درس؟','كيف أحول الدرس للعبة؟','فين الواجبات؟','فين حضور الطلاب؟','كيف أحوّل الدرس لقصة؟'],
  student:['فين شهادتي؟','فين درجاتي؟','فين واجباتي؟','فين حصصي؟','فين عالم التعلم؟'],
  parent:['فين رسوم ابني؟','فين مستوى ابني؟','فين رسائل المدرسة؟','فين شهادة ابني؟'],
- admin:['فين أضيف طالب؟','فين ترقية المستخدمين؟','فين الموارد البشرية؟','فين الرواتب؟','فين المحاسبة؟'],
+ admin:['فين أضيف طالب؟','فين ترقية المستخدمين؟','فين الموارد البشرية؟','وين QR البوابة؟','فين الرواتب؟','فين المحاسبة؟'],
  accountant:['فين الفواتير؟','فين إشعار تسديد؟','فين راتبي؟','فين الرسوم؟','فين المحاسبة؟'],
  secretary:['فين الطلاب؟','فين الفصول؟','فين الإعلانات؟','فين الرسائل؟','فين حضوري؟'],
  procurement:['فين طلبات الشراء؟','فين المخازن؟','فين الموردون؟','فين راتبي؟'],
@@ -1528,6 +1531,7 @@ function render(){
   app.innerHTML=shell(out);
   bnrStart();
   if(window.__certAfter){var __cf=window.__certAfter;window.__certAfter=null;setTimeout(__cf,60);}
+  if(window.__qrAfter){var __qf=window.__qrAfter;window.__qrAfter=null;setTimeout(__qf,60);}
 }
 
 /* ---------- actions and forms (delegated) ---------- */
@@ -1619,6 +1623,7 @@ function boot(){
   feeReminders();
   remindHW();
   if(ME&&!validSession())ME=null;
+  try{var _qs=new URLSearchParams(location.search||'');var _qv=_qs.get('qr');if(_qv==='gate'){try{LS.set('ss-qr-pending',JSON.stringify({sid:_qs.get('sid')||'',c:_qs.get('c')||'',t:Date.now()}));}catch(e){}if(ME){var _st=['teacher','vice_principal','manager','class_supervisor','board','accountant','procurement','secretary','psych','admin'];if(_st.indexOf(ME.role)>-1){RT='hrmy';UI.qrGatePending=true;}}}}catch(e){}
   var th=LS.get(TK);if(th)document.documentElement.setAttribute('data-hyv-theme',th);
   splashRun();
   var st=document.createElement('style');st.textContent=EXTRA;document.head.appendChild(st);
@@ -6932,7 +6937,7 @@ function hrLeaveScreen(){var g=hrGate();if(g)return g;var leaves=hr().leaves.sli
 FORM.hrleave=function(f){var eid=f.eid.value;if(!eid){toast('اختر الموظف.');return;}var start=f.start.value,end=f.end.value;if(!start||!end||end<start){toast('حدد فترة إجازة صحيحة.');return;}var days=0,d=start;for(var i=0;i<370;i++){days++;if(d===end)break;d=addDays(d,1);}hr().leaves.push({id:'hl'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),eid:eid,type:f.type.value,start:start,end:end,days:days,reason:f.reason.value.trim(),status:'pending',by:'',d:'',sub:NOW});hrOpsOps('طلب إجازة',hrEmpName(eid)+' — '+hrLeaveName(f.type)+' · '+days+' يوم');save();toast('أُرسل طلب الإجازة للاعتماد.');render();};
 ACT.hr_leave_ok=function(el){if(!hrLeaveCan()){toast('ليست لديك صلاحية اعتماد الإجازات.');return;}var l=hr().leaves.filter(function(x){return x.id===el.dataset.id;})[0];if(!l)return;l.status='approved';l.by=myName()||'الإدارة';l.d=NOW;var e=hrEmp(l.eid);if(e&&e.status==='active')e.status='on_leave';hrOpsOps('اعتماد إجازة',hrEmpName(l.eid)+' — '+hrLeaveName(l.type));save();toast('تم اعتماد الإجازة.');render();};
 ACT.hr_leave_no=function(el){if(!hrLeaveCan()){toast('ليست لديك صلاحية اعتماد الإجازات.');return;}var l=hr().leaves.filter(function(x){return x.id===el.dataset.id;})[0];if(!l)return;l.status='rejected';l.by=myName()||'الإدارة';l.d=NOW;hrOpsOps('رفض إجازة',hrEmpName(l.eid)+' — '+hrLeaveName(l.type));save();toast('تم رفض طلب الإجازة.');render();};
-function hrAttScreen(){var g=hrGate();if(g)return g;var date=hrDate(),rows=hrEmployees();var header='<form class="card" data-f="hrdate" style="margin-bottom:.8rem"><div class="hr-form-grid">'+fld('تاريخ الحضور','<input class="in" name="date" type="date" value="'+date+'">')+fld('',''+btn('عرض اليوم','type="submit"','block ghost'))+'</div><p class="hint hr-small">أزرار الحضور والانصراف تسجل الوقت الحالي مع الطريقة. الإدخال اليدوي ممكن ما دامت حالة الموظف نشطة.</p></form>';var cards=rows.map(function(e){var a=hrAttOn(e.id,date),late=hrLateMin(e.id,date);return '<form class="card hr-card" data-f="hrattendance"><input type="hidden" name="eid" value="'+e.id+'"><input type="hidden" name="date" value="'+date+'"><h2>'+h(e.name)+'</h2><p class="hr-small">'+h(e.job||'موظف')+' · '+h(hrDeptName(e.dept))+' · الحالة: '+h(hrStatusName(e.status))+'</p><div class="hr-form-grid">'+fld('حضور','<input class="in" name="ci" type="time" value="'+(a?a.ci||'':'')+'">')+fld('انصراف','<input class="in" name="co" type="time" value="'+(a?a.co||'':'')+'">')+fld('الطريقة',sel('method',HR_ATT_METHODS,a?a.method||'app':'app'))+'</div><p class="hr-small">تأخير '+late+' دقيقة · الحالة: '+h(hrAttStatusText(e.id,date))+'</p><div class="hr-actions"><button type="button" class="btn" data-a="hr_att_in" data-id="'+e.id+'">حضور الآن</button><button type="button" class="btn ghost" data-a="hr_att_out" data-id="'+e.id+'">انصراف الآن</button><button type="submit" class="btn ghost">حفظ يدوي</button></div></form>';});return page('حضور وانصراف الموظفين','تحدد الإعدادات بداية الدوام ومهلة التأخير. يسجل النظام الوقت والطريقة والحالة لكل موظف.',hrNav()+header+cards.join(''),'hr');}
+function hrAttScreen(){var g=hrGate();if(g)return g;var date=hrDate(),rows=hrEmployees();var header='<form class="card" data-f="hrdate" style="margin-bottom:.8rem"><div class="hr-form-grid">'+fld('تاريخ الحضور','<input class="in" name="date" type="date" value="'+date+'">')+fld('',''+btn('عرض اليوم','type="submit"','block ghost'))+'</div><p class="hint hr-small">أزرار الحضور والانصراف تسجل الوقت الحالي مع الطريقة. الإدخال اليدوي ممكن ما دامت حالة الموظف نشطة.</p></form>';var cards=rows.map(function(e){var a=hrAttOn(e.id,date),late=hrLateMin(e.id,date);return '<form class="card hr-card" data-f="hrattendance"><input type="hidden" name="eid" value="'+e.id+'"><input type="hidden" name="date" value="'+date+'"><h2>'+h(e.name)+'</h2><p class="hr-small">'+h(e.job||'موظف')+' · '+h(hrDeptName(e.dept))+' · الحالة: '+h(hrStatusName(e.status))+'</p><div class="hr-form-grid">'+fld('حضور','<input class="in" name="ci" type="time" value="'+(a?a.ci||'':'')+'">')+fld('انصراف','<input class="in" name="co" type="time" value="'+(a?a.co||'':'')+'">')+fld('الطريقة',sel('method',HR_ATT_METHODS,a?a.method||'app':'app'))+'</div><p class="hr-small">تأخير '+late+' دقيقة · الحالة: '+h(hrAttStatusText(e.id,date))+'</p><div class="hr-actions"><button type="button" class="btn" data-a="hr_att_in" data-id="'+e.id+'">حضور الآن</button><button type="button" class="btn ghost" data-a="hr_att_out" data-id="'+e.id+'">انصراف الآن</button><button type="submit" class="btn ghost">حفظ يدوي</button></div></form>';});return page('حضور وانصراف الموظفين','تحدد الإعدادات بداية الدوام ومهلة التأخير. يسجل النظام الوقت والطريقة والحالة لكل موظف.',hrNav()+header+hrGateQRHTML()+hrAdminScanHTML(date)+cards.join(''),'hr');}
 function hrClock(){try{return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}catch(e){return hrSettings().start;}}
 function hrAttSaveForm(f,mode){var eid=f.eid.value,e=hrEmp(eid);if(!e||e.status!=='active'){toast('لا يمكن تسجيل موظف غير نشط.');return;}var date=f.date.value||hrDate(),r=hrAttRec(eid,date),ci=f.ci.value,co=f.co.value,method=f.method.value;if(mode==='in'){r.ci=hrClock();r.method='app';r.manual=false;}if(mode==='out'){r.co=hrClock();r.method='app';r.manual=false;}if(mode==='manual'){r.ci=ci;r.co=co;r.method=method;r.manual=true;r.by=myName()||'الإدارة';}if(!r.ci&&!r.co){toast('أدخل وقتًا واحدًا على الأقل.');return;}r.status=hrLateMin(eid,date)>0?'late':'present';hrOpsOps(mode==='in'?'تسجيل حضور':mode==='out'?'تسجيل انصراف':'تعديل حضور',e.name+' · '+dStr(date));save();toast(mode==='out'?'تم تسجيل الانصراف.':'تم حفظ الحضور.');render();}
 FORM.hrattendance=function(f){if(!hrAttCan()&&!hrMyEmp()){toast('ليست لديك صلاحية الحضور.');return;}hrAttSaveForm(f,'manual');};
@@ -6954,8 +6959,257 @@ FORM.hronboard=function(f){if(!hrManage()){toast('ليست لديك صلاحية
 ACT.hr_onb_toggle=function(el){if(!hrManage())return;var o=(hr().onboarding||[]).filter(function(x){return x.id===el.dataset.id;})[0];if(!o)return;o.status=o.status==='done'?'open':'done';save();render();};
 ACT.hr_emp_status=function(el){if(!hrManage())return;var e=hrEmp(el.dataset.id);if(!e)return;var order=['active','on_leave','suspended','leaving','inactive'],i=order.indexOf(e.status);e.status=order[(i+1)%order.length];hrOpsOps('تغيير حالة موظف',e.name+' — '+hrStatusName(e.status));save();toast('الحالة الآن: '+hrStatusName(e.status));render();};
 ACT.hr_emp_deactivate=function(el){if(!hrManage())return;var e=hrEmp(el.dataset.id);if(!e)return;e.status=e.status==='inactive'?'active':'inactive';hrOpsOps('إيقاف/تفعيل موظف',e.name+' — '+hrStatusName(e.status));save();toast('تم تغيير حالة الموظف.');render();};
-function hrSelfScreen(){var g=hrGate();if(g)return g;var e=hrMyEmp();if(!e)return page('ملفي وحضوري وراتبي','',empty('لم يجد نظام HR ملف موظف مرتبطًا بحسابك بعد. اطلب من مدير المدرسة ربط حسابك بملفك.')+btn('الرئيسية','data-a="go" data-r="home"'));var date=NOW,a=hrAttOn(e.id,date),pay=hrPayCalc(e.id),perfs=(hr().performance||[]).filter(function(p){return p.eid===e.id;});var attForm='<form class="card" data-f="hrselfattendance"><input type="hidden" name="date" value="'+date+'"><input type="hidden" name="eid" value="'+e.id+'"><h2>حضوري وانصرافي اليوم</h2><p class="hr-small">حضور: '+(a&&a.ci?h(a.ci):'لم يُسجل')+' · انصراف: '+(a&&a.co?h(a.co):'لم يُسجل')+' · تأخير: '+hrLateMin(e.id,date)+' دقيقة</p><div class="hr-actions"><button type="button" class="btn" data-a="hr_att_in" data-id="'+e.id+'">حضور الآن</button><button type="button" class="btn ghost" data-a="hr_att_out" data-id="'+e.id+'">انصراف الآن</button></div><p class="hint">بعد الحضور تجد زرًا للانصراف في اليوم نفسه. إن وُجد خطأ، اطلب تعديل إداري موثق.</p></form>';var leaveForm='<form class="card" data-f="hrleave"><input type="hidden" name="eid" value="'+e.id+'"><h2>طلب إجازة</h2><div class="hr-form-grid">'+fld('النوع',sel('type',HR_LEAVE_TYPES,'annual'))+fld('من','<input class="in" name="start" type="date" min="'+NOW+'" value="'+NOW+'">')+fld('إلى','<input class="in" name="end" type="date" min="'+NOW+'" value="'+addDays(NOW,1)+'">')+fld('السبب','<input class="in" name="reason" maxlength="160" required>')+fld('',''+btn('إرسال الطلب','type="submit"','block'))+'</div></form>';var leaves=sec('إجازاتي',items(hrLeavesFor(e.id).map(function(l){return item(h(hrLeaveName(l.type)),dStr(l.start)+' — '+dStr(l.end)+' · '+l.days+' أيام',pill(l.status,l.status==='approved'?'ok':l.status==='pending'?'warn':'bad')); })));var paySec=sec('راتبي ('+htmlMonth(hrMonth())+')',tbl(['البند','المبلغ'],[['الأساسي',money(pay.base)],['البدلات',money(pay.allow)],['المكافآت',money(pay.bonus)],['السلف',money(pay.loan)],['خصومات',money(pay.ded)],['إجازة دون راتب',money(pay.unpaid)],['خصم التأخير',money(pay.latePen)],['صافي الراتب',money(pay.net)],['حالة المسير',h(pay.status)]]));var perfSec=sec('تقييمي وتطوري',perfs.length?items(perfs.map(function(p){return item(h(p.period||'تقييم'),h(p.goals||'')+(p.plan?' — خطة: '+h(p.plan):''),pill((p.score||0)+'٪',(p.score||0)>=80?'ok':(p.score||0)>=60?'warn':'bad')); })):empty('لا تقييمات بعد.'));return page('ملفي وحضوري وراتبي',h(e.name)+' — '+h(e.job||'موظف')+' · '+h(hrDeptName(e.dept)),card('بيانات الملف',hrDetailKV(e))+attForm+leaveForm+leaves+paySec+perfSec);}
+function hrSelfScreen(){var g=hrGate();if(g)return g;var e=hrMyEmp();if(!e)return page('ملفي وحضوري وراتبي','',empty('لم يجد نظام HR ملف موظف مرتبطًا بحسابك بعد. اطلب من مدير المدرسة ربط حسابك بملفك.')+btn('الرئيسية','data-a="go" data-r="home"'));var date=NOW,a=hrAttOn(e.id,date),pay=hrPayCalc(e.id),perfs=(hr().performance||[]).filter(function(p){return p.eid===e.id;});var attForm='<form class="card" data-f="hrselfattendance"><input type="hidden" name="date" value="'+date+'"><input type="hidden" name="eid" value="'+e.id+'"><h2>حضوري وانصرافي اليوم</h2><p class="hr-small">حضور: '+(a&&a.ci?h(a.ci):'لم يُسجل')+' · انصراف: '+(a&&a.co?h(a.co):'لم يُسجل')+' · تأخير: '+hrLateMin(e.id,date)+' دقيقة</p><div class="hr-actions"><button type="button" class="btn" data-a="hr_att_in" data-id="'+e.id+'">حضور الآن</button><button type="button" class="btn ghost" data-a="hr_att_out" data-id="'+e.id+'">انصراف الآن</button></div><p class="hint">بعد الحضور تجد زرًا للانصراف في اليوم نفسه. إن وُجد خطأ، اطلب تعديل إداري موثق.</p></form>';var leaveForm='<form class="card" data-f="hrleave"><input type="hidden" name="eid" value="'+e.id+'"><h2>طلب إجازة</h2><div class="hr-form-grid">'+fld('النوع',sel('type',HR_LEAVE_TYPES,'annual'))+fld('من','<input class="in" name="start" type="date" min="'+NOW+'" value="'+NOW+'">')+fld('إلى','<input class="in" name="end" type="date" min="'+NOW+'" value="'+addDays(NOW,1)+'">')+fld('السبب','<input class="in" name="reason" maxlength="160" required>')+fld('',''+btn('إرسال الطلب','type="submit"','block'))+'</div></form>';var leaves=sec('إجازاتي',items(hrLeavesFor(e.id).map(function(l){return item(h(hrLeaveName(l.type)),dStr(l.start)+' — '+dStr(l.end)+' · '+l.days+' أيام',pill(l.status,l.status==='approved'?'ok':l.status==='pending'?'warn':'bad')); })));var paySec=sec('راتبي ('+htmlMonth(hrMonth())+')',tbl(['البند','المبلغ'],[['الأساسي',money(pay.base)],['البدلات',money(pay.allow)],['المكافآت',money(pay.bonus)],['السلف',money(pay.loan)],['خصومات',money(pay.ded)],['إجازة دون راتب',money(pay.unpaid)],['خصم التأخير',money(pay.latePen)],['صافي الراتب',money(pay.net)],['حالة المسير',h(pay.status)]]));var perfSec=sec('تقييمي وتطوري',perfs.length?items(perfs.map(function(p){return item(h(p.period||'تقييم'),h(p.goals||'')+(p.plan?' — خطة: '+h(p.plan):''),pill((p.score||0)+'٪',(p.score||0)>=80?'ok':(p.score||0)>=60?'warn':'bad')); })):empty('لا تقييمات بعد.'));return page('ملفي وحضوري وراتبي',h(e.name)+' — '+h(e.job||'موظف')+' · '+h(hrDeptName(e.dept)),card('بيانات الملف',hrDetailKV(e))+hrSelfQRHTML(e,date,a)+attForm+leaveForm+leaves+paySec+perfSec);}
 FORM.hrselfattendance=function(f){var eid=f.eid.value,me=hrMyEmp();if(!me||eid!==me.id){toast('هذه ليست ملفك.');return;}hrAttSaveForm(f,'manual');};
+
+/* ===== v2.3.2: الحضور والانصراف بـ QR (شخصي + بوابة + مسح + رمز يدوي) ===== */
+function hrSchoolKey(){return (ME&&ME.schoolId)||(ME&&ME.schoolName)||(DB&&DB.cfg&&DB.cfg.name)||'smart-school';}
+function hrCode6(str){var ch='ABCDEFGHJKMNPQRSTUVWXYZ23456789',h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}var out='';for(var j=0;j<6;j++){h=(h*31+17)>>>0;out+=ch.charAt(h%ch.length);}return out;}
+function hrEmpCode(eid){return hrCode6(hrSchoolKey()+'|emp|'+eid);}
+function hrGateCode(){return hrCode6(hrSchoolKey()+'|gate');}
+function hrBaseUrl(){try{var b=(location.origin&&location.origin!=='null')?(location.origin+location.pathname):location.href.split('?')[0].split('#')[0];return b;}catch(e){return location.href.split('?')[0].split('#')[0];}}
+function hrPersonalText(e){return 'SSHR1|'+hrSchoolKey()+'|'+e.id+'|'+hrEmpCode(e.id);}
+function hrGateUrl(){return hrBaseUrl()+'?qr=gate&sid='+encodeURIComponent(hrSchoolKey())+'&c='+hrGateCode();}
+window.__hrQrImg=window.__hrQrImg||{};
+function hrDrawQR(text,boxId,done){
+  var box=document.getElementById(boxId);
+  function draw(){
+    var b=document.getElementById(boxId);
+    try{
+      if(window.QRCode){
+        var tmp=document.createElement('div');
+        new QRCode(tmp,{text:text,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});
+        var cv=tmp.querySelector('canvas'),im=tmp.querySelector('img');
+        var du=(cv&&cv.toDataURL&&cv.toDataURL())||(im&&im.src)||'';
+        if(b)b.innerHTML=du?('<img loading="lazy" decoding="async" alt="رمز QR" src="'+du+'" style="width:200px;height:200px;max-width:100%">'):tmp.innerHTML;
+        if(du)window.__hrQrImg[boxId]=du;
+        if(done)done(du||null);
+        return;
+      }
+    }catch(e){}
+    if(done)done(null);
+  }
+  if(window.QRCode){draw();return;}
+  var srcs=['https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js','https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'];
+  (function load(i){
+    if(i>=srcs.length){draw();return;}
+    var sc=document.createElement('script');sc.src=srcs[i];
+    sc.onload=function(){draw();};
+    sc.onerror=function(){load(i+1);};
+    document.head.appendChild(sc);
+  })(0);
+}
+function hrDownloadQR(boxId,fname){
+  var du=window.__hrQrImg[boxId]||'';
+  if(!du){var b=document.getElementById(boxId);if(b){var im=b.querySelector('img');if(im&&im.src)du=im.src;}}
+  if(!du){toast('رمز QR لم يُرسم بعد — أعد فتح الصفحة.');return;}
+  try{
+    var a=document.createElement('a');a.href=du;a.download=fname||'qr.png';document.body.appendChild(a);a.click();
+    setTimeout(function(){a.remove();},400);
+  }catch(e){toast('تعذر تنزيل الصورة.');}
+}
+function hrFindByCode(code){
+  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==6)return null;
+  var emps=hrEmployees();
+  for(var i=0;i<emps.length;i++){if(hrEmpCode(emps[i].id)===code)return emps[i];}
+  return null;
+}
+function hrParseScan(txt){
+  txt=String(txt||'').trim();
+  if(!txt)return {ok:false,msg:'رمز فارغ.'};
+  if(txt.indexOf('qr=gate')>-1){
+    try{
+      var q=txt.split('?')[1]||'';var p=new URLSearchParams(q);
+      var sid=p.get('sid')||'',c=p.get('c')||'';
+      if(sid&&sid!==hrSchoolKey())return {ok:false,msg:'رمز البوابة لمدرسة أخرى.'};
+      if(c&&c!==hrGateCode())return {ok:false,msg:'رمز البوابة غير صالح.'};
+    }catch(e){}
+    return {ok:true,kind:'gate'};
+  }
+  if(txt.indexOf('SSHR1|')===0){
+    var parts=txt.split('|');
+    if(parts.length!==4)return {ok:false,msg:'رمز QR غير صالح.'};
+    var sid=parts[1],eid=parts[2],code=parts[3];
+    if(sid!==hrSchoolKey())return {ok:false,msg:'الرمز لمدرسة أخرى.'};
+    var emp=hrEmp(eid);
+    if(!emp)return {ok:false,msg:'الموظف غير موجود في هذه المدرسة.'};
+    if(code!==hrEmpCode(eid))return {ok:false,msg:'رمز التحقق غير صالح.'};
+    return {ok:true,kind:'emp',eid:eid};
+  }
+  var m=txt.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(m.length===6)return {ok:true,kind:'code',code:m};
+  return {ok:false,msg:'تعذر قراءة الرمز.'};
+}
+function hrQrRecord(eid){
+  var e=hrEmp(eid);
+  if(!e||e.status!=='active'){toast('لا يمكن تسجيل موظف غير نشط.');return false;}
+  var date=hrDate();
+  var r=hrAttRec(eid,date);
+  if(r.ci&&r.co){toast('تم تسجيل الحضور والانصراف اليوم مسبقًا — لا يمكن التكرار.');return false;}
+  var time=hrClock();
+  if(!r.ci){
+    r.ci=time;r.method='qr';r.manual=false;r.by=myName()||'QR';
+    r.status=hrLateMin(eid,date)>0?'late':'present';
+    hrOpsOps('تسجيل حضور QR',e.name+' · '+dStr(date)+' · '+time);
+    save();toast('تم تسجيل الحضور بـ QR في '+time+' — التأخير '+hrLateMin(eid,date)+' دقيقة.');
+  }else{
+    r.co=time;r.method='qr';r.manual=false;r.by=myName()||'QR';
+    r.status=hrLateMin(eid,date)>0?'late':'present';
+    hrOpsOps('تسجيل انصراف QR',e.name+' · '+dStr(date)+' · '+time);
+    save();toast('تم تسجيل الانصراف بـ QR في '+time+'.');
+  }
+  UI.qrGatePending=false;UI.qrGateAction=false;
+  try{LS.del('ss-qr-pending');}catch(e){}
+  render();
+  return true;
+}
+function hrGatePendingInfo(){
+  var raw=null;try{raw=LS.get('ss-qr-pending');}catch(e){}
+  if(!raw)return null;
+  try{
+    var p=JSON.parse(raw);
+    if(p.sid&&p.sid!==hrSchoolKey())return {ok:false,msg:'رمز البوابة لمدرسة أخرى.'};
+    if(p.c&&p.c!==hrGateCode())return {ok:false,msg:'رمز البوابة غير صالح.'};
+    return {ok:true};
+  }catch(e){return {ok:false,msg:'رمز البوابة غير صالح.'};}
+}
+function hrGateActionFor(eid){
+  var a=hrAttOn(eid,hrDate());
+  if(!a||!a.ci)return 'in';
+  if(a.ci&&!a.co)return 'out';
+  return 'done';
+}
+function hrLateNow(){
+  var s=hrSettings(),m=minutesOf(hrClock()),start=minutesOf(s.start);
+  if(m===null||start===null)return 0;
+  var late=m-(start+(+s.lateAfter||0));
+  return late>0?late:0;
+}
+function hrScanOverlayHTML(){
+  return '<div id="hrScanOv" style="position:fixed;inset:0;background:rgba(8,18,43,.6);z-index:10000;display:flex;align-items:center;justify-content:center;padding:1rem"><div style="background:#fff;color:#111;border-radius:16px;padding:1rem;width:min(430px,100%)"><b>امسح QR</b><p class="small">وجّه الكاميرا إلى الرمز. عند التعذر استخدم الرمز اليدوي من 6 أحرف.</p><video id="hrScanVideo" autoplay playsinline style="width:100%;border-radius:12px;background:#000;min-height:220px"></video><p id="hrScanMsg" class="small">جارٍ فتح الكاميرا…</p><div class="btn-row"><button type="button" class="btn block" data-a="hr_scan_close">إغلاق</button></div></div></div>';
+}
+function hrStopScan(){
+  try{if(window.__hrStream){window.__hrStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});window.__hrStream=null;}}catch(e){}
+  try{window.__hrScanStop=true;}catch(e){}
+  var o=document.getElementById('hrScanOv');if(o)o.remove();
+}
+function hrStartScan(mode){
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast('المسح بالكاميرا غير متاح في هذا المتصفح — استخدم الرمز اليدوي من 6 أحرف.');return;
+  }
+  var d=document.createElement('div');d.innerHTML=hrScanOverlayHTML();document.body.appendChild(d.firstChild);
+  window.__hrScanStop=false;
+  var video=document.getElementById('hrScanVideo'),msg=document.getElementById('hrScanMsg');
+  function fail(t){if(msg)msg.textContent=t;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(stream){
+    window.__hrStream=stream;
+    if(video){video.srcObject=stream;try{video.play();}catch(e){}}
+    var det=null;try{det=new BarcodeDetector({formats:['qr_code']});}catch(e){det=null;}
+    if(!det){fail('مكتشف QR غير متاح — استخدم الرمز اليدوي.');return;}
+    var tries=0;
+    (function loop(){
+      if(window.__hrScanStop)return;
+      tries++;
+      if(tries>90){hrStopScan();toast('لم يتم العثور على رمز — جرّب قريبًا أو استخدم الرمز اليدوي.');return;}
+      det.detect(video).then(function(codes){
+        if(codes&&codes.length){
+          var txt=codes[0].rawValue||'';
+          hrStopScan();
+          hrHandleScanned(txt,mode);
+          return;
+        }
+        setTimeout(loop,350);
+      }).catch(function(){setTimeout(loop,500);});
+    })();
+  }).catch(function(){fail('تعذر فتح الكاميرا — استخدم الرمز اليدوي.');});
+}
+function hrHandleScanned(txt,mode){
+  var p=hrParseScan(txt);
+  if(!p.ok){toast(p.msg);render();return;}
+  if(p.kind==='gate'){
+    if(mode==='emp'){toast('هذا رمز بوابة وليس رمز موظف.');return;}
+    doGateConfirm();
+    return;
+  }
+  if(p.kind==='emp'){
+    if(mode==='gate'){toast('هذا رمز موظف — استخدمه في شاشة حضور الموظفين.');return;}
+    hrQrRecord(p.eid);
+    return;
+  }
+  if(p.kind==='code'){
+    if(mode==='gate'){
+      if(p.code===hrGateCode()){doGateConfirm();}
+      else{toast('رمز البوابة غير صحيح.');render();}
+    }else{
+      var e2=hrFindByCode(p.code);
+      if(e2)hrQrRecord(e2.id);
+      else{toast('الرمز غير صحيح أو لمدرسة أخرى.');render();}
+    }
+    return;
+  }
+}
+function doGateConfirm(){
+  var e=hrMyEmp();
+  if(!e){toast('لم يجد نظام HR ملف موظف مرتبطًا بحسابك بعد.');render();return;}
+  UI.qrGatePending=true;UI.qrGateAction=hrGateActionFor(e.id);
+  try{LS.set('ss-qr-pending',JSON.stringify({sid:hrSchoolKey(),c:hrGateCode(),t:Date.now()}));}catch(err){}
+  render();
+}
+function hrSelfQRHTML(e,date,a){
+  window.__qrAfter=function(){hrDrawQR(hrPersonalText(e),'hrPersonalQr',function(){});
+    var g=document.getElementById('hrGateQr');if(g)hrDrawQR(hrGateUrl(),'hrGateQr',function(){});};
+  var pend=hrGatePendingInfo();
+  var confirm='';
+  var act=UI.qrGateAction||hrGateActionFor(e.id);
+  var isGateFlow=UI.qrGatePending||(pend&&pend.ok&&act!=='done');
+  if(pend&&!pend.ok){confirm='<div class="card"><b>رمز البوابة مرفوض</b><p class="small">'+h(pend.msg)+'</p></div>';}
+  else if(isGateFlow&&act!=='done'){
+    var lbl=act==='in'?'حضور':'انصراف';
+    var lt=hrLateNow();
+    confirm='<div class="card" style="border:2px solid #1F5FA8"><h2>تأكيد '+lbl+' الآن</h2><p class="small">الوقت: <b>'+hrClock()+'</b> · دوام المدرسة يبدأ '+h(hrSettings().start)+' · التأخير المحسوب: '+lt+' دقيقة</p><div class="hr-actions"><button type="button" class="btn" data-a="hr_gate_confirm">تأكيد '+lbl+' بضغطة واحدة</button><button type="button" class="btn ghost" data-a="hr_gate_cancel">إلغاء</button></div></div>';
+  }else if(isGateFlow&&act==='done'){
+    confirm='<div class="card"><b>تم تسجيل الحضور والانصراف اليوم مسبقًا</b><p class="small">لا يمكن التكرار — حضور واحد وانصراف واحد في اليوم.</p></div>';
+  }
+  return '<section class="card"><h2>QR الحضور والانصراف</h2><p class="small">'+h(schoolName())+' · '+h(e.name)+' — يُستخدم لمسح البوابة أو للمسح الإداري.</p><div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap"><div id="hrPersonalQr" aria-label="رمز QR الشخصي" style="width:200px;height:200px;border:1px solid #ccc;border-radius:12px;overflow:hidden;background:#fff"></div><div><b>'+h(e.name)+'</b><p class="small">الرمز اليدوي (6 أحرف): <b dir="ltr">'+hrEmpCode(e.id)+'</b></p><p class="small">احفظه أو نزّله — بديل عند تعذر المسح.</p><div class="btn-row"><button type="button" class="btn" data-a="hr_qr_download" data-id="'+e.id+'">تنزيل QR</button><button type="button" class="btn ghost" data-a="hr_gate_scan">امسح QR البوابة</button></div></div></div></section>'
+    +confirm
+    +'<form class="card" data-f="hrgatemcode"><h2>رمز البوابة اليدوي</h2><p class="small">إذا تعذر المسح: أدخل رمز البوابة اليدوي (6 أحرف) من QR البوابة عند البوابة.</p><div class="hr-form-grid">'+fld('رمز البوابة اليدوي','<input class="in" name="gatecode" maxlength="6" dir="ltr" autocomplete="off" placeholder="ABC123">')+fld('','<button type="submit" class="btn block">تسجيل بالرمز اليدوي</button>')+'</div></form>';
+}
+function hrGateQRHTML(){
+  window.__qrAfter=function(){hrDrawQR(hrGateUrl(),'hrGateQr',function(){});};
+  return '<section class="card"><h2>QR بوابة المدرسة — حضور وانصراف</h2><p class="small">'+h(schoolName())+' — اطبعه وعلّقه عند البوابة. الموظف يمسحه بكاميرا جواله فيفتح التطبيق ويُسجَّل بضغطة تأكيد.</p><div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap"><div id="hrGateQr" aria-label="رمز QR البوابة" style="width:200px;height:200px;border:1px solid #ccc;border-radius:12px;overflow:hidden;background:#fff"></div><div><b>'+h(schoolName())+'</b><p class="small">الرمز اليدوي للبوابة: <b dir="ltr">'+hrGateCode()+'</b></p><div class="btn-row"><button type="button" class="btn" data-a="hr_gate_download">تنزيل QR</button><button type="button" class="btn ghost" data-a="hr_gate_print">طباعة QR البوابة</button></div></div></div></section>';
+}
+function hrAdminScanHTML(date){
+  return '<section class="card"><h2>مسح QR موظف</h2><p class="small">امسح QR الموظف الشخصي أو أدخل رمزه اليدوي (6 أحرف) — يتحقق من المدرسة والرمز قبل التسجيل، والرمز الخاطئ أو لمدرسة أخرى يُرفض.</p><div class="hr-actions"><button type="button" class="btn" data-a="hr_qr_scan">امسح QR</button></div></section>'
+    +'<form class="card" data-f="hrqrcodem"><h2>رمز الموظف اليدوي</h2><div class="hr-form-grid">'+fld('رمز الموظف (6 أحرف)','<input class="in" name="qrcode" maxlength="6" dir="ltr" autocomplete="off" placeholder="ABC123">')+fld('','<button type="submit" class="btn block">تسجيل بالرمز اليدوي</button>')+'</div></form>';
+}
+ACT.hr_qr_download=function(el){var e=hrEmp(el.dataset.id);if(e)hrDownloadQR('hrPersonalQr','qr-'+e.id+'.png');};
+ACT.hr_gate_download=function(){hrDownloadQR('hrGateQr','qr-gate.png');};
+ACT.hr_gate_print=function(){
+  var du=window.__hrQrImg['hrGateQr']||'';
+  if(!du){var b=document.getElementById('hrGateQr');if(b){var im=b.querySelector('img');if(im&&im.src)du=im.src;}}
+  if(!du){toast('رمز QR لم يُرسم بعد — أعد فتح الصفحة.');return;}
+  var w=null;try{w=window.open('','_blank');}catch(e){}
+  if(!w){window.print();return;}
+  try{w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>QR بوابة المدرسة</title><style>body{font-family:Arial,Tahoma,sans-serif;text-align:center}img{width:90mm;height:90mm}</style></head><body><h1>'+h(schoolName())+'</h1><p>امسح QR لتسجيل الحضور والانصراف</p><img src="'+du+'"><p>الرمز اليدوي: '+hrGateCode()+'</p><script>window.onload=function(){setTimeout(function(){window.print();},300);};</'+'script></body></html>');w.document.close();}catch(e){try{w.close();}catch(_){}window.print();}
+};
+ACT.hr_gate_scan=function(){hrStartScan('gate');};
+ACT.hr_qr_scan=function(){hrStartScan('emp');};
+ACT.hr_scan_close=function(){hrStopScan();};
+ACT.hr_gate_confirm=function(){var e=hrMyEmp();if(!e)return;hrQrRecord(e.id);};
+ACT.hr_gate_cancel=function(){UI.qrGatePending=false;UI.qrGateAction=false;try{LS.del('ss-qr-pending');}catch(e){}render();};
+FORM.hrgatemcode=function(f){
+  var c=String(f.gatecode.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(c!==hrGateCode()){toast('رمز البوابة غير صحيح.');return;}
+  doGateConfirm();
+};
+FORM.hrqrcodem=function(f){
+  var c=String(f.qrcode.value||'');
+  var e2=hrFindByCode(c);
+  if(!e2){toast('الرمز غير صحيح أو لمدرسة أخرى.');return;}
+  hrQrRecord(e2.id);
+};
+
 SCR.admin.hr=hrDashboard;SCR.admin.hremployee=hrEmployeeScreen;SCR.admin.hremployee_new=hrEmployeeScreen;SCR.admin.hrattendance=hrAttScreen;SCR.admin.hrleave=hrLeaveScreen;SCR.admin.hrpayroll=hrPayrollScreen;SCR.admin.hrperformance=hrPerfScreen;SCR.admin.hrreports=hrReportsScreen;SCR.admin.hrsettings=hrSettingsScreen;SCR.teacher.hrmy=hrSelfScreen;SCR.admin.hrmy=hrSelfScreen;
 
 
@@ -9609,7 +9863,7 @@ boot();
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='2.3.1';
+var APP_V='2.3.2';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
@@ -9766,7 +10020,7 @@ window.ssDeleteUndo=function(label,delFn,undoFn){
 var _render=window.render;
 window.render=function(){
   var isHome = (window.RT==='home'&&window.ME);
-  _render();
+  if(typeof _render==='function')_render();
   window.ssSyncBadge();
   window.ssCapImage=function(file,cb){ try{var img=new Image(); var r=new FileReader(); r.onload=function(){ img.src=r.result; img.onload=function(){ var max=512, s=Math.min(1,max/Math.max(img.width,img.height)); var c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',.82)); }; }; r.readAsDataURL(file);}catch(e){ cb(null);} };
   if(window.ME&&window.ssTourNeed()&&!window.__tourShown){ window.__tourShown=true; setTimeout(window.ssTourShow,600); }
