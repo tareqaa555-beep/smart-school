@@ -572,9 +572,9 @@ var HWS=[[0,2,'hw','تمارين الكسور العشرية ص 45'],[1,4,'hw','
 var KIND={att:'الحضور',grade:'الدرجات',fee:'الرسوم',hw:'الواجبات',msg:'الرسائل',ann:'الإعلانات'};
 var ROLE={parent:'ولي أمر',teacher:'معلم',admin:'مدير المدرسة',vice_principal:'وكيل المدرسة',class_supervisor:'مشرف الفصل',manager:'وكيل المدرسة',student:'طالب',cm:'مزود الخدمة — Creative Media'};
 /* ---------- granular permissions + role promotion ---------- */
-var PERM=[['classes.manage','الفصول والمواد'],['students.manage','إدارة الطلاب'],['teachers.manage','المعلمون'],['attendance.manage','تسجيل الحضور'],['grades.manage','رصد الدرجات'],['hw.manage','الواجبات والاختبارات'],['fees.manage','الرسوم والمدفوعات'],['announcements.manage','الإعلانات والإشعارات'],['lessons.approve','اعتماد تحضير الدروس'],['reports.view','التقارير والتصدير'],['users.manage','إدارة المستخدمين والطلبات'],['settings.manage','إعدادات المدرسة والهوية'],['slides.manage','إدارة شرائح الإعلانات'],['timetable.view','عرض الجدول'],['timetable.manage','إدارة الجدول الذكي'],['certs.view','عرض الشهادات'],['certs.issue','إصدار وإلغاء الشهادات'],['hr.view','عرض الموارد البشرية'],['hr.manage','إدارة ملفات الموظفين والعقود'],['hr.attendance','تسجيل حضور وانصراف الموظفين'],['hr.leaves','اعتماد إجازات الموظفين'],['hr.payroll','إعداد واعتماد الرواتب'],['hr.performance','تقييم وتطوير الأداء'],['hr.self','عرض ملفي وحضوري وراتبي'],['acct.view','عرض النظام المحاسبي'],['acct.manage','إدارة دليل الحسابات والإعدادات'],['acct.journal','ترحيل القيود المحاسبية'],['acct.invoice','إصدار الفواتير'],['acct.expense','تسجيل المصروفات'],['acct.loan','إدارة السلف والعهد'],['acct.payroll','ترحيل الرواتب محاسبيًا'],['acct.reports','تقارير وقوائم مالية'],['acct.self','عرض كشفي المالي'],['exam.view','عرض الاختبارات والنتائج'],['exam.manage','إدارة الاختبارات وبنك الأسئلة'],['exam.enter','رصد الدرجات'],['edu.view','عرض الإدارة التعليمية'],['edu.manage','إدارة المناهج والخطط والتوزيع']];
+var PERM=[['classes.manage','الفصول والمواد'],['students.manage','إدارة الطلاب'],['teachers.manage','المعلمون'],['attendance.manage','تسجيل الحضور'],['grades.manage','رصد الدرجات'],['hw.manage','الواجبات والاختبارات'],['fees.manage','الرسوم والمدفوعات'],['announcements.manage','الإعلانات والإشعارات'],['lessons.approve','اعتماد تحضير الدروس'],['reports.view','التقارير والتصدير'],['users.manage','إدارة المستخدمين والطلبات'],['settings.manage','إعدادات المدرسة والهوية'],['slides.manage','إدارة شرائح الإعلانات'],['timetable.view','عرض الجدول'],['timetable.manage','إدارة الجدول الذكي'],['certs.view','عرض الشهادات'],['certs.issue','إصدار وإلغاء الشهادات'],['hr.view','عرض الموارد البشرية'],['hr.manage','إدارة ملفات الموظفين والعقود'],['hr.attendance','تسجيل حضور وانصراف الموظفين'],['hr.leaves','اعتماد إجازات الموظفين'],['hr.payroll','إعداد واعتماد الرواتب'],['hr.performance','تقييم وتطوير الأداء'],['hr.self','عرض ملفي وحضوري وراتبي'],['acct.view','عرض النظام المحاسبي'],['acct.manage','إدارة دليل الحسابات والإعدادات'],['acct.journal','ترحيل القيود المحاسبية'],['acct.invoice','إصدار الفواتير'],['acct.expense','تسجيل المصروفات'],['acct.loan','إدارة السلف والعهد'],['acct.payroll','ترحيل الرواتب محاسبيًا'],['acct.reports','تقارير وقوائم مالية'],['acct.self','عرض كشفي المالي'],['exam.view','عرض الاختبارات والنتائج'],['exam.manage','إدارة الاختبارات وبنك الأسئلة'],['exam.enter','رصد الدرجات'],['edu.view','عرض الإدارة التعليمية'],['edu.manage','إدارة المناهج والخطط والتوزيع'],['lib.view','عرض المكتبة والكتب'],['lib.manage','إدارة الكتب والأنشطة'],['lib.borrow','إعارة واستعارة الكتب']];
 var PERM_KEYS=PERM.map(function(p){return p[0];});
-var PERM_DEF={admin:PERM_KEYS.slice(),vice_principal:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.attendance','hr.leaves','hr.self','acct.view','acct.reports','exam.view','edu.view'],manager:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.manage','hr.attendance','hr.leaves','hr.self','acct.view','acct.journal','acct.invoice','acct.expense','acct.loan','acct.reports','exam.view','exam.manage','exam.enter','edu.view','edu.manage'],class_supervisor:['students.manage','teachers.manage','attendance.manage','timetable.view','timetable.manage','certs.view','hr.view','hr.attendance','hr.self'],teacher:['attendance.manage','grades.manage','hw.manage','timetable.view','certs.view','hr.self','exam.view','exam.enter','edu.view'],parent:['timetable.view','certs.view','exam.view'],student:['timetable.view','certs.view','exam.view']};
+var PERM_DEF={admin:PERM_KEYS.slice(),vice_principal:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.attendance','hr.leaves','hr.self','acct.view','acct.reports','exam.view','edu.view','lib.view'],manager:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.manage','hr.attendance','hr.leaves','hr.self','acct.view','acct.journal','acct.invoice','acct.expense','acct.loan','acct.reports','exam.view','exam.manage','exam.enter','edu.view','edu.manage','lib.view','lib.manage','lib.borrow'],class_supervisor:['students.manage','teachers.manage','attendance.manage','timetable.view','timetable.manage','certs.view','hr.view','hr.attendance','hr.self'],teacher:['attendance.manage','grades.manage','hw.manage','timetable.view','certs.view','hr.self','exam.view','exam.enter','edu.view','lib.view','lib.borrow'],parent:['timetable.view','certs.view','exam.view','lib.view'],student:['timetable.view','certs.view','exam.view','lib.view']};
 var ROLE_LAB={admin:'مدير المدرسة',vice_principal:'وكيل المدرسة',class_supervisor:'مشرف الفصل',manager:'وكيل المدرسة',teacher:'معلم',parent:'ولي أمر',student:'طالب',super_admin:'مدير مزود الخدمة'};
 function permLabel(k){var f=PERM.filter(function(p){return p[0]===k;})[0];return f?f[1]:k;}
 function effPerms(role,stored){if(Array.isArray(stored)&&stored.length)return stored.filter(function(k){return PERM_KEYS.indexOf(k)>-1;});return (PERM_DEF[role]||[]).slice();}
@@ -659,7 +659,7 @@ var RT='home';
 var NAVS={
  parent:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'النتائج',i:'book'},{r:'att',l:'الحضور',i:'check'},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt']},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['tt','hw','msgs','thread','newmsg','notif','profile','me','media','report','honor','cal','bus','rate','games','gres','ai','certs','push','verifycert']}],
  teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres','ai','tt','certs','push','media','me','hrmy']}],
- admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','hr','hremployee','hrattendance','hrleave','hrpayroll','hrperformance','hrreports','hrsettings','xexam','xexamsetup','xqbank','xeresults','xekpi','edumain','educurr','edudist','eduplan','edulesson','edutrack','eduteach','edulevel','ac','acchart','acjournal','acinvoice','acexp','acloan','acpayroll','accash','acbal','acsettings','importdata','slides','ai','certs','push','media','me']}],
+ admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','hr','hremployee','hrattendance','hrleave','hrpayroll','hrperformance','hrreports','hrsettings','xexam','xexamsetup','xqbank','xeresults','xekpi','edumain','educurr','edudist','eduplan','edulesson','edutrack','eduteach','edulevel','libmain','libbook','libborrow','libstats','ac','acchart','acjournal','acinvoice','acexp','acloan','acpayroll','accash','acbal','acsettings','importdata','slides','ai','certs','push','media','me']}],
  student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres','ai','certs','push','media','me']}],
  cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'me',l:'حسابي',i:'user'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'push',l:'إشعارات Push',i:'bell'},{r:'loginslides',l:'سلايدر الدخول',i:'megaphone'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'},{r:'errors',l:'الاستقرار والنسخ',i:'gear'}]
 };
@@ -784,6 +784,7 @@ function load(){
   try{if(acctInit())save();}catch(e){}
   try{if(exInit())save();}catch(e){}
   try{if(eduInit())save();}catch(e){}
+  try{if(libInit())save();}catch(e){}
   DB.cmsch=DB.cmsch||[{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}];
   DB.cmusers=DB.cmusers||[];
   DB.cmbc=DB.cmbc||[];
@@ -1149,7 +1150,7 @@ SCR.admin.ac=acctDashboard;SCR.admin.acchart=acctChartScreen;SCR.admin.acjournal
 
 
 /* ---------- shared view pieces ---------- */
-var EXP_ROUTES={students:1,student:1,newstudent:1,teachers:1,newteacher:1,editteacher:1,parents:1,editparent:1,classes:1,grades:1,att:1,fees:1,receipt:1,payment:1,report:1,print:1,mreport:1,honor:1,timetable:1,tt:1,certs:1,activity:1,xexam:1,xexamsetup:1,xqbank:1,xetake:1,xeenter:1,xeresults:1,xekpi:1,edumain:1,educurr:1,edudist:1,eduplan:1,edulesson:1,edutrack:1,eduteach:1,edulevel:1,ratings:1,years:1,hr:1,hremployee:1,hrattendance:1,hrleave:1,hrpayroll:1,hrperformance:1,hrreports:1,hrsettings:1,hrmy:1,ac:1,acchart:1,acjournal:1,acinvoice:1,acexp:1,acloan:1,acpayroll:1,accash:1,acbal:1,acsettings:1};
+var EXP_ROUTES={students:1,student:1,newstudent:1,teachers:1,newteacher:1,editteacher:1,parents:1,editparent:1,classes:1,grades:1,att:1,fees:1,receipt:1,payment:1,report:1,print:1,mreport:1,honor:1,timetable:1,tt:1,certs:1,activity:1,xexam:1,xexamsetup:1,xqbank:1,xetake:1,xeenter:1,xeresults:1,xekpi:1,edumain:1,educurr:1,edudist:1,eduplan:1,edulesson:1,edutrack:1,eduteach:1,edulevel:1,libmain:1,libbook:1,libborrow:1,libstats:1,ratings:1,years:1,hr:1,hremployee:1,hrattendance:1,hrleave:1,hrpayroll:1,hrperformance:1,hrreports:1,hrsettings:1,hrmy:1,ac:1,acchart:1,acjournal:1,acinvoice:1,acexp:1,acloan:1,acpayroll:1,accash:1,acbal:1,acsettings:1};
 function page(title,lead,body,back){
   var exp=EXP_ROUTES[RT]?('<div class="exp-bar noprint" role="group" aria-label="تصدير">'
     +'<button type="button" class="btn ghost" data-a="exp_pdf">تصدير PDF</button>'
@@ -1961,7 +1962,7 @@ SCR.parent.profile=function(){
 SCR.parent.more=function(){
   var u=unreadNotif();
   var l=[['tt','الجدول الأسبوعي','cal',''],['hw','الواجبات والاختبارات','list',''],['msgs','الرسائل','msg',''],['notif','الإشعارات','bell',u?pill(u+' غير مقروء','warn'):''],
-    ['report','التقرير الشهري للطالب','list',''],['honor','لوحة الشرف للفصل','grad',''],['xeresults','نتائج الاختبارات','grad',''],['certs','شهاداتي','grad',''],['push','إشعارات Push','bell',''],['verifycert','التحقق من شهادة','check',''],['cal','رزنامة المدرسة','cal',''],['bus','باص المدرسة','cal',''],['rate','تقييم المعلمين','user',''],['games','الألعاب التعليمية','game',''],['media','المركز الإعلامي','megaphone',''],['profile','حسابي','user',''],['me','إعداداتي وتفضيلاتي','user','']];
+    ['report','التقرير الشهري للطالب','list',''],['honor','لوحة الشرف للفصل','grad',''],['xeresults','نتائج الاختبارات','grad',''],['libbook','كتب المكتبة','book',''],['certs','شهاداتي','grad',''],['push','إشعارات Push','bell',''],['verifycert','التحقق من شهادة','check',''],['cal','رزنامة المدرسة','cal',''],['bus','باص المدرسة','cal',''],['rate','تقييم المعلمين','user',''],['games','الألعاب التعليمية','game',''],['media','المركز الإعلامي','megaphone',''],['profile','حسابي','user',''],['me','إعداداتي وتفضيلاتي','user','']];
   return page('المزيد','',moreList(l.map(function(x){return [x[0],x[1],x[2],x[3]];})));
 };
 SCR.parent.msgs=msgsView;SCR.parent.thread=threadView;SCR.parent.newmsg=newMsgView;
@@ -2844,7 +2845,7 @@ SCR.admin.importdata=function(){
 SCR.admin.more=function(){
   var hrRows=hrAllowed()?[['hr','الموارد البشرية','users'],['hremployee','الموظفون','users'],['hrattendance','الحضور والانصراف','check'],['hrleave','إجازات الموظفين','cal'],['hrpayroll','رواتب الموظفين','wallet'],['hrperformance','تقييم الأداء','chart'],['hrreports','تقارير الموارد البشرية','list'],['hrsettings','إعدادات الدوام والرواتب','gear']]:[];
   var acRows=acctAllowed()?[['ac','النظام المحاسبي','wallet'],['acjournal','القيود اليومية','list'],['acinvoice','الفواتير','book'],['acexp','المصروفات','wallet'],['acloan','السلف والعهد','users'],['acpayroll','رواتب (محاسبيًا)','wallet'],['acbal','القوائم المالية','chart'],['acsettings','إعدادات المحاسبة','gear']]:[];
-  var l=[['xexam','الاختبارات والنتائج','chart'],['xexamsetup','إعداد الاختبارات','list'],['xqbank','بنك الأسئلة','book'],['xeenter','رصد الدرجات','check'],['xeresults','النتائج والمعدلات','grad'],['xekpi','تحليل الأداء','chart'],['edumain','الإدارة التعليمية','book'],['educurr','المناهج الدراسية','grad'],['edudist','توزيع المواد','list'],['eduplan','الخطط الدراسية','cal'],['edulesson','توزيع الحصص','list'],['edutrack','تغطية المنهج','chart'],['eduteach','أداء المعلمين','users'],['edulevel','مستوى الطلاب','grad'],['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user']].concat(hrRows).concat(acRows).concat([['classes','الفصول والمواد','grad'],['timetable','الجداول الذكية','cal'],['certs','الشهادات','grad'],['push','إشعارات Push','bell'],['verifycert','التحقق من شهادة','check'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['gapprove','طلبات الاعتماد (تحضير وألعاب)','check'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check'],['payreq','طلبات الدفع','wallet'],['importdata','استيراد البيانات','list'],['slides','شرائح الإعلانات','megaphone'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user']]);
+  var l=[['xexam','الاختبارات والنتائج','chart'],['xexamsetup','إعداد الاختبارات','list'],['xqbank','بنك الأسئلة','book'],['xeenter','رصد الدرجات','check'],['xeresults','النتائج والمعدلات','grad'],['xekpi','تحليل الأداء','chart'],['edumain','الإدارة التعليمية','book'],['educurr','المناهج الدراسية','grad'],['edudist','توزيع المواد','list'],['eduplan','الخطط الدراسية','cal'],['edulesson','توزيع الحصص','list'],['edutrack','تغطية المنهج','chart'],['eduteach','أداء المعلمين','users'],['edulevel','مستوى الطلاب','grad'],['libmain','المكتبة والأنشطة','book'],['libbook','الكتب','list'],['libborrow','الإعارة والاستعارة','cal'],['libstats','إحصائيات المكتبة','chart'],['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user']].concat(hrRows).concat(acRows).concat([['classes','الفصول والمواد','grad'],['timetable','الجداول الذكية','cal'],['certs','الشهادات','grad'],['push','إشعارات Push','bell'],['verifycert','التحقق من شهادة','check'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['gapprove','طلبات الاعتماد (تحضير وألعاب)','check'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check'],['payreq','طلبات الدفع','wallet'],['importdata','استيراد البيانات','list'],['slides','شرائح الإعلانات','megaphone'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user']]);
   return page('المزيد','',moreList(l)+contactCard());
 };
 
@@ -3704,10 +3705,10 @@ SCR.cm.log=function(){
 /* ===== المساعد الذكي Gemini + مصفوفة صلاحيات الباقات (برو فأعلى فقط للذكاء) ===== */
 /* AI-TEST-START */
 var PLAN_PERM_DEFAULT={
- trial:{students:1,attendance:1,grades:1,fees:1,wallets:0,games:0,identity:0,reports:0,slides:1,wa:1,import:0,export:1,backup:0,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0,hr:0,acct:0,exam:0,edu:0},
- basic:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:0,reports:0,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0,hr:0,acct:0,exam:0,edu:0},
- advanced:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:1,exam:1,edu:1},
- full:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:1,exam:1,edu:1}
+ trial:{students:1,attendance:1,grades:1,fees:1,wallets:0,games:0,identity:0,reports:0,slides:1,wa:1,import:0,export:1,backup:0,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0,hr:0,acct:0,exam:0,edu:0,lib:0},
+ basic:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:0,reports:0,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0,hr:0,acct:0,exam:0,edu:0,lib:0},
+ advanced:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:1,exam:1,edu:1,lib:1},
+ full:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:1,exam:1,edu:1,lib:1}
 };
 var PERM_DEFS=[
  {k:'students',t:'إدارة الطلاب والفصول'},{k:'attendance',t:'الحضور والغياب'},{k:'grades',t:'الدرجات والنتائج'},
@@ -3717,7 +3718,7 @@ var PERM_DEFS=[
  {k:'import',t:'استيراد Excel / CSV'},{k:'export',t:'تصدير PDF / Excel'},{k:'backup',t:'النسخ الاحتياطي الكامل'},
  {k:'accounts',t:'إنشاء الحسابات والترقية'},{k:'ai',t:'مساعد الذكاء الاصطناعي (برو فأعلى فقط)'},
  {k:'unlim',t:'بلا حدود للطلاب والمستخدمين'},{k:'timetable',t:'الجدول الذكي (توليد وتعديل)'},
- {k:'certs',t:'الشهادات بتحقق QR'},{k:'push',t:'إشعارات Push الفورية (برو + الشراء الكامل افتراضيًا)'},{k:'hr',t:'نظام الموارد البشرية (برو + الشراء الكامل افتراضيًا)'},{k:'acct',t:'النظام المحاسبي المتكامل (برو + الشراء الكامل افتراضيًا)'},{k:'exam',t:'نظام الاختبارات والنتائج (برو + الشراء الكامل افتراضيًا)'},{k:'edu',t:'الإدارة التعليمية المتكاملة (برو + الشراء الكامل افتراضيًا)'}
+ {k:'certs',t:'الشهادات بتحقق QR'},{k:'push',t:'إشعارات Push الفورية (برو + الشراء الكامل افتراضيًا)'},{k:'hr',t:'نظام الموارد البشرية (برو + الشراء الكامل افتراضيًا)'},{k:'acct',t:'النظام المحاسبي المتكامل (برو + الشراء الكامل افتراضيًا)'},{k:'exam',t:'نظام الاختبارات والنتائج (برو + الشراء الكامل افتراضيًا)'},{k:'edu',t:'الإدارة التعليمية المتكاملة (برو + الشراء الكامل افتراضيًا)'},{k:'lib',t:'المكتبة والأنشطة (برو + الشراء الكامل افتراضيًا)'}
 ];
 var PLAN_CODES=[['trial','التجريبية'],['basic','التوفير (الأساسية)'],['advanced','برو (المتقدمة)'],['full','الشراء الكامل']];
 function planPerm(){
@@ -3748,7 +3749,7 @@ function aiUpgradeHTML(feat){
  var wa='https://wa.me/967773201030?text='+encodeURIComponent('مرحبًا، أريد ترقية اشتراك مدرستنا في Smart School إلى باقة برو لتفعيل هذه الميزة.');
  return '<p class="lead">هذه الميزة خاصة بباقة برو (30,000 ر.ي/شهر) وباقة الشراء الكامل. خطتك الحالية: '+planLabel(planCode())+'. رقِّ خطتك لفتحها فورًا.</p>'
   +'<div class="btn-row"><a class="btn block" href="'+wa+'" target="_blank" rel="noopener">ترقية إلى باقة برو عبر واتساب Creative Media</a></div>'
-  +(feat==='exam'?'<p class="small">نظام الاختبارات والنتائج: إعداد الاختبارات، بنك الأسئلة، الاختبارات الإلكترونية، رصد درجات مرتبطة بالدرجات الحالية، توزيع الدرجات حسب المواد، المعدلات، النتائج الشهرية والفصلية والنهائية، كشوف وشهادات، الترتيب، وتحليل الأداء — يُفتح فور الترقية.</p>':feat==='edu'?'<p class="small">الإدارة التعليمية: المناهج الدراسية، توزيع المواد على الصفوف، الخطط الدراسية وتوزيع الحصص، الجداول، الحصص اليومية، متابعة تنفيذ المنهج، أداء المعلمين، ومستوى الطلاب — يُفتح فور الترقية.</p>':feat==='acct'?'<p class="small">النظام المحاسبي المتكامل: قيد محاسبي مزدوج، فواتير، رسوم، مصروفات، سلف، رواتب، ميزان مراجعة وقوائم مالية — يُفتح فور الترقية.</p>':feat==='hr'?'<p class="small">نظام الموارد البشرية مدمج في Smart School: ملفات الموظفين، الحضور والانصراف، الإجازات، الرواتب، الأداء، والامتثال — يُفتح فور الترقية.</p>':'<p class="small">المساعد الذكي يعمل عبر Gemini ويُدار مركزيًا من لوحة مزود الخدمة — باقة التوفير لا تشمله أبدًا.</p>');
+  +(feat==='exam'?'<p class="small">نظام الاختبارات والنتائج: إعداد الاختبارات، بنك الأسئلة، الاختبارات الإلكترونية، رصد درجات مرتبطة بالدرجات الحالية، توزيع الدرجات حسب المواد، المعدلات، النتائج الشهرية والفصلية والنهائية، كشوف وشهادات، الترتيب، وتحليل الأداء — يُفتح فور الترقية.</p>':feat==='lib'?'<p class="small">المكتبة والأنشطة: كتب مع ملفات PDF وأرشيف دون اتصال، بحث فوري، نظام إعارة واستعارة بمواعيد وتأخيرات، وإحصائيات وربط بالمركز الإعلامي — يُفتح فور الترقية.</p>':feat==='edu'?'<p class="small">الإدارة التعليمية: المناهج الدراسية، توزيع المواد على الصفوف، الخطط الدراسية وتوزيع الحصص، الجداول، الحصص اليومية، متابعة تنفيذ المنهج، أداء المعلمين، ومستوى الطلاب — يُفتح فور الترقية.</p>':feat==='acct'?'<p class="small">النظام المحاسبي المتكامل: قيد محاسبي مزدوج، فواتير، رسوم، مصروفات، سلف، رواتب، ميزان مراجعة وقوائم مالية — يُفتح فور الترقية.</p>':feat==='hr'?'<p class="small">نظام الموارد البشرية مدمج في Smart School: ملفات الموظفين، الحضور والانصراف، الإجازات، الرواتب، الأداء، والامتثال — يُفتح فور الترقية.</p>':'<p class="small">المساعد الذكي يعمل عبر Gemini ويُدار مركزيًا من لوحة مزود الخدمة — باقة التوفير لا تشمله أبدًا.</p>');
 }
 function aiCtx(kind){
  var late=0,paidN=0,absToday=0;
@@ -4232,7 +4233,7 @@ function lpItem(p,who){
 }
 SCR.teacher.more=function(){
   var hrRows=hrAllowed()?[['hrmy','ملفي وحضوري وراتبي','users']]:[];
-  return page('المزيد','',moreList([['xqbank','بنك الأسئلة','list'],['xeenter','رصد الدرجات','chart'],['xeresults','نتائج الاختبارات','grad'],['edulevel','مستوى طلابي','users'],['tt','جدولي الأسبوعي','cal'],['certs','شهادات طلابي','grad'],['push','إشعارات Push','bell']].concat(hrRows).concat([['lessons','تحضير الدروس','book'],['games','الألعاب التعليمية','game'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user'],['notes','ملاحظات الطلاب للتقرير','list'],['cal','التقويم المدرسي','cal'],['msgs','الرسائل','msg']].concat(nfCanTeacher()?[['nsend','إرسال إشعار لفصلي','bell']]:[]))));
+  return page('المزيد','',moreList([['xqbank','بنك الأسئلة','list'],['xeenter','رصد الدرجات','chart'],['xeresults','نتائج الاختبارات','grad'],['edulevel','مستوى طلابي','users'],['libbook','كتب المكتبة','book'],['tt','جدولي الأسبوعي','cal'],['certs','شهادات طلابي','grad'],['push','إشعارات Push','bell']].concat(hrRows).concat([['lessons','تحضير الدروس','book'],['games','الألعاب التعليمية','game'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user'],['notes','ملاحظات الطلاب للتقرير','list'],['cal','التقويم المدرسي','cal'],['msgs','الرسائل','msg']].concat(nfCanTeacher()?[['nsend','إرسال إشعار لفصلي','bell']]:[]))));
 };
 SCR.teacher.lessons=function(){
   var mine=DB.lp.filter(function(p){return p.tid===ME.uid;}).sort(function(a,b){return a.d<b.d?1:-1;});
@@ -4329,7 +4330,7 @@ SCR.teacher.lesson=lessonView;SCR.admin.lesson=lessonView;
 
 /* ---------- student and parent more menus ---------- */
 SCR.student.more=function(){
-  return page('المزيد','',moreList([['att','الحضور','check'],['certs','شهاداتي','grad'],['xetake','الاختبار الإلكتروني','book'],['xeresults','نتائجي','grad'],['push','إشعارات Push','bell'],['games','الألعاب التعليمية','game'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user'],['honor','لوحة الشرف','grad'],['cal','التقويم المدرسي','cal'],['bus','الباص المدرسي','bus']]));
+  return page('المزيد','',moreList([['att','الحضور','check'],['certs','شهاداتي','grad'],['xetake','الاختبار الإلكتروني','book'],['xeresults','نتائجي','grad'],['libbook','كتب المكتبة','book'],['push','إشعارات Push','bell'],['games','الألعاب التعليمية','game'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user'],['honor','لوحة الشرف','grad'],['cal','التقويم المدرسي','cal'],['bus','الباص المدرسي','bus']]));
 };
 /* ===== 8-notify: notification system (manual send, templates, automatic rules, log, settings) ===== */
 var NF_CSS='.nf-prev{border:2px dashed var(--gold);border-radius:14px;padding:.8rem 1rem;background:var(--surface);white-space:pre-wrap;line-height:1.8;font-size:1.02rem}'
@@ -6483,6 +6484,7 @@ function routeBlocked(){
   if(['ac','acchart','acjournal','acinvoice','acexp','acloan','acpayroll','accash','acbal','acsettings'].indexOf(r)>-1)return !(ME.role==='admin'||can('acct.view')||can('acct.manage')||can('acct.journal')||can('acct.invoice')||can('acct.expense')||can('acct.loan')||can('acct.payroll')||can('acct.reports'));
   if(['xexam','xexamsetup','xqbank','xetake','xeenter','xeresults','xekpi'].indexOf(r)>-1)return !(ME.role==='admin'||can('exam.view')||can('exam.manage')||can('exam.enter'));
   if(['edumain','educurr','edudist','eduplan','edulesson','edutrack','eduteach','edulevel'].indexOf(r)>-1)return !(ME.role==='admin'||can('edu.view')||can('edu.manage'));
+  if(['libmain','libbook','libborrow','libstats'].indexOf(r)>-1)return !(ME.role==='admin'||can('lib.view')||can('lib.manage')||can('lib.borrow'));
   if(/^hr/.test(r))return !(ME.role==='admin'||can('hr.view')||can('hr.manage')||can('hr.attendance')||can('hr.leaves')||can('hr.payroll')||can('hr.performance'));
   if(ADMIN_ONLY[r])return !(ME.role==='admin'||can('settings.manage')||can('users.manage')||can('announcements.manage')||can('slides.manage'));
   if(r==='nsend')return !(ME.role==='admin'||(typeof nfCanTeacher==='function'&&nfCanTeacher()));
@@ -7088,6 +7090,146 @@ ACT.ex_tm=function(el){UI.ex.tm=el.dataset.v; render();};
 ACT.ex_kind=function(el){UI.ex.kind=el.dataset.v; render();};
 
 
+
+/* ===== 12-lib: المكتبة والأنشطة (Pro) ===== */
+var LIB_CATS=[['general','عام'],['curriculum','منهجي'],['story','قصص'],['science','علوم'],['religion','ديني'],['language','لغة'],['activity','أنشطة']];
+var LIB_DUE=14;
+UI.lib={q:'',cat:'all'};
+function libInit(){
+  var changed=false; if(!DB)return false;
+  if(!DB.lib||typeof DB.lib!=='object'){DB.lib={books:[],loans:[],settings:{due:14},seeded:false,seq:0};changed=true;}
+  var B=DB.lib;
+  if(!Array.isArray(B.books)){B.books=[];changed=true;}
+  if(!Array.isArray(B.loans)){B.loans=[];changed=true;}
+  if(!B.settings||typeof B.settings!=='object'){B.settings={due:14};changed=true;}
+  if(!B.seeded){
+    B.seeded=true;changed=true;
+    B.books.push({id:'b1',title:'قصص قبل النوم — كتاب تجريبي',author:'مؤلف تجريبي',cat:'story',copies:3,note:'ملف PDF: قصص.pdf · متاح دون اتصال',created:NOW});
+    B.books.push({id:'b2',title:'كتاب الرياضيات للرابع — تجريبي',author:'منهج',cat:'curriculum',copies:5,note:'ملف PDF: رياضيات-رابع.pdf · متاح دون اتصال',created:NOW});
+    B.books.push({id:'b3',title:'أناشيد مدرسية — تجريبي',author:'لجنة الأنشطة',cat:'activity',copies:2,note:'',created:NOW});
+  }
+  return changed;
+}
+function lib(){return DB.lib||{books:[],loans:[],settings:{due:14},seq:0};}
+function libAllowed(){return hasPerm('lib');}
+function libCan(p){return !!ME&&(ME.role==='admin'||can(p));}
+function libView(){return libCan('lib.view')||libCan('lib.manage')||libCan('lib.borrow');}
+function libManage(){return libCan('lib.manage');}
+function libBorrow(){return libCan('lib.borrow')||ME&&ME.role==='student'||(ME&&ME.role==='teacher');}
+function libCatName(c){var x=LIB_CATS.filter(function(q){return q[0]===c;})[0];return x?x[1]:c;}
+function libAvail(b){var used=lib().loans.filter(function(l){return l.bid===b.id&&!l.returned;}).length;return Math.max(0,(+b.copies||0)-used);}
+function libOverdue(l){return !l.returned&&l.due<NOW;}
+function libLoanWho(l){ if(l.sid&&ST(l.sid))return ST(l.sid).name; if(l.tid&&TE(l.tid))return TE(l.tid).name; return l.who||''; }
+function libGate(){
+  if(!ME)return page('المكتبة والأنشطة','',empty('سجل الدخول أولاً.'));
+  if(!libAllowed())return page('المكتبة والأنشطة','مكتبة مدرسية: كتب مع PDF وأرشيف دون اتصال، بحث، إعارة واستعارة، وإحصائيات — داخل Smart School.',aiUpgradeHTML('lib'),'more');
+  if(!libView())return page('صلاحية غير كافية','هذه الوحدة تحتاج صلاحية المكتبة من الإدارة.',empty('اطلب من المدير تفعيل صلاحية المكتبة لحسابك.'),'home');
+  return null;
+}
+function libTabs(cur){
+  var bs=[['libmain','لوحة المكتبة'],['libbook','الكتب'],['libborrow','الإعارة والاستعارة'],['libstats','إحصائيات']];
+  return '<div class="hr-tabs" role="tablist" aria-label="أقسام المكتبة">'+bs.map(function(x){return '<button type="button" class="chip'+(cur===x[0]?' on':'')+'" data-a="go" data-r="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';
+}
+function libDash(){
+  var g=libGate(); if(g)return g;
+  var B=lib();
+  var active=B.loans.filter(function(l){return !l.returned;}).length;
+  var over=B.loans.filter(libOverdue).length;
+  var totCopies=B.books.reduce(function(a,b){return a+(+b.copies||0);},0);
+  var low=B.books.filter(function(b){return libAvail(b)<=1;}).length;
+  var alerts=[];
+  B.loans.filter(libOverdue).slice(0,5).forEach(function(l){alerts.push({t:'كتاب متأخر',sub:libLoanWho(l)+' — '+libBookName(l.bid)+' · الاستحقاق '+dStr(l.due),r:'libborrow',cls:'bad'});});
+  B.books.filter(function(b){return libAvail(b)===0;}).slice(0,3).forEach(function(b){alerts.push({t:'كتاب نفد',sub:b.title,r:'libbook',cls:'warn'});});
+  return page('المكتبة والأنشطة','كتّب الكتب مع نسخها وملفات PDF والأرشيف دون اتصال، ابحث، أعر واستعر، وتابع التأخيرات والإحصائيات.',
+    libTabs('libmain')
+    +tiles([['كتب',B.books.length,'عنوانًا',''],['نسخ',totCopies,'نسخة إجمالًا',''],['إعارات جارية',active,'كتابًا خارجيًا',''],['متأخرة',over,'تحتاج متابعة',over?'bad':'ok']])
+    +sec('تنبيهات',alerts.length?items(alerts.map(function(a){return item(h(a.t),h(a.sub),pill(a.cls||'',a.cls)+btn('فتح','data-a="go" data-r="'+a.r+'"','ghost')); })):empty('لا تنبيهات حاليًا.')),
+    'more');
+}
+function libBookName(bid){var b=by(lib().books,bid);return b?b.title:'(كتاب محذوف)';}
+function libBooksScreen(){
+  var g=libGate(); if(g)return g;
+  var B=lib(), q=(UI.lib.q||'').trim().toLowerCase();
+  var cat=UI.lib.cat||'all';
+  var list=B.books.filter(function(b){
+    if(cat!=='all'&&String(b.cat)!==cat)return false;
+    if(q&&!(String(b.title).toLowerCase().indexOf(q)>-1||String(b.author||'').toLowerCase().indexOf(q)>-1))return false;
+    return true;
+  });
+  var rows=list.map(function(b){
+    var av=libAvail(b);
+    return item(h(b.title),h(b.author||'—')+' · '+libCatName(b.cat)+' · '+b.copies+' نسخة · متاح '+av+(b.note?'<br><small class="hr-small">'+h(b.note)+'</small>':''),
+      pill(av>0?'متاح '+av:'نافد',av>0?'ok':'bad')+(libManage()?'<button class="link" data-a="bk_del" data-id="'+b.id+'">حذف</button>':''));
+  });
+  var filter='<form class="card" data-f="bkq"><div class="hr-form-grid">'
+    +fld('بحث','<input class="in" name="q" value="'+h(UI.lib.q||'')+'" placeholder="عنوان أو مؤلف">')
+    +fld('التصنيف',sel('cat',[['all','كل التصنيفات']].concat(LIB_CATS),cat))
+    +fld('',''+btn('بحث','type="submit"','block ghost'))+'</div></form>';
+  var form='';
+  if(libManage()){
+    form='<form class="card" data-f="bknew"><h2>كتاب جديد</h2><div class="hr-form-grid">'
+      +fld('العنوان','<input class="in" name="title" maxlength="120" required>')
+      +fld('المؤلف','<input class="in" name="author" maxlength="80">')
+      +fld('التصنيف',sel('cat',LIB_CATS,'general'))
+      +fld('عدد النسخ','<input class="in" name="copies" type="number" min="1" value="1">')
+      +fld('ملف PDF / رابط / أرشيف دون اتصال','<input class="in" name="note" maxlength="200" placeholder="مثال: كتاب.pdf · متاح دون اتصال">')
+      +fld('',''+btn('حفظ الكتاب','type="submit"','block'))+'</div><p class="hint">الأرشيف دون اتصال يتيح للطالب قراءة الكتاب حتى بلا إنترنت؛ يُربط أيضًا بالمركز الإعلامي عند الحاجة.</p></form>';
+  }
+  return page('الكتب','كل كتب المكتبة مع النسخ والأرشيف دون اتصال ونتائج البحث الفوري.',libTabs('libbook')+filter+form+sec(list.length+' كتابًا',rows.length?items(rows):empty('لا كتب مطابقة.')),'more');
+}
+function libBorrowScreen(){
+  var g=libGate(); if(g)return g;
+  var B=lib();
+  var mineOnly=ME&&ME.role==='student';
+  var loans=B.loans.filter(function(l){return !mineOnly||l.sid===ME.uid;}).slice().reverse();
+  var rows=loans.map(function(l){
+    var over=libOverdue(l);
+    return item(h(libBookName(l.bid)),libLoanWho(l)+' · إعارة: '+dStr(l.lent)+' · استحقاق: '+dStr(l.due)+(l.returned?' · أُعيد: '+dStr(l.returned):''),
+      pill(l.returned?'أُعيد':over?'متأخر':'جارٍ',l.returned?'ok':over?'bad':'warn')+(!l.returned&&libManage()?'<button class="link" data-a="ln_ret" data-id="'+l.id+'">إعادة</button>':''));
+  });
+  var form='';
+  if(libManage()||(ME&&ME.role==='teacher'&&libBorrow())){
+    var bopts=B.books.filter(function(b){return libAvail(b)>0;}).map(function(b){return [b.id,b.title+' ('+libAvail(b)+' متاح)']; });
+    var sopts=DB.st.map(function(s){return [s.id,s.name];});
+    form='<form class="card" data-f="lnnew"><h2>إعارة كتاب</h2><div class="hr-form-grid">'
+      +fld('الكتاب',sel('bid',bopts,''))
+      +fld('المستعير',sel('sid',sopts,DB.st[0]?DB.st[0].id:''))
+      +fld('أيام الإعارة','<input class="in" name="days" type="number" min="1" value="'+(lib().settings.due)+'">')
+      +fld('',''+btn('تسجيل الإعارة','type="submit"','block'))+'</div></form>';
+  }
+  return page('الإعارة والاستعارة','إعارات جارية وسجل إعادات — التأخير يُظهر تلقائيًا ويُحسب من الاستحقاق.',libTabs('libborrow')+form+sec('الإعارات',rows.length?items(rows):empty('لا إعارات مسجلة.')),'more');
+}
+function libStatsScreen(){
+  var g=libGate(); if(g)return g;
+  var B=lib();
+  var catRows=LIB_CATS.map(function(c){var n=B.books.filter(function(b){return b.cat===c[0];}).length;var cp=B.books.filter(function(b){return b.cat===c[0];}).reduce(function(a,b){return a+(+b.copies||0);},0);return [h(c[1]),n,cp,bar(n?Math.max(10,n*20):0)];});
+  var totLoans=B.loans.length, active=B.loans.filter(function(l){return !l.returned;}).length;
+  return page('إحصائيات المكتبة','توزيع الكتب والنسخ والإعارات حسب التصنيف، وربط بالمركز الإعلامي.',
+    libTabs('libstats')+tiles([['إجمالي الإعارات',totLoans,'إعارة منذ التأسيس',''],['جارية',active,'خارجية الآن',''],['متأخرة',B.loans.filter(libOverdue).length,'',B.loans.filter(libOverdue).length?'bad':'ok'],['تصنيفات',LIB_CATS.length,'تصنيفًا','']])
+    +sec('حسب التصنيف',tbl(['التصنيف','عناوين','نسخ','شريط'],catRows))
+    +sec('المركز الإعلامي','<p class="hint">أخبار وأنشطة المكتبة تظهر في المركز الإعلامي — انشر نشاطًا عن مبادرة القراءة وسيظهر هناك.</p><div class="btn-row">'+btn('فتح المركز الإعلامي','data-a="go" data-r="media"','ghost')+'</div>'),'more');
+}
+SCR.admin.libmain=libDash;SCR.admin.libbook=libBooksScreen;SCR.admin.libborrow=libBorrowScreen;SCR.admin.libstats=libStatsScreen;
+SCR.teacher.libbook=libBooksScreen;SCR.teacher.libborrow=libBorrowScreen;SCR.teacher.libstats=libStatsScreen;
+SCR.student.libbook=libBooksScreen;SCR.student.libborrow=libBorrowScreen;
+SCR.parent.libbook=libBooksScreen;
+
+FORM.bkq=function(f){UI.lib.q=f.q.value; UI.lib.cat=f.cat.value; render();};
+FORM.bknew=function(f){
+  lib().books.push({id:'b'+Date.now().toString(36),title:f.title.value.trim(),author:f.author.value.trim(),cat:f.cat.value,copies:+f.copies.value||1,note:f.note.value.trim(),created:NOW});
+  save(); toast('حُفظ الكتاب'); render();
+};
+FORM.lnnew=function(f){
+  var b=by(lib().books,f.bid.value); if(!b){toast('اختر كتابًا متاحًا.');return;}
+  if(libAvail(b)<=0){toast('الكتاب نفد.');return;}
+  var days=+f.days.value||(+lib().settings.due||14);
+  lib().loans.push({id:'ln'+Date.now().toString(36),bid:b.id,sid:f.sid.value,lent:NOW,due:addDays(NOW,days),returned:null});
+  save(); toast('سُجّلت الإعارة — الاستحقاق '+dStr(addDays(NOW,days))); render();
+};
+ACT.bk_del=function(el){lib().books=lib().books.filter(function(x){return x.id!==el.dataset.id;}); save(); toast('حُذف الكتاب'); render();};
+ACT.ln_ret=function(el){var l=by(lib().loans,el.dataset.id); if(l){l.returned=NOW; save(); toast('سُجّلت الإعادة'); render();}};
+
+
 /* ===== Quick Add (+) feature (additive) =====
    QUICK_ADD_ACTIONS: extensible registry — every "create" entry point of the
    app is one row here. To add a future feature, push a row; no other code
@@ -7138,6 +7280,7 @@ var QUICK_ADD_ACTIONS=[
   {id:'t-grades',t:'رصد درجة',i:'chart',g:'teach',r:'grades',p:'grades.manage',roles:['teacher'],focus:'[data-f="grades"]'},
   {id:'a-exam',t:'اختبار جديد',i:'book',g:'school',r:'xexamsetup',p:'exam.manage',plan:'exam',focus:'[data-f="exnew"]'},
   {id:'a-edu',t:'حصة جديدة',i:'list',g:'school',r:'edulesson',p:'edu.manage',plan:'edu',focus:'[data-f="lsnew"]'},
+  {id:'a-book',t:'كتاب جديد',i:'book',g:'school',r:'libbook',p:'lib.manage',plan:'lib',focus:'[data-f="bknew"]'},
   {id:'t-att',t:'تسجيل حضور',i:'check',g:'teach',r:'att',p:'attendance.manage',roles:['teacher']},
   {id:'t-nsend',t:'إشعار لفصله',i:'bell',g:'teach',r:'nsend',roles:['teacher'],extra:function(){return nfCanTeacher();}},
   {id:'p-payproof',t:'إثبات دفع بالمحفظة',i:'wallet',g:'comm',r:'fees',roles:['parent'],focus:'[data-f="payreq"]',extra:function(){return (DB.wallets||[]).some(function(w){return w.on;});}},
@@ -7796,7 +7939,7 @@ boot();
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='1.7.0';
+var APP_V='1.8.0';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
