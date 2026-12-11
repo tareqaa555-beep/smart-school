@@ -1289,3 +1289,192 @@ exception when others then null;
 end $$;
 -- صورة المستخدم: عمود avatar_url في profiles (إن لم يوجد)
 alter table public.profiles add column if not exists avatar_url text not null default '';
+
+
+-- ============================================================
+-- تحديث 8: نظام الموارد البشرية (HRM) — 2026-12-11
+-- (بيانات التطبيق تعمل محليًا داخل DB.hr ضمن app_state؛ هذه الجداول
+-- للمزامنة العلائقية في الوضع السحابي مثل تحديثات 6 و7)
+-- مفتاح الخطة hr (افتراضي: برو advanced + الشراء الكامل full فقط).
+-- مفتاح الخطة acct تهيئة فقط للنظام المحاسبي في المرحلة الثانية (مغلق).
+-- ============================================================
+update public.plan_permissions set perms = perms || '{"hr":false,"acct":false}'::jsonb where plan_code in ('trial','basic');
+update public.plan_permissions set perms = perms || '{"hr":true,"acct":false}'::jsonb where plan_code in ('advanced','full');
+
+create table if not exists public.hr_employees (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools(id) on delete cascade,
+  profile_id uuid null references public.profiles(id) on delete set null,
+  full_name text not null,
+  job_title text not null default 'موظف',
+  department text not null default 'غير محدد',
+  phone text null,
+  email text null,
+  hire_date date null,
+  contract_end_date date null,
+  status text not null default 'active' check (status in ('active','on_leave','suspended','leaving','inactive')),
+  grade_level text null,
+  base_salary numeric not null default 0,
+  allowances numeric not null default 0,
+  loans numeric not null default 0,
+  deductions numeric not null default 0,
+  notes text null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists hr_employees_school_profile_idx
+  on public.hr_employees (school_id, profile_id) where profile_id is not null;
+create index if not exists hr_employees_school_idx
+  on public.hr_employees (school_id, status, department);
+
+create table if not exists public.hr_settings (
+  school_id uuid primary key references public.schools(id) on delete cascade,
+  start_time text not null default '08:00',
+  end_time text not null default '14:00',
+  late_after_minutes int not null default 15,
+  work_days text not null default 'السبت - الخميس',
+  pay_days int not null default 26,
+  late_rate numeric not null default 50,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.hr_attendance (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools(id) on delete cascade,
+  employee_id uuid not null references public.hr_employees(id) on delete cascade,
+  business_date date not null,
+  check_in text null,
+  check_out text null,
+  method text not null default 'app' check (method in ('app','qr','biometric','manual')),
+  status text not null default 'present' check (status in ('present','late','absent','excused')),
+  note text null,
+  manual boolean not null default false,
+  recorded_by uuid null references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (school_id, employee_id, business_date)
+);
+create index if not exists hr_attendance_school_date_idx
+  on public.hr_attendance (school_id, business_date desc);
+
+create table if not exists public.hr_leaves (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools(id) on delete cascade,
+  employee_id uuid not null references public.hr_employees(id) on delete cascade,
+  type text not null check (type in ('annual','sick','official','unpaid','maternity','pilgrimage')),
+  start_date date not null,
+  end_date date not null,
+  days int not null default 0,
+  reason text null,
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  requested_by uuid null references public.profiles(id) on delete set null,
+  decided_by uuid null references public.profiles(id) on delete set null,
+  decided_at timestamptz null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists hr_leaves_school_status_idx
+  on public.hr_leaves (school_id, status, start_date desc);
+
+create table if not exists public.hr_payroll (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools(id) on delete cascade,
+  employee_id uuid not null references public.hr_employees(id) on delete cascade,
+  period_month text not null check (period_month ~ '^[0-9]{4}-[0-9]{2}$'),
+  base numeric not null default 0,
+  allowances numeric not null default 0,
+  bonus numeric not null default 0,
+  loans numeric not null default 0,
+  deductions numeric not null default 0,
+  unpaid_days numeric not null default 0,
+  unpaid_amount numeric not null default 0,
+  late_minutes int not null default 0,
+  late_penalty numeric not null default 0,
+  final_net numeric not null default 0,
+  status text not null default 'draft' check (status in ('draft','approved','paid')),
+  approved_by uuid null references public.profiles(id) on delete set null,
+  approved_at timestamptz null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (school_id, employee_id, period_month)
+);
+create index if not exists hr_payroll_school_month_idx
+  on public.hr_payroll (school_id, period_month desc);
+
+create table if not exists public.hr_performance (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools(id) on delete cascade,
+  employee_id uuid not null references public.hr_employees(id) on delete cascade,
+  period text not null,
+  goals text null,
+  strengths text null,
+  areas text null,
+  development_plan text null,
+  score numeric null,
+  reviewer text null,
+  created_at timestamptz not null default now()
+);
+create index if not exists hr_performance_school_idx
+  on public.hr_performance (school_id, employee_id, created_at desc);
+
+create table if not exists public.hr_onboarding (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools(id) on delete cascade,
+  employee_id uuid not null references public.hr_employees(id) on delete cascade,
+  title text not null,
+  due_date date null,
+  status text not null default 'open' check (status in ('open','done')),
+  note text null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists hr_onboarding_school_idx
+  on public.hr_onboarding (school_id, status, due_date);
+
+alter table public.hr_employees enable row level security;
+alter table public.hr_settings enable row level security;
+alter table public.hr_attendance enable row level security;
+alter table public.hr_leaves enable row level security;
+alter table public.hr_payroll enable row level security;
+alter table public.hr_performance enable row level security;
+alter table public.hr_onboarding enable row level security;
+
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='hr_employees' and policyname='school hr employees') then
+    create policy "school hr employees" on public.hr_employees for all
+      using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_employees.school_id))
+      with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_employees.school_id));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='hr_settings' and policyname='school hr settings') then
+    create policy "school hr settings" on public.hr_settings for all
+      using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_settings.school_id))
+      with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_settings.school_id));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='hr_attendance' and policyname='school hr attendance') then
+    create policy "school hr attendance" on public.hr_attendance for all
+      using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_attendance.school_id))
+      with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_attendance.school_id));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='hr_leaves' and policyname='school hr leaves') then
+    create policy "school hr leaves" on public.hr_leaves for all
+      using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_leaves.school_id))
+      with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_leaves.school_id));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='hr_payroll' and policyname='school hr payroll') then
+    create policy "school hr payroll" on public.hr_payroll for all
+      using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_payroll.school_id))
+      with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_payroll.school_id));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='hr_performance' and policyname='school hr performance') then
+    create policy "school hr performance" on public.hr_performance for all
+      using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_performance.school_id))
+      with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_performance.school_id));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='hr_onboarding' and policyname='school hr onboarding') then
+    create policy "school hr onboarding" on public.hr_onboarding for all
+      using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_onboarding.school_id))
+      with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.school_id = hr_onboarding.school_id));
+  end if;
+exception when others then null;
+end $$;

@@ -380,6 +380,24 @@ body{padding-bottom:calc(8.5rem + env(safe-area-inset-bottom,0px))}
   body{padding-bottom:0}
   #toast{bottom:1.2rem}
 }
+
+/* HRM: responsive forms, tabs, actions (uses the existing design tokens) */
+.hr-tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
+.hr-tabs .chip{border:1px solid var(--line)}
+.hr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
+.hr-grid .btn{width:100%}
+.hr-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem 1rem;align-items:end}
+.hr-form-grid .btn{margin-top:.65rem}
+.hr-card{margin-bottom:1rem}
+.hr-small{font-size:.88rem;color:var(--muted);line-height:1.65}
+.hr-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+.hr-actions .btn{flex:1 1 auto}
+.hr-net{font-size:1.05rem;font-variant-numeric:tabular-nums}
+@media (max-width:560px){
+  .hr-form-grid{grid-template-columns:minmax(0,1fr)}
+  .hr-actions .btn{flex:1 1 100%}
+}
+
 </style>
 <style id="qa-fix">
 /* ===== Quick Add FAB + bottom sheet + More icon grid (additive) ===== */
@@ -554,9 +572,9 @@ var HWS=[[0,2,'hw','تمارين الكسور العشرية ص 45'],[1,4,'hw','
 var KIND={att:'الحضور',grade:'الدرجات',fee:'الرسوم',hw:'الواجبات',msg:'الرسائل',ann:'الإعلانات'};
 var ROLE={parent:'ولي أمر',teacher:'معلم',admin:'مدير المدرسة',vice_principal:'وكيل المدرسة',class_supervisor:'مشرف الفصل',manager:'وكيل المدرسة',student:'طالب',cm:'مزود الخدمة — Creative Media'};
 /* ---------- granular permissions + role promotion ---------- */
-var PERM=[['classes.manage','الفصول والمواد'],['students.manage','إدارة الطلاب'],['teachers.manage','المعلمون'],['attendance.manage','تسجيل الحضور'],['grades.manage','رصد الدرجات'],['hw.manage','الواجبات والاختبارات'],['fees.manage','الرسوم والمدفوعات'],['announcements.manage','الإعلانات والإشعارات'],['lessons.approve','اعتماد تحضير الدروس'],['reports.view','التقارير والتصدير'],['users.manage','إدارة المستخدمين والطلبات'],['settings.manage','إعدادات المدرسة والهوية'],['slides.manage','إدارة شرائح الإعلانات'],['timetable.view','عرض الجدول'],['timetable.manage','إدارة الجدول الذكي'],['certs.view','عرض الشهادات'],['certs.issue','إصدار وإلغاء الشهادات']];
+var PERM=[['classes.manage','الفصول والمواد'],['students.manage','إدارة الطلاب'],['teachers.manage','المعلمون'],['attendance.manage','تسجيل الحضور'],['grades.manage','رصد الدرجات'],['hw.manage','الواجبات والاختبارات'],['fees.manage','الرسوم والمدفوعات'],['announcements.manage','الإعلانات والإشعارات'],['lessons.approve','اعتماد تحضير الدروس'],['reports.view','التقارير والتصدير'],['users.manage','إدارة المستخدمين والطلبات'],['settings.manage','إعدادات المدرسة والهوية'],['slides.manage','إدارة شرائح الإعلانات'],['timetable.view','عرض الجدول'],['timetable.manage','إدارة الجدول الذكي'],['certs.view','عرض الشهادات'],['certs.issue','إصدار وإلغاء الشهادات'],['hr.view','عرض الموارد البشرية'],['hr.manage','إدارة ملفات الموظفين والعقود'],['hr.attendance','تسجيل حضور وانصراف الموظفين'],['hr.leaves','اعتماد إجازات الموظفين'],['hr.payroll','إعداد واعتماد الرواتب'],['hr.performance','تقييم وتطوير الأداء'],['hr.self','عرض ملفي وحضوري وراتبي']];
 var PERM_KEYS=PERM.map(function(p){return p[0];});
-var PERM_DEF={admin:PERM_KEYS.slice(),vice_principal:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue'],manager:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue'],class_supervisor:['students.manage','teachers.manage','attendance.manage','timetable.view','timetable.manage','certs.view'],teacher:['attendance.manage','grades.manage','hw.manage','timetable.view','certs.view'],parent:['timetable.view','certs.view'],student:['timetable.view','certs.view']};
+var PERM_DEF={admin:PERM_KEYS.slice(),vice_principal:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.attendance','hr.leaves','hr.self'],manager:['classes.manage','students.manage','teachers.manage','attendance.manage','grades.manage','hw.manage','fees.manage','announcements.manage','lessons.approve','reports.view','timetable.view','timetable.manage','certs.view','certs.issue','hr.view','hr.manage','hr.attendance','hr.leaves','hr.self'],class_supervisor:['students.manage','teachers.manage','attendance.manage','timetable.view','timetable.manage','certs.view','hr.view','hr.attendance','hr.self'],teacher:['attendance.manage','grades.manage','hw.manage','timetable.view','certs.view','hr.self'],parent:['timetable.view','certs.view'],student:['timetable.view','certs.view']};
 var ROLE_LAB={admin:'مدير المدرسة',vice_principal:'وكيل المدرسة',class_supervisor:'مشرف الفصل',manager:'وكيل المدرسة',teacher:'معلم',parent:'ولي أمر',student:'طالب',super_admin:'مدير مزود الخدمة'};
 function permLabel(k){var f=PERM.filter(function(p){return p[0]===k;})[0];return f?f[1]:k;}
 function effPerms(role,stored){if(Array.isArray(stored)&&stored.length)return stored.filter(function(k){return PERM_KEYS.indexOf(k)>-1;});return (PERM_DEF[role]||[]).slice();}
@@ -640,8 +658,8 @@ var ACT={},FORM={};
 var RT='home';
 var NAVS={
  parent:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'النتائج',i:'book'},{r:'att',l:'الحضور',i:'check'},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt']},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['tt','hw','msgs','thread','newmsg','notif','profile','me','media','report','honor','cal','bus','rate','games','gres','ai','certs','push','verifycert']}],
- teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres','ai','tt','certs','push','media','me']}],
- admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','importdata','slides','ai','certs','push','media','me']}],
+ teacher:[{r:'home',l:'الرئيسية',i:'home'},{r:'att',l:'الحضور',i:'check'},{r:'grades',l:'الدرجات',i:'list'},{r:'hw',l:'الواجبات',i:'cal'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['lessons','lesson','notes','cal','msgs','thread','newmsg','nsend','games','gedit','gview','gplay','gres','ai','tt','certs','push','media','me','hrmy']}],
+ admin:[{r:'home',l:'الرئيسية',i:'home'},{r:'students',l:'الطلاب',i:'users',sub:['student','newstudent']},{r:'fees',l:'الرسوم',i:'wallet',sub:['receipt','payment']},{r:'approve',l:'الاعتماد',i:'check'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['parents','teachers','newteacher','classes','timetable','ann','notifs','years','report','print','msgs','thread','newmsg','honor','cal','ratings','lessons','lesson','gapprove','mreport','games','gview','gres','settings','reports','activity','promote','accounts','requests','payreq','hr','hremployee','hrattendance','hrleave','hrpayroll','hrperformance','hrreports','hrsettings','importdata','slides','ai','certs','push','media','me']}],
  student:[{r:'home',l:'الرئيسية',i:'home'},{r:'grades',l:'الدرجات',i:'book'},{r:'tt',l:'الجدول',i:'cal'},{r:'hw',l:'الواجبات',i:'list'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'more',l:'المزيد',i:'dots',sub:['att','honor','cal','bus','games','gplay','gres','ai','certs','push','media','me']}],
  cm:[{r:'home',l:'مدارسنا',i:'home'},{r:'media',l:'الإعلامي',i:'megaphone'},{r:'me',l:'حسابي',i:'user'},{r:'addm',l:'إضافة مدير',i:'plus'},{r:'appr',l:'طلبات',i:'check'},{r:'send',l:'إشعارات',i:'bell'},{r:'offers',l:'العروض والباقات',i:'wallet'},{r:'ai',l:'المساعد الذكي',i:'sliders'},{r:'perms',l:'صلاحيات الباقات',i:'check'},{r:'push',l:'إشعارات Push',i:'bell'},{r:'loginslides',l:'سلايدر الدخول',i:'megaphone'},{r:'subs',l:'الاشتراكات',i:'crown'},{r:'log',l:'السجل',i:'list'},{r:'errors',l:'الاستقرار والنسخ',i:'gear'}]
 };
@@ -762,6 +780,7 @@ function load(){
   DB.loginslides=DB.loginslides||[];
   DB.media=DB.media||[];DB.uphotos=DB.uphotos||{};DB.upref=DB.upref||{};
   try{mediaSeed();}catch(e){}
+  try{if(hrInit())save();}catch(e){}
   DB.cmsch=DB.cmsch||[{id:'m1',name:'مدارس الريان الأهلية',plan:'متقدمة',pay:'مسدد',on:true},{id:'m2',name:'مدارس البيان الحديثة',plan:'أساسية',pay:'متأخر',on:true},{id:'m3',name:'مدارس النور الأهلية',plan:'متقدمة',pay:'مسدد',on:false},{id:'m4',name:'مدارس الإبداع الخاصة',plan:'أساسية',pay:'مسدد',on:true},{id:'m5',name:'مدارس القمة الحديثة',plan:'أساسية',pay:'متأخر',on:false}];
   DB.cmusers=DB.cmusers||[];
   DB.cmbc=DB.cmbc||[];
@@ -810,7 +829,7 @@ function validSession(){
 }
 
 /* ---------- shared view pieces ---------- */
-var EXP_ROUTES={students:1,student:1,newstudent:1,teachers:1,newteacher:1,editteacher:1,parents:1,editparent:1,classes:1,grades:1,att:1,fees:1,receipt:1,payment:1,report:1,print:1,mreport:1,honor:1,timetable:1,tt:1,certs:1,activity:1,ratings:1,years:1};
+var EXP_ROUTES={students:1,student:1,newstudent:1,teachers:1,newteacher:1,editteacher:1,parents:1,editparent:1,classes:1,grades:1,att:1,fees:1,receipt:1,payment:1,report:1,print:1,mreport:1,honor:1,timetable:1,tt:1,certs:1,activity:1,ratings:1,years:1,hr:1,hremployee:1,hrattendance:1,hrleave:1,hrpayroll:1,hrperformance:1,hrreports:1,hrsettings:1,hrmy:1};
 function page(title,lead,body,back){
   var exp=EXP_ROUTES[RT]?('<div class="exp-bar noprint" role="group" aria-label="تصدير">'
     +'<button type="button" class="btn ghost" data-a="exp_pdf">تصدير PDF</button>'
@@ -1063,7 +1082,7 @@ function render(){
 /* ---------- actions and forms (delegated) ---------- */
 ACT.go=function(el){
   var d=el.dataset;RT=d.r||RT;
-  if(d.th)UI.th=d.th;if(d.id)UI.id=d.id;if(d.kid)UI.kid=d.kid;if(d.cid)UI.cid=d.cid;
+  if(d.th)UI.th=d.th;if(d.id)UI.id=d.id;else if(d.r==='hremployee')UI.id='';if(d.kid)UI.kid=d.kid;if(d.cid)UI.cid=d.cid;
   render();window.scrollTo(0,0);
 };
 ACT.set=function(el){UI[el.dataset.k]=el.dataset.v;render();};
@@ -1798,7 +1817,7 @@ SCR.admin.home=function(){
     +btn('إعدادات المدرسة','data-a="go" data-r="settings"','block')
     +btn('سجل النشاط','data-a="go" data-r="activity"','block')
     +btn('طلبات الحسابات','data-a="go" data-r="requests"','block')
-    +btn('ترقية وصلاحيات','data-a="go" data-r="promote"','block')+'</div></section>';
+    +btn('ترقية وصلاحيات','data-a="go" data-r="promote"','block')+btn('إدارة الموارد البشرية','data-a="go" data-r="hr"','block')+'</div></section>';
   var absNames=abs.slice(0,6).map(function(id){var s=ST(id);return s?h(s.name.split(' ').slice(0,2).join(' ')):'';}).filter(Boolean);
   var upHw=DB.hw.filter(function(x){return x.due>=NOW&&x.due<=addDays(NOW,4);}).slice(0,4);
   var alertRows=[];
@@ -2503,7 +2522,8 @@ SCR.admin.importdata=function(){
   return page('استيراد البيانات','معالج الاستيراد من ملفات المحاسب والأنظمة الأخرى — معاينة وربط أعمدة وفحص قبل الإدخال.',''+impWizardHTML(),'more');
 };
 SCR.admin.more=function(){
-  var l=[['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user'],['classes','الفصول والمواد','grad'],['timetable','الجداول الذكية','cal'],['certs','الشهادات','grad'],['push','إشعارات Push','bell'],['verifycert','التحقق من شهادة','check'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['gapprove','طلبات الاعتماد (تحضير وألعاب)','check'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check'],['payreq','طلبات الدفع','wallet'],['importdata','استيراد البيانات','list'],['slides','شرائح الإعلانات','megaphone'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user']];
+  var hrRows=hrAllowed()?[['hr','الموارد البشرية','users'],['hremployee','الموظفون','users'],['hrattendance','الحضور والانصراف','check'],['hrleave','إجازات الموظفين','cal'],['hrpayroll','رواتب الموظفين','wallet'],['hrperformance','تقييم الأداء','chart'],['hrreports','تقارير الموارد البشرية','list'],['hrsettings','إعدادات الدوام والرواتب','gear']]:[];
+  var l=[['games','الألعاب التعليمية','game'],['notifs','الإشعارات والرسائل','bell'],['parents','أولياء الأمور','users'],['teachers','المعلمون','user']].concat(hrRows).concat([['classes','الفصول والمواد','grad'],['timetable','الجداول الذكية','cal'],['certs','الشهادات','grad'],['push','إشعارات Push','bell'],['verifycert','التحقق من شهادة','check'],['ann','الإعلانات','megaphone'],['years','السنوات الدراسية','book'],['report','تقرير الحضور','chart'],['print','تقرير الفصل للطباعة','list'],['mreport','التقرير الشهري للطالب','list'],['honor','لوحة الشرف للفصل','grad'],['cal','رزنامة المدرسة','cal'],['ratings','تقييمات المعلمين','star'],['lessons','تحضير الدروس','book'],['gapprove','طلبات الاعتماد (تحضير وألعاب)','check'],['msgs','الرسائل','msg'],['settings','إعدادات المدرسة','gear'],['reports','التقارير المرئية','chart'],['activity','سجل النشاط','list'],['promote','ترقية المستخدمين والصلاحيات','crown'],['accounts','حسابات المستخدمين','users'],['requests','طلبات الحسابات','check'],['payreq','طلبات الدفع','wallet'],['importdata','استيراد البيانات','list'],['slides','شرائح الإعلانات','megaphone'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user']]);
   return page('المزيد','',moreList(l)+contactCard());
 };
 
@@ -3363,10 +3383,10 @@ SCR.cm.log=function(){
 /* ===== المساعد الذكي Gemini + مصفوفة صلاحيات الباقات (برو فأعلى فقط للذكاء) ===== */
 /* AI-TEST-START */
 var PLAN_PERM_DEFAULT={
- trial:{students:1,attendance:1,grades:1,fees:1,wallets:0,games:0,identity:0,reports:0,slides:1,wa:1,import:0,export:1,backup:0,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0},
- basic:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:0,reports:0,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0},
- advanced:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1},
- full:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1}
+ trial:{students:1,attendance:1,grades:1,fees:1,wallets:0,games:0,identity:0,reports:0,slides:1,wa:1,import:0,export:1,backup:0,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0,hr:0,acct:0},
+ basic:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:0,reports:0,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:0,unlim:0,timetable:1,certs:1,push:0,hr:0,acct:0},
+ advanced:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:0},
+ full:{students:1,attendance:1,grades:1,fees:1,wallets:1,games:1,identity:1,reports:1,slides:1,wa:1,import:1,export:1,backup:1,accounts:1,ai:1,unlim:1,timetable:1,certs:1,push:1,hr:1,acct:0}
 };
 var PERM_DEFS=[
  {k:'students',t:'إدارة الطلاب والفصول'},{k:'attendance',t:'الحضور والغياب'},{k:'grades',t:'الدرجات والنتائج'},
@@ -3376,7 +3396,7 @@ var PERM_DEFS=[
  {k:'import',t:'استيراد Excel / CSV'},{k:'export',t:'تصدير PDF / Excel'},{k:'backup',t:'النسخ الاحتياطي الكامل'},
  {k:'accounts',t:'إنشاء الحسابات والترقية'},{k:'ai',t:'مساعد الذكاء الاصطناعي (برو فأعلى فقط)'},
  {k:'unlim',t:'بلا حدود للطلاب والمستخدمين'},{k:'timetable',t:'الجدول الذكي (توليد وتعديل)'},
- {k:'certs',t:'الشهادات بتحقق QR'},{k:'push',t:'إشعارات Push الفورية (برو + الشراء الكامل افتراضيًا)'}
+ {k:'certs',t:'الشهادات بتحقق QR'},{k:'push',t:'إشعارات Push الفورية (برو + الشراء الكامل افتراضيًا)'},{k:'hr',t:'نظام الموارد البشرية (برو + الشراء الكامل افتراضيًا)'},{k:'acct',t:'النظام المحاسبي (تهيئة صلاحيات — المرحلة الثانية)'}
 ];
 var PLAN_CODES=[['trial','التجريبية'],['basic','التوفير (الأساسية)'],['advanced','برو (المتقدمة)'],['full','الشراء الكامل']];
 function planPerm(){
@@ -3386,6 +3406,7 @@ function planPerm(){
   var d=PLAN_PERM_DEFAULT[pc[0]];
   PERM_DEFS.forEach(function(x){ if(DB.planPerm[pc[0]][x.k]===undefined && d[x.k]!==undefined) DB.planPerm[pc[0]][x.k]=d[x.k]; });
  });
+ if(DB._hrProGateV!==1){DB.planPerm.trial.hr=0;DB.planPerm.basic.hr=0;DB._hrProGateV=1;}
  return DB.planPerm;
 }
 function normPlan(code){var m={'متقدمة':'advanced','المتقدمة':'advanced','برو':'advanced','أساسية':'basic','الأساسية':'basic','التوفير':'basic','تجريبية':'trial','التجريبية':'trial','الشراء الكامل':'full','full':'full','advanced':'advanced','basic':'basic','trial':'trial'};return m[code]||code||'basic';}
@@ -3406,7 +3427,7 @@ function aiUpgradeHTML(feat){
  var wa='https://wa.me/967773201030?text='+encodeURIComponent('مرحبًا، أريد ترقية اشتراك مدرستنا في Smart School إلى باقة برو لتفعيل هذه الميزة.');
  return '<p class="lead">هذه الميزة خاصة بباقة برو (30,000 ر.ي/شهر) وباقة الشراء الكامل. خطتك الحالية: '+planLabel(planCode())+'. رقِّ خطتك لفتحها فورًا.</p>'
   +'<div class="btn-row"><a class="btn block" href="'+wa+'" target="_blank" rel="noopener">ترقية إلى باقة برو عبر واتساب Creative Media</a></div>'
-  +'<p class="small">المساعد الذكي يعمل عبر Gemini ويُدار مركزيًا من لوحة مزود الخدمة — باقة التوفير لا تشمله أبدًا.</p>';
+  +(feat==='hr'?'<p class="small">نظام الموارد البشرية مدمج في Smart School: ملفات الموظفين، الحضور والانصراف، الإجازات، الرواتب، الأداء، والامتثال — يُفتح فور الترقية.</p>':'<p class="small">المساعد الذكي يعمل عبر Gemini ويُدار مركزيًا من لوحة مزود الخدمة — باقة التوفير لا تشمله أبدًا.</p>');
 }
 function aiCtx(kind){
  var late=0,paidN=0,absToday=0;
@@ -3889,7 +3910,8 @@ function lpItem(p,who){
     pill(LP_ST[p.st][0],LP_ST[p.st][1])+'<button class="link" data-a="go" data-r="lesson" data-id="'+p.id+'">فتح</button>');
 }
 SCR.teacher.more=function(){
-  return page('المزيد','',moreList([['tt','جدولي الأسبوعي','cal'],['certs','شهادات طلابي','grad'],['push','إشعارات Push','bell'],['lessons','تحضير الدروس','book'],['games','الألعاب التعليمية','game'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user'],['notes','ملاحظات الطلاب للتقرير','list'],['cal','التقويم المدرسي','cal'],['msgs','الرسائل','msg']].concat(nfCanTeacher()?[['nsend','إرسال إشعار لفصلي','bell']]:[])));
+  var hrRows=hrAllowed()?[['hrmy','ملفي وحضوري وراتبي','users']]:[];
+  return page('المزيد','',moreList([['tt','جدولي الأسبوعي','cal'],['certs','شهادات طلابي','grad'],['push','إشعارات Push','bell']].concat(hrRows).concat([['lessons','تحضير الدروس','book'],['games','الألعاب التعليمية','game'],['media','المركز الإعلامي','megaphone'],['me','حسابي وإعداداتي','user'],['notes','ملاحظات الطلاب للتقرير','list'],['cal','التقويم المدرسي','cal'],['msgs','الرسائل','msg']].concat(nfCanTeacher()?[['nsend','إرسال إشعار لفصلي','bell']]:[]))));
 };
 SCR.teacher.lessons=function(){
   var mine=DB.lp.filter(function(p){return p.tid===ME.uid;}).sort(function(a,b){return a.d<b.d?1:-1;});
@@ -5952,6 +5974,179 @@ ACT.pref=function(el){DB.upref=DB.upref||{};var p=DB.upref[ME.uid]=DB.upref[ME.u
 ACT.ttday=function(el){UI.stday=(+el.dataset.v||0);render();};
 ACT.ttday_off=function(el){UI.stdayOff=((+UI.stdayOff||0)+(+el.dataset.v||0));render();};
 
+
+/* ===== Human Resources (HRM) — Smart School =====
+   Integrated module: employee files, onboarding, attendance/check-out,
+   leave approval, payroll, performance, compliance and HR reports.
+   Sensitive payroll/pay data is exposed only through hr.payroll and
+   through the employee's own private self screen. */
+UI.hr={date:NOW,month:NOW.slice(0,7),q:'',dept:'all',status:'all'};
+var HR_STATUS=[['active','نشط'],['on_leave','في إجازة'],['suspended','موقوف'],['leaving','إنهاء خدمة'],['inactive','غير نشط']];
+var HR_DEPT=['الإدارة','الهيئة التدريسية','السكرتارية والإدارة','الحسابات والمالية','شؤون الطلاب','الإشراف الاجتماعي','التقنية والأنظمة','الأمن والخدمات','النقل والسلامة'];
+var HR_LEAVE_TYPES=[['annual','إجازة سنوية'],['sick','مرضية'],['official','رسمية'],['unpaid','دون راتب'],['maternity','أمومة'],['pilgrimage','عمرة']];
+var HR_ATT_METHODS=[['app','تطبيق'],['qr','رمز QR'],['biometric','بصمة مستقبلي'],['manual','إدخال إداري']];
+function hrInit(){
+  var changed=false;
+  if(!DB||!DB.te)return false;
+  if(!DB.hr||typeof DB.hr!=='object'){DB.hr={employees:[],attendance:{},leaves:[],payroll:{},performance:[],onboarding:[],settings:{},seeded:false};changed=true;}
+  var H=DB.hr;
+  if(!Array.isArray(H.employees)){H.employees=[];changed=true;}
+  if(!H.attendance||typeof H.attendance!=='object'){H.attendance={};changed=true;}
+  if(!Array.isArray(H.leaves)){H.leaves=[];changed=true;}
+  if(!H.payroll||typeof H.payroll!=='object'){H.payroll={};changed=true;}
+  if(!Array.isArray(H.performance)){H.performance=[];changed=true;}
+  if(!Array.isArray(H.onboarding)){H.onboarding=[];changed=true;}
+  var st=H.settings||{};
+  var sd={start:'08:00',end:'14:00',lateAfter:15,workDays:'السبت - الخميس',payDays:26,lateRate:50};
+  Object.keys(sd).forEach(function(k){if(st[k]===undefined){st[k]=sd[k];changed=true;}});
+  H.settings=st;
+  (DB.te||[]).forEach(function(t){
+    var ex=null;
+    for(var i=0;i<H.employees.length;i++)if(H.employees[i].tid===t.id){ex=H.employees[i];break;}
+    if(!ex){
+      ex={id:'he-'+String(t.id).replace(/[^A-Za-z0-9_-]/g,'_'),tid:t.id,name:t.name||'',job:'معلم',dept:'الهيئة التدريسية',phone:t.phone||'',email:'',hire:'2026-01-01',contractEnd:'',status:'active',grade:'درجة 1',notes:'',base:170000+((+t.k||0)*10000),allow:30000,loan:0,ded:0,cat:'',seed:true};
+      H.employees.push(ex);changed=true;
+    }else{
+      if(ex.name!==t.name){ex.name=t.name;changed=true;}
+      if(t.phone&&ex.phone!==t.phone){ex.phone=t.phone;changed=true;}
+      if(!ex.job){ex.job='معلم';changed=true;}
+      if(!ex.dept){ex.dept='الهيئة التدريسية';changed=true;}
+    }
+  });
+  for(var j=0;j<H.employees.length;j++){
+    var e=H.employees[j];
+    ['name','job','dept','phone','email','hire','contractEnd','status','grade','notes','cat'].forEach(function(k){if(e[k]===undefined){e[k]='';changed=true;}});
+    ['base','allow','loan','ded'].forEach(function(k){if(e[k]===undefined||e[k]===''){e[k]=0;changed=true;}});
+  }
+  if(!H.seeded){
+    H.seeded=true;changed=true;
+    var e0=H.employees[0],e1=H.employees[1];
+    if(e0&&e1){
+      H.leaves.push({id:'hl1',eid:e0.id,type:'annual',start:'2026-12-07',end:'2026-12-09',days:3,reason:'سفر عائلي',status:'approved',by:'المدير',d:'2026-12-05',sub:'2026-12-04'});
+      H.leaves.push({id:'hl2',eid:e1.id,type:'sick',start:'2026-12-09',end:'2026-12-09',days:1,reason:'إنفلونزا موسمية',status:'pending',by:'',d:'',sub:'2026-12-09'});
+      if(!H.attendance[NOW])H.attendance[NOW]={};
+      H.attendance[NOW][e0.id]={ci:'08:02',co:'14:05',method:'qr',status:'present',note:'',by:'المدير',manual:false};
+      H.attendance[NOW][e1.id]={ci:'08:21',co:'',method:'app',status:'late',note:'',by:'',manual:false};
+      if(!H.payroll['2026-12'])H.payroll['2026-12']={};
+      if(!H.payroll['2026-12'][e0.id])H.payroll['2026-12'][e0.id]={base:e0.base,allow:e0.allow,bonus:10000,loan:0,ded:5000,status:'approved',by:'المدير',d:NOW};
+      if(!H.payroll['2026-12'][e1.id])H.payroll['2026-12'][e1.id]={base:e1.base,allow:e1.allow,bonus:0,loan:0,ded:0,status:'draft',by:'',d:''};
+      H.performance.push({id:'hp1',eid:e0.id,period:'الفصل الأول 2026-2027',goals:'رفع تحصيل طلاب الصف ومتابعة الواجبات',strengths:'التواصل مع أولياء الأمور وشرح واضح',areas:'متابعة مستمرة للواجبات',plan:'متابعة أسبوعية وملاحظات قصيرة',score:88,reviewer:'مدير المدرسة',d:NOW});
+      H.onboarding.push({id:'ho1',eid:e0.id,title:'توقيع العقد وإكمال الوثائق',due:addDays(NOW,7),status:'open',note:'التأكد من الهوية والشهادات',d:NOW});
+    }
+  }
+  return changed;
+}
+function hr(){return (DB&&DB.hr)||{employees:[],attendance:{},leaves:[],payroll:{},performance:[],onboarding:[],settings:{start:'08:00',end:'14:00',lateAfter:15,payDays:26,lateRate:50}};}
+function hrSettings(){return hr().settings||{start:'08:00',end:'14:00',lateAfter:15,payDays:26,lateRate:50};}
+function hrEmployees(){return hr().employees||[];}
+function hrEmp(id){return by(hrEmployees(),id);}
+function hrMyEmp(){if(!ME||ME.role!=='teacher')return null;return hrEmployees().filter(function(e){return e.tid===ME.uid;})[0]||null;}
+function hrEmpName(id){var e=hrEmp(id);return e?e.name:'';}
+function hrStep(id){function x(k){return {'annual':'إجازة سنوية','sick':'مرضية','official':'رسمية','unpaid':'دون راتب','maternity':'أمومة','pilgrimage':'عمرة'}[k]||k;}return x(id);}
+function hrStatusName(v){var out=v;HR_STATUS.forEach(function(x){if(x[0]===v)out=x[1];});return out;}
+function hrDeptName(v){return v||'—';}
+function hrLeaveName(v){var out=v;HR_LEAVE_TYPES.forEach(function(x){if(x[0]===v)out=x[1];});return out;}
+function hrMethodName(v){var out=v||'تطبيق';HR_ATT_METHODS.forEach(function(x){if(x[0]===v)out=x[1];});return out;}
+function hrCan(p){return !!ME&&(ME.role==='admin'||can(p));}
+function hrManage(){return hrCan('hr.manage');}
+function hrAttCan(){return hrCan('hr.attendance');}
+function hrLeaveCan(){return hrCan('hr.leaves');}
+function hrPayCan(){return hrCan('hr.payroll');}
+function hrPerfCan(){return hrCan('hr.performance');}
+function hrViewCan(){return hrCan('hr.view');}
+function hrAllowed(){return hasPerm('hr');}
+function hrDate(){return UI.hr&&UI.hr.date||NOW;}
+function hrMonth(){return UI.hr&&UI.hr.month||NOW.slice(0,7);}
+function hrAttRec(eid,date){var H=hr();date=date||hrDate();H.attendance[date]=H.attendance[date]||{};H.attendance[date][eid]=H.attendance[date][eid]||{ci:'',co:'',method:'app',status:'',note:'',by:'',manual:false};return H.attendance[date][eid];}
+function hrAttOn(eid,date){var a=hr().attendance[date||hrDate()];return a&&a[eid]?a[eid]:null;}
+function minutesOf(t){if(!t||!/^\d{1,2}:\d{2}/.test(t))return null;var p=t.split(':');return (+p[0])*60+(+p[1]);}
+function hrLateMin(eid,date){var a=hrAttOn(eid,date),s=hrSettings(),m=a?minutesOf(a.ci):null,start=minutesOf(s.start);if(m===null||start===null)return 0;var late=m-(start+(+s.lateAfter||0));return late>0?late:0;}
+function hrAttStatusText(eid,date){var a=hrAttOn(eid,date),e=hrEmp(eid);if(!e||e.status!=='active')return e?hrStatusName(e.status):'';if(!a||!a.ci)return 'غير مسجل';if(a.co)return 'حاضر — انصرف';if(hrLateMin(eid,date)>0)return 'متأخر';return 'حاضر';}
+function hrAttStats(eid){var H=hr(),p=0,l=0,a=0,late=0,total=0;Object.keys(H.attendance||{}).forEach(function(d){var r=H.attendance[d][eid];if(!r)return;total++;if(r.ci){p++;if(hrLateMin(eid,d)>0){l++;late+=hrLateMin(eid,d);}}else a++;});return {total:total,p:p,l:l,a:a,late:late,rate:total?p/total*100:0};}
+function hrActiveEmployees(){return hrEmployees().filter(function(e){return e.status==='active'||e.status==='on_leave';});}
+function hrPayRec(eid,month){var H=hr();month=month||hrMonth();if(!H.payroll[month])H.payroll[month]={};return H.payroll[month][eid]||null;}
+function hrLeavesFor(eid,status){return (hr().leaves||[]).filter(function(x){return x.eid===eid&&(!status||x.status===status);}).sort(function(a,b){return a.start<b.start?1:-1;});}
+function hrDaysInMonth(l,month){if(!l||!l.start||!l.end)return 0;var n=0,d=l.start;for(var i=0;i<370&&d<=l.end;i++){if(d.slice(0,7)===month)n++;d=addDays(d,1);}return n;}
+function hrUnpaidDaysInMonth(eid,month){var n=0;(hr().leaves||[]).forEach(function(l){if(l.eid===eid&&l.status==='approved'&&l.type==='unpaid')n+=hrDaysInMonth(l,month);});return n;}
+function hrLateSumMonth(eid,month){return Object.keys(hr().attendance||{}).filter(function(d){return d.slice(0,7)===month;}).reduce(function(s,d){return s+hrLateMin(eid,d);},0);}
+function hrPayCalc(eid,month){var e=hrEmp(eid),r=hrPayRec(eid,month)||{};var base=r.base!==undefined?+r.base||0:(e?e.base||0:0),allow=r.allow!==undefined?+r.allow||0:(e?e.allow||0:0),bonus=r.bonus!==undefined?+r.bonus||0:0,loan=r.loan!==undefined?+r.loan||0:(e?e.loan||0:0),ded=r.ded!==undefined?+r.ded||0:(e?e.ded||0:0);var s=hrSettings(),days=Math.max(1,+s.payDays||26),daily=(base+allow)/days,unpaidDays=hrUnpaidDaysInMonth(eid,month),unpaid=Math.round(daily*unpaidDays),late=hrLateSumMonth(eid,month),latePen=Math.round(late*(+s.lateRate||0)),earned=base+allow+bonus,net=Math.max(0,earned-loan-ded-unpaid-latePen);return {rec:r,base:base,allow:allow,bonus:bonus,loan:loan,ded:ded,unpaidDays:unpaidDays,unpaid:unpaid,late:late,latePen:latePen,earned:earned,net:net,status:r.status||'draft',by:r.by||'',d:r.d||''};}
+function hrPayMonthTotal(month){return hrActiveEmployees().reduce(function(s,e){return s+hrPayCalc(e.id,month).net;},0);}
+function hrDeptList(){var seen=[],out=[];hrEmployees().forEach(function(e){var d=e.dept||'غير محدد';if(seen.indexOf(d)<0){seen.push(d);out.push(d);}});return out;}
+function hrFilterEmployees(){var q=(UI.hr&&UI.hr.q||'').toLowerCase(),dept=UI.hr&&UI.hr.dept||'all',st=UI.hr&&UI.hr.status||'all';return hrEmployees().filter(function(e){if(dept!=='all'&&(e.dept||'غير محدد')!==dept)return false;if(st!=='all'&&e.status!==st)return false;if(!q)return true;return (e.name+' '+e.job+' '+e.dept+' '+(e.phone||'')).toLowerCase().indexOf(q)>-1;});}
+function hrOpsOps(t,body){DB.ops=DB.ops||[];DB.ops.push({t:t,body:body,d:NOW});}
+function hrAlerts(){var out=[];var pend=hr().leaves.filter(function(l){return l.status==='pending';}).length;if(pend)out.push({t:'طلبات إجازات معلقة',sub:pend+' طلبات بانتظار القرار',r:'hrleave',cls:'warn'});var now=addDays(NOW,90);hrEmployees().forEach(function(e){if(e.contractEnd&&e.contractEnd>=NOW&&e.contractEnd<=now)out.push({t:'انتهاء عقد قريب',sub:e.name+' — '+dStr(e.contractEnd),r:'hremployee',id:e.id,cls:'warn'});});var noAcct=hrEmployees().filter(function(e){return !e.tid&&e.status==='active';});if(noAcct.length)out.push({t:'موظفون بدون حساب تطبيق',sub:noAcct.slice(0,3).map(function(e){return e.name;}).join('، ')+(noAcct.length>3?' و'+(noAcct.length-3)+' آخرين':''),r:'hremployee',id:noAcct[0].id,cls:''});var draft=hrActiveEmployees().filter(function(e){return hrPayCalc(e.id).status==='draft';}).length;if(draft)out.push({t:'رواتب غير معتمدة',sub:draft+' سجلات مسودة لهذا الشهر',r:'hrpayroll',cls:'warn'});var due=hr().onboarding.filter(function(o){return o.status==='open'&&o.due&&o.due<=addDays(NOW,7);});due.forEach(function(o){out.push({t:'مهمة تأهيل مستحقة',sub:hrEmpName(o.eid)+' — '+o.title+' ('+dStr(o.due)+')',r:'hremployee',id:o.eid,cls:'warn'});});hrEmployees().slice(0,3).forEach(function(e){if(hrLateMin(e.id,NOW)>0)out.push({t:'تأخير اليوم',sub:e.name+' — '+hrLateMin(e.id,NOW)+' دقيقة',r:'hrattendance',cls:'bad'});});return out.slice(0,10);}
+function hrGate(){if(!ME)return page('الموارد البشرية','',empty('سجل الدخول أولاً.'));if(!hrAllowed())return page('نظام الموارد البشرية','نظام بيانات الموظفين والحضور والإجازات والرواتب والأداء داخل Smart School.',aiUpgradeHTML('hr'),'more');if(!(hrViewCan()||hrManage()||hrAttCan()||hrLeaveCan()||hrPayCan()||hrPerfCan()||hrCan('hr.self')))return page('صلاحية غير كافية','هذه الوحدة تحتاج صلاحية موارد بشرية من الإدارة.',empty('اطلب من المدير تفعيل صلاحية HR المناسبة لحسابك.'),'home');return null;}
+function hrNav(){var cur=RT;var bs=[['hr','لوحة الموارد','home'],['hremployee','الموظفون','users'],['hrattendance','الحضور والانصراف','check'],['hrleave','الإجازات','cal'],['hrpayroll','الرواتب','wallet'],['hrperformance','الأداء','chart'],['hrreports','تقارير HR','list'],['hrsettings','إعدادات الدوام','gear']];return '<div class="hr-tabs" role="tablist" aria-label="أقسام الموارد البشرية">'+bs.map(function(x){return '<button type="button" class="chip'+(cur===x[0]?' on':'')+'" data-a="go" data-r="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
+function hrTiles(){var emps=hrActiveEmployees(),al=hrEmployees(),date=hrDate(),today=hr().attendance[date]||{},present=Object.keys(today).filter(function(id){return today[id]&&today[id].ci;}).length,pend=hr().leaves.filter(function(l){return l.status==='pending';}).length,net=hrPayMonthTotal(hrMonth()),expiring=al.filter(function(e){return e.contractEnd&&e.contractEnd>=NOW&&e.contractEnd<=addDays(NOW,90);}).length;return tiles([['الموظفون النشطون',emps.length,al.length+' ملفًا إجمالًا',''],['حاضرون اليوم',present,emps.length?'من '+emps.length+' نشطًا':'','ok'],['إجازات معلقة',pend,'بانتظار الاعتماد',pend?'warn':''],['صافي رواتب الشهر',money(net),'الشهر '+htmlMonth(hrMonth()),''],['عقود تنتهي خلال 90 يومًا',expiring,'تحتاج متابعة',expiring?'warn':'']]);}
+function htmlMonth(m){if(!m)return '';var p=m.split('-');return MO[+p[1]-1]+' '+p[0];}
+function hrQuick(){return '<section class="sec"><h2>إجراءات سريعة</h2><div class="hr-grid">'
++btn('إضافة موظف','data-a="go" data-r="hremployee" data-id="new"')
++btn('تسجيل حضور اليوم','data-a="go" data-r="hrattendance"')
++btn('مراجعة الإجازات','data-a="go" data-r="hrleave"')
++btn('شاشة الرواتب','data-a="go" data-r="hrpayroll"')
++btn('تقييم الأداء','data-a="go" data-r="hrperformance"')
++btn('تقارير HR','data-a="go" data-r="hrreports"')+'</div></section>';}
+function hrDashboard(){var g=hrGate();if(g)return g;var alerts=hrAlerts();var secAlerts=sec('تنبيهات المتابعة',alerts.length?items(alerts.map(function(a){return item(h(a.t),h(a.sub),pill(a.cls||'',a.cls)+btn('فتح','data-a="go" data-r="'+a.r+'"'+(a.id?' data-id="'+a.id+'"':''),'ghost')); })) :empty('لا تنبيهات حالياً.'));var recent=items((DB.ops||[]).filter(function(o){return /موظف|موارد|حضور|انصراف|إجاز|راتب|أداء|تدريب|تهيئ/.test(o.t||'');}).slice(-6).reverse().map(function(o){return item(h(o.t),h(o.body)+' · '+dStr(o.d));}));var deps=hrDeptList().map(function(d){var n=hrEmployees().filter(function(e){return (e.dept||'غير محدد')===d&&e.status==='active';}).length;return item(h(d),n+' موظف نشط',bar(n?Math.max(10,n*20):0));});return page('الموارد البشرية','ملفات الموظفين، الحضور والانصراف، الإجازات، الرواتب، الأداء، والامتثال — كلها في نظام واحد.',hrNav()+hrTiles()+hrQuick()+secAlerts+sec('التوزيع حسب القسم',items(deps))+sec('آخر عمليات الموارد البشرية',recent||empty('لا عمليات HR بعد.')),'more');}
+function hrEmpRow(e){var date=hrDate(),pay=hrPayCalc(e.id),st=hrAttStatusText(e.id,date);return item(h(e.name)+' — '+h(e.job||'موظف'),h(hrDeptName(e.dept))+' · '+h(hrStatusName(e.status))+' · حضور اليوم: '+h(st)+' · صافي الراتب: '+money(pay.net),'<button class="link" data-a="go" data-r="hremployee" data-id="'+e.id+'">فتح</button>');}
+function hrEmployeesScreen(){var g=hrGate();if(g)return g;var list=hrFilterEmployees(),depts=[['all','كل الأقسام']].concat(hrDeptList().map(function(d){return [d,d];})),sts=[['all','كل الحالات']].concat(HR_STATUS);var filter='<form class="card" data-f="hrq" style="margin-bottom:.8rem"><div class="hr-form-grid">'+fld('بحث','<input class="in" name="q" value="'+h(UI.hr.q||'')+'" placeholder="الاسم أو الوظيفة أو القسم">')+fld('القسم',sel('dept',depts,UI.hr.dept||'all'))+fld('الحالة',sel('status',sts,UI.hr.status||'all'))+fld('',''+btn('بحث','type="submit"','block ghost'))+'</div></form>';var body=(hrManage()?btn('إضافة موظف جديد','data-a="go" data-r="hremployee" data-id="new"','block'):'')+items(list.map(hrEmpRow));return page('الموظفون والملفات','ملف كل موظف: الوظيفة، القسم، العقد، الحالة، الراتب، الحضور، الإجازات والأداء. الرواتب محمية بصلاحية HR منفصلة.',hrNav()+filter+card('',list.length?body:empty('لا يوجد موظفون مطابقون.')),'hr');}
+function hrDetailKV(e){return tbl(['البند','القيمة'],[['الوظيفة',h(e.job||'—')],['القسم',h(hrDeptName(e.dept))],['الهاتف',e.phone?('<span dir="ltr">'+h(e.phone)+'</span>'):'—'],['البريد',e.email?('<span dir="ltr">'+h(e.email)+'</span>'):'—'],['الحساب المرتبط',e.tid&&(TE(e.tid)?h(TE(e.tid).name):h(e.tid))||'بدون حساب تطبيق'],['تاريخ التعيين',e.hire?dStr(e.hire):'—'],['نهاية العقد',e.contractEnd?dStr(e.contractEnd):'—'],['الحالة',h(hrStatusName(e.status))],['الدرجة/المستوى',h(e.grade||'—')],['الأساسي',money(e.base||0)],['البدلات',money(e.allow||0)],['سلف/خصومات',money((e.loan||0)+(e.ded||0))],['ملاحظات',h(e.notes||'—')]]);}
+function hrEmployeeScreen(){var g=hrGate();if(g)return g;if(UI.id==='new'){return hrEmployeeForm(null);}if(!hrEmp(UI.id)){return hrEmployeesScreen();}var e=hrEmp(UI.id),att=hr().attendance,dates=Object.keys(hr().attendance||{}).filter(function(d){return hrAttOn(e.id,d);}).sort().reverse().slice(0,8),leaves=hrLeavesFor(e.id),pay=hrPayCalc(e.id),perfs=(hr().performance||[]).filter(function(p){return p.eid===e.id;}),onb=(hr().onboarding||[]).filter(function(o){return o.eid===e.id;});var timeline=sec('الحضور الأخير',dates.length?items(dates.map(function(d){var a=hrAttOn(e.id,d);return item(dStr(d),h(hrMethodName(a.method))+(a.note?' — '+h(a.note):''),pill(hrLateMin(e.id,d)>0?'متأخر '+hrLateMin(e.id,d)+' د.':'منظم',hrLateMin(e.id,d)>0?'warn':'ok')); })):empty('لا توجد سجلات حضور بعد.'));var leave=sec('الإجازات',leaves.length?items(leaves.map(function(l){return item(h(hrLeaveName(l.type)),dStr(l.start)+' — '+dStr(l.end)+' ('+l.days+' أيام)',pill(l.status,l.status==='approved'?'ok':l.status==='pending'?'warn':'bad')); })):empty('لا توجد إجازات مسجلة.'));var perf=sec('أحدث تقييمات الأداء',perfs.length?items(perfs.map(function(p){return item(htmlMonth(p.period||'')||h(p.period||''),h(p.goals||'')+(p.plan?' — خطة: '+h(p.plan):''),pill(p.score+'٪',p.score>=80?'ok':p.score>=60?'warn':'bad')); })):empty('لا توجد تقييمات بعد.'));var onbSec=sec('التأهيل والمستندات',items(onb.map(function(o){return item(h(o.title),dStr(o.due)+' · '+h(o.note||''),pill(o.status==='done'?'مكتملة':'مفتوحة',o.status==='done'?'ok':'warn')+'<button class="link" data-a="hr_onb_toggle" data-id="'+o.id+'">'+(o.status==='done'?'إعادة فتح':'إكمال')+'</button>'); }))+ (hrManage()?'<form class="card" data-f="hronboard"><input type="hidden" name="eid" value="'+e.id+'"><h2>إضافة مهمة تأهيل/مستند</h2><div class="hr-form-grid">'+fld('المهمة','<input class="in" name="title" maxlength="90" required>')+fld('الاستحقاق','<input class="in" name="due" type="date" value="'+addDays(NOW,7)+'">')+fld('ملاحظة','<input class="in" name="note" maxlength="120">')+fld('',''+btn('إضافة المهمة','type="submit"','block ghost'))+'</div></form>':''));var paySec=hrPayCan()?sec('سلم الراتب الحالي ('+htmlMonth(hrMonth())+')',tbl(['البند','المبلغ'],[['الأساسي',money(pay.base)],['البدلات',money(pay.allow)],['المكافآت',money(pay.bonus)],['السلف',money(pay.loan)],['خصومات',money(pay.ded)],['خصم إجازات دون راتب ('+pay.unpaidDays+' يوم)',money(pay.unpaid)],['صافي الراتب',money(pay.net)],['حالة الاعتماد',h(pay.status)]])):'<p class="hr-small">الرواتب مخفية — تتطلب صلاحية «إعداد واعتماد الرواتب».</p>';var actions=hrManage()?('<div class="btn-row"><button type="button" class="btn ghost" data-a="hr_emp_status" data-id="'+e.id+'">تغيير الحالة</button><button type="button" class="btn ghost" data-a="hr_emp_deactivate" data-id="'+e.id+'">إيقاف/تفعيل</button></div>'):'';return page('ملف موظف',h(e.name)+' — '+h(e.job||'موظف')+' · '+h(hrDeptName(e.dept)),hrNav()+card('الملف الأساسي',hrDetailKV(e)+actions)+timeline+leave+perf+paySec+onbSec+hrEmployeeForm(e),'hremployee');}
+function hrEmployeeForm(e){if(e&&!hrManage())return '';var isNew=!e;var v=e||{name:'',tid:'',job:'معلم',dept:'الهيئة التدريسية',phone:'',email:'',hire:NOW,contractEnd:'',status:'active',grade:'درجة 1',notes:'',base:180000,allow:30000,loan:0,ded:0};
+ var tidOpts=[['','بدون حساب تطبيق']].concat((DB.te||[]).map(function(t){return [t.id,h(t.name)+' ('+h(SUBJ[t.k]||'')+')'];}));
+ var form='<form class="card" data-f="hremployee"><input type="hidden" name="eid" value="'+(e?e.id:'')+'"><h2>'+(isNew?'موظف جديد':'تعديل بيانات الموظف')+'</h2>'
+ +'<div class="hr-form-grid">'
+ +fld('الاسم الكامل','<input class="in" name="name" maxlength="70" required value="'+h(v.name)+'">')
+ +fld('حساب الموظف المرتبط','<select class="in" name="tid">'+tidOpts.map(function(o){return '<option value="'+h(o[0])+'"'+(String(o[0])===String(v.tid||'')?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>')
+ +fld('الوظيفة','<input class="in" name="job" maxlength="80" value="'+h(v.job)+'">')
+ +fld('القسم','<input class="in" name="dept" list="hrdeptlist" value="'+h(v.dept||'')+'"><datalist id="hrdeptlist">'+HR_DEPT.map(function(d){return '<option value="'+h(d)+'"></option>';}).join('')+'</datalist>')
+ +fld('الجوال','<input class="in" name="phone" inputmode="tel" dir="ltr" value="'+h(v.phone||'')+'">')
+ +fld('البريد','<input class="in" name="email" dir="ltr" value="'+h(v.email||'')+'">')
+ +fld('تاريخ التعيين','<input class="in" name="hire" type="date" value="'+(v.hire||'')+'">')
+ +fld('نهاية العقد','<input class="in" name="contractEnd" type="date" value="'+(v.contractEnd||'')+'">')
+ +fld('الحالة',sel('status',HR_STATUS,v.status||'active'))
+ +fld('الدرجة / المستوى','<input class="in" name="grade" maxlength="30" value="'+h(v.grade||'')+'">')
+ +fld('الراتب الأساسي','<input class="in" name="base" type="number" min="0" value="'+(+v.base||0)+'">')
+ +fld('البدلات','<input class="in" name="allow" type="number" min="0" value="'+(+v.allow||0)+'">')
+ +fld('سلف حالية','<input class="in" name="loan" type="number" min="0" value="'+(+v.loan||0)+'">')
+ +fld('خصومات ثابتة','<input class="in" name="ded" type="number" min="0" value="'+(+v.ded||0)+'">')
+ +'</div>'
+ +fld('ملاحظات الملف/العقد','<textarea class="in" name="notes" maxlength="400">'+h(v.notes||'')+'</textarea>')
+ +btn(isNew?'إضافة الموظف':'حفظ التعديلات','type="submit"','block')
+ +'<p class="hint hr-small">لا تضع كلمات مرور أو بيانات تحقيق حساسة هنا. ربط الحساب بمعلم موجود يزامن الاسم والهاتف معه، ولا يمنح أي صلاحية إضافية.</p></form>';
+ return form;}
+FORM.hremployee=function(f){if(!hrManage()){toast('ليست لديك صلاحية إدارة الموظفين.');return;}var eid=f.eid.value,name=f.name.value.trim(),tid=f.tid.value||'';if(!name){toast('أدخل اسم الموظف.');return;}if(tid){var dup=hrEmployees().filter(function(e){return e.tid===tid&&e.id!==eid;});if(dup.length){toast('هذا الحساب مرتبط بملف موظف آخر.');return;}}var data={name:name,tid:tid,job:f.job.value.trim()||'موظف',dept:f.dept.value.trim()||'غير محدد',phone: normPhone(f.phone.value)||f.phone.value.trim(),email:f.email.value.trim(),hire:f.hire.value,contractEnd:f.contractEnd.value,status:f.status.value,grade:f.grade.value.trim(),base:+f.base.value||0,allow:+f.allow.value||0,loan:+f.loan.value||0,ded:+f.ded.value||0,notes:f.notes.value.trim()};var rec=null,i,wasNew=!eid;if(eid){rec=hrEmp(eid);for(var k in data)rec[k]=data[k];}else{rec={id:'he'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};for(var k in data)rec[k]=data[k];hr().employees.push(rec);}if(tid){var t=TE(tid);if(t){t.name=name;if(data.phone)t.phone=data.phone;}}hrOpsOps(wasNew?'إضافة موظف':'تعديل موظف',name+' — '+data.job+' · '+data.dept);save();RT='hremployee';UI.id=rec.id;toast('تم حفظ ملف الموظف.');render();};
+function isNewForm(e){return !e;}
+function hrLeaveScreen(){var g=hrGate();if(g)return g;var leaves=hr().leaves.slice().reverse(),pend=leaves.filter(function(l){return l.status==='pending';});var pendList=sec('طلبات بانتظار القرار',pend.length?items(pend.map(function(l){return item(hrEmpName(l.eid)+' — '+h(hrLeaveName(l.type)),dStr(l.start)+' — '+dStr(l.end)+' · '+l.days+' أيام · '+h(l.reason||''),pill('معلقة','warn')+(hrLeaveCan()?btn('موافقة','data-a="hr_leave_ok" data-id="'+l.id+'"','ghost')+btn('رفض','data-a="hr_leave_no" data-id="'+l.id+'"','ghost'):'')); })):empty('لا توجد طلبات معلقة.'));var all=sec('كل الإجازات',tbl(['الموظف','النوع','الفترة','الأيام','السبب','الحالة'],leaves.map(function(l){return [h(hrEmpName(l.eid)),h(hrLeaveName(l.type)),dStr(l.start)+' — '+dStr(l.end),l.days,h(l.reason||''),pill(l.status,l.status==='approved'?'ok':l.status==='pending'?'warn':'bad')];})));var myEmp=ME&&ME.role==='teacher'?hrMyEmp():null,deselected=ME&&ME.role==='admin'&&hrManage();var form='';if(myEmp){form='<form class="card" data-f="hrleave"><input type="hidden" name="eid" value="'+myEmp.id+'"><h2>طلب إجازة</h2><div class="hr-form-grid">'+fld('النوع',sel('type',HR_LEAVE_TYPES,'annual'))+fld('من','<input class="in" name="start" type="date" min="'+NOW+'" value="'+NOW+'">')+fld('إلى','<input class="in" name="end" type="date" min="'+NOW+'" value="'+addDays(NOW,1)+'">')+fld('السبب','<input class="in" name="reason" maxlength="160" required>')+fld('',''+btn('إرسال الطلب','type="submit"','block'))+'</div></form>';}else if(deselected){var opts=hrActiveEmployees().map(function(e){return [e.id,e.name+' — '+e.job];});form='<form class="card" data-f="hrleave"><h2>تسجيل إجازة لموظف</h2><div class="hr-form-grid">'+fld('الموظف',sel('eid',opts,''))+fld('النوع',sel('type',HR_LEAVE_TYPES,'annual'))+fld('من','<input class="in" name="start" type="date" min="'+NOW+'" value="'+NOW+'">')+fld('إلى','<input class="in" name="end" type="date" min="'+NOW+'" value="'+addDays(NOW,1)+'">')+fld('السبب','<input class="in" name="reason" maxlength="160" required>')+fld('',''+btn('إضافة طلب','type="submit"','block ghost'))+'</div></form>';}return page('إجازات الموظفين','طلبات الإجازة واعتمادها وحساب تأثيرها على الرواتب عند الحاجة.',hrNav()+form+pendList+all,'hr');}
+FORM.hrleave=function(f){var eid=f.eid.value;if(!eid){toast('اختر الموظف.');return;}var start=f.start.value,end=f.end.value;if(!start||!end||end<start){toast('حدد فترة إجازة صحيحة.');return;}var days=0,d=start;for(var i=0;i<370;i++){days++;if(d===end)break;d=addDays(d,1);}hr().leaves.push({id:'hl'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),eid:eid,type:f.type.value,start:start,end:end,days:days,reason:f.reason.value.trim(),status:'pending',by:'',d:'',sub:NOW});hrOpsOps('طلب إجازة',hrEmpName(eid)+' — '+hrLeaveName(f.type)+' · '+days+' يوم');save();toast('أُرسل طلب الإجازة للاعتماد.');render();};
+ACT.hr_leave_ok=function(el){if(!hrLeaveCan()){toast('ليست لديك صلاحية اعتماد الإجازات.');return;}var l=hr().leaves.filter(function(x){return x.id===el.dataset.id;})[0];if(!l)return;l.status='approved';l.by=myName()||'الإدارة';l.d=NOW;var e=hrEmp(l.eid);if(e&&e.status==='active')e.status='on_leave';hrOpsOps('اعتماد إجازة',hrEmpName(l.eid)+' — '+hrLeaveName(l.type));save();toast('تم اعتماد الإجازة.');render();};
+ACT.hr_leave_no=function(el){if(!hrLeaveCan()){toast('ليست لديك صلاحية اعتماد الإجازات.');return;}var l=hr().leaves.filter(function(x){return x.id===el.dataset.id;})[0];if(!l)return;l.status='rejected';l.by=myName()||'الإدارة';l.d=NOW;hrOpsOps('رفض إجازة',hrEmpName(l.eid)+' — '+hrLeaveName(l.type));save();toast('تم رفض طلب الإجازة.');render();};
+function hrAttScreen(){var g=hrGate();if(g)return g;var date=hrDate(),rows=hrEmployees();var header='<form class="card" data-f="hrdate" style="margin-bottom:.8rem"><div class="hr-form-grid">'+fld('تاريخ الحضور','<input class="in" name="date" type="date" value="'+date+'">')+fld('',''+btn('عرض اليوم','type="submit"','block ghost'))+'</div><p class="hint hr-small">أزرار الحضور والانصراف تسجل الوقت الحالي مع الطريقة. الإدخال اليدوي ممكن ما دامت حالة الموظف نشطة.</p></form>';var cards=rows.map(function(e){var a=hrAttOn(e.id,date),late=hrLateMin(e.id,date);return '<form class="card hr-card" data-f="hrattendance"><input type="hidden" name="eid" value="'+e.id+'"><input type="hidden" name="date" value="'+date+'"><h2>'+h(e.name)+'</h2><p class="hr-small">'+h(e.job||'موظف')+' · '+h(hrDeptName(e.dept))+' · الحالة: '+h(hrStatusName(e.status))+'</p><div class="hr-form-grid">'+fld('حضور','<input class="in" name="ci" type="time" value="'+(a?a.ci||'':'')+'">')+fld('انصراف','<input class="in" name="co" type="time" value="'+(a?a.co||'':'')+'">')+fld('الطريقة',sel('method',HR_ATT_METHODS,a?a.method||'app':'app'))+'</div><p class="hr-small">تأخير '+late+' دقيقة · الحالة: '+h(hrAttStatusText(e.id,date))+'</p><div class="hr-actions"><button type="button" class="btn" data-a="hr_att_in" data-id="'+e.id+'">حضور الآن</button><button type="button" class="btn ghost" data-a="hr_att_out" data-id="'+e.id+'">انصراف الآن</button><button type="submit" class="btn ghost">حفظ يدوي</button></div></form>';});return page('حضور وانصراف الموظفين','تحدد الإعدادات بداية الدوام ومهلة التأخير. يسجل النظام الوقت والطريقة والحالة لكل موظف.',hrNav()+header+cards.join(''),'hr');}
+function hrClock(){try{return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}catch(e){return hrSettings().start;}}
+function hrAttSaveForm(f,mode){var eid=f.eid.value,e=hrEmp(eid);if(!e||e.status!=='active'){toast('لا يمكن تسجيل موظف غير نشط.');return;}var date=f.date.value||hrDate(),r=hrAttRec(eid,date),ci=f.ci.value,co=f.co.value,method=f.method.value;if(mode==='in'){r.ci=hrClock();r.method='app';r.manual=false;}if(mode==='out'){r.co=hrClock();r.method='app';r.manual=false;}if(mode==='manual'){r.ci=ci;r.co=co;r.method=method;r.manual=true;r.by=myName()||'الإدارة';}if(!r.ci&&!r.co){toast('أدخل وقتًا واحدًا على الأقل.');return;}r.status=hrLateMin(eid,date)>0?'late':'present';hrOpsOps(mode==='in'?'تسجيل حضور':mode==='out'?'تسجيل انصراف':'تعديل حضور',e.name+' · '+dStr(date));save();toast(mode==='out'?'تم تسجيل الانصراف.':'تم حفظ الحضور.');render();}
+FORM.hrattendance=function(f){if(!hrAttCan()&&ME.role!=='teacher'){toast('ليست لديك صلاحية الحضور.');return;}hrAttSaveForm(f,'manual');};
+ACT.hr_att_in=function(el){var f=el.closest('form');hrAttSaveForm(f,'in');};
+ACT.hr_att_out=function(el){var f=el.closest('form');hrAttSaveForm(f,'out');};
+FORM.hrdate=function(f){UI.hr.date=f.date.value||NOW;render();};
+function hrPayrollScreen(){var g=hrGate();if(g)return g;if(!hrPayCan())return page('الرواتب','لإعداد واعتماد الرواتب مطلوب صلاحية «إعداد واعتماد الرواتب».',empty('اطلب من المدير منحك هذه الصلاحية الحساسة.'),'hr');var month=hrMonth(),emps=hrActiveEmployees();var head='<form class="card" data-f="hrmonth" style="margin-bottom:.8rem"><div class="hr-form-grid">'+fld('شهر الراتب','<input class="in" name="month" type="month" value="'+month+'">')+fld('',''+btn('عرض الشهر','type="submit"','block ghost'))+'</div></form>';var rows=emps.map(function(e){var r=hrPayRec(e.id,month)||{},c=hrPayCalc(e.id,month);function inp(n,v){return '<input class="in" name="'+n+'_'+e.id+'" type="number" min="0" value="'+Math.round(v||0)+'">';}return ['<b>'+h(e.name)+'</b><br><small class="hr-small">'+h(hrDeptName(e.dept))+(e.grade?' · '+h(e.grade):'')+'</small>',inp('base',c.base),inp('allow',c.allow),inp('bonus',c.bonus),inp('loan',c.loan),inp('ded',c.ded),money(c.unpaid)+'<br><small class="hr-small">'+c.unpaidDays+' يوم دون راتب</small>',money(c.latePen)+'<br><small class="hr-small">'+c.late+' دقيقة تأخير</small>','<b class="hr-net">'+money(c.net)+'</b><br>'+pill(c.status,c.status==='paid'?'ok':c.status==='approved'?'ok':'warn'),(c.status==='draft'?'<button type="button" class="btn ghost" data-a="hr_pay_ok" data-id="'+e.id+'">اعتماد</button>':c.status==='approved'?'<button type="button" class="btn ghost" data-a="hr_pay_paid" data-id="'+e.id+'">تعليم كمدفوع</button>':'')];});return page('رواتب الموظفين','مسيرات الرواتب الشهرية: أساسي، بدلات، مكافآت، سلف، خصومات، تأثير الإجازات دون راتب والتأخير.',hrNav()+head+('<form class="card" data-f="hrpayroll"><h2>مسير '+htmlMonth(month)+' — الصافي الحالي '+money(hrPayMonthTotal(month))+'</h2>'+tbl(['الموظف','الأساسي','البدلات','المكافأة','السلف','خصومات','إجازة دون راتب','تأخير','الصافي/الحالة','إجراء'],rows)+btn('حفظ الرواتب','type="submit"','block')+'</form>'),'hr');}
+FORM.hrmonth=function(f){UI.hr.month=f.month.value||hrMonth();render();};
+FORM.hrpayroll=function(f){if(!hrPayCan()){toast('ليست لديك صلاحية الرواتب.');return;}var month=hrMonth(),H=hr();H.payroll[month]=H.payroll[month]||{};hrEmployees().forEach(function(e){if(e.status!=='active'&&e.status!=='on_leave')return;var old=H.payroll[month][e.id]||{};H.payroll[month][e.id]={base:+f['base_'+e.id].value||0,allow:+f['allow_'+e.id].value||0,bonus:+f['bonus_'+e.id].value||0,loan:+f['loan_'+e.id].value||0,ded:+f['ded_'+e.id].value||0,status:old.status||'draft',by:old.by||'',d:old.d||''};});hrOpsOps('تحديث مسير رواتب','حُفظت مسيرات '+htmlMonth(month));save();toast('حُفظت الرواتب.');render();};
+ACT.hr_pay_ok=function(el){if(!hrPayCan()){toast('ليست لديك صلاحية الرواتب.');return;}var form=el.closest('form'),eid=el.dataset.id,month=hrMonth();if(form&&form.dataset.f==='hrpayroll')FORM.hrpayroll(form);var r=hrPayRec(eid,month)||{};r.status='approved';r.by=myName()||'الإدارة';r.d=NOW;hr().payroll[month][eid]=r;hrOpsOps('اعتماد راتب',hrEmpName(eid)+' — '+htmlMonth(month));save();toast('تم اعتماد الراتب.');render();};
+ACT.hr_pay_paid=function(el){if(!hrPayCan()){toast('ليست لديك صلاحية الرواتب.');return;}var form=el.closest('form'),eid=el.dataset.id,month=hrMonth();if(form&&form.dataset.f==='hrpayroll')FORM.hrpayroll(form);var r=hrPayRec(eid,month);if(!r)return;r.status='paid';r.by=myName()||'الإدارة';r.d=NOW;hrOpsOps('تعليم راتب مدفوع',hrEmpName(eid)+' — '+htmlMonth(month));save();toast('تم تعليم الراتب كمدفوع.');render();};
+function hrPerfScreen(){var g=hrGate();if(g)return g;var perfs=(hr().performance||[]).slice().reverse(),rows=perfs.map(function(p){var e=hrEmp(p.eid);return item(h(p.period||'تقييم')+' — '+h(e?e.name:''),h(p.goals||'')+(p.strengths?' · نقاط قوة: '+h(p.strengths):'')+(p.areas?' · يحتاج تطوير: '+h(p.areas):'')+(p.plan?' · خطة: '+h(p.plan):''),pill((p.score||0)+'٪',(p.score||0)>=80?'ok':(p.score||0)>=60?'warn':'bad'));});var form='';if(hrPerfCan()){var opts=hrActiveEmployees().map(function(e){return [e.id,e.name+' — '+e.job];});form='<form class="card" data-f="hrperformance"><h2>تقييم أداء جديد</h2><div class="hr-form-grid">'+fld('الموظف',sel('eid',opts,''))+fld('الفترة','<input class="in" name="period" maxlength="50" value="الفصل الأول 2026-2027">')+fld('الأهداف','<input class="in" name="goals" maxlength="200">')+fld('نقاط القوة','<input class="in" name="strengths" maxlength="200">')+fld('مجالات التطوير','<input class="in" name="areas" maxlength="200">')+fld('خطة التطوير','<input class="in" name="plan" maxlength="200">')+fld('التقييم /100','<input class="in" name="score" type="number" min="0" max="100" value="85">')+fld('المقيم','<input class="in" name="reviewer" maxlength="60" value="'+h(myName()||'الإدارة')+'">')+fld('',''+btn('حفظ التقييم','type="submit"','block'))+'</div></form>';}return page('تقييم وتطوير الأداء','أهداف قابلة للقياس، تقييم دوري، وخطة تطوير مرتبطة بملف الموظف.',hrNav()+form+sec('التقييمات',rows.length?items(rows):empty('لا تقييمات بعد.')),'hr');}
+FORM.hrperformance=function(f){if(!hrPerfCan()){toast('ليست لديك صلاحية الأداء.');return;}var score=Math.max(0,Math.min(100,+f.score.value||0));hr().performance.push({id:'hp'+Date.now().toString(36),eid:f.eid.value,period:f.period.value.trim(),goals:f.goals.value.trim(),strengths:f.strengths.value.trim(),areas:f.areas.value.trim(),plan:f.plan.value.trim(),score:score,reviewer:f.reviewer.value.trim(),d:NOW});hrOpsOps('تقييم أداء',hrEmpName(f.eid.value)+' — '+score+'٪');save();toast('حُفظ التقييم.');render();};
+function hrSettingsScreen(){var g=hrGate();if(g)return g;var s=hrSettings();return page('إعدادات الدوام والرواتب','تحدد بداية الدوام ومهلة التأخير وعدد أيام الراتب ودقائق التأخير المؤثرة في المسير.',hrNav()+'<form class="card" data-f="hrsettings"><div class="hr-form-grid">'+fld('بداية الدوام','<input class="in" name="start" type="time" value="'+h(s.start||'08:00')+'">')+fld('نهاية الدوام','<input class="in" name="end" type="time" value="'+h(s.end||'14:00')+'">')+fld('مهلة التأخير (دقائق)','<input class="in" name="lateAfter" type="number" min="0" value="'+(+s.lateAfter||0)+'">')+fld('أيام العمل','<input class="in" name="workDays" maxlength="40" value="'+h(s.workDays||'')+'">')+fld('أيام احتساب الراتب','<input class="in" name="payDays" type="number" min="1" value="'+(+s.payDays||26)+'">')+fld('خصم كل دقيقة تأخير','<input class="in" name="lateRate" type="number" min="0" value="'+(+s.lateRate||0)+'">')+'</div>'+btn('حفظ الإعدادات','type="submit"','block')+'</form>','hr');}
+FORM.hrsettings=function(f){if(!hrManage()){toast('ليست لديك صلاحية إدارة HR.');return;}hr().settings={start:f.start.value||'08:00',end:f.end.value||'14:00',lateAfter:+f.lateAfter.value||0,workDays:f.workDays.value.trim(),payDays:+f.payDays.value||26,lateRate:+f.lateRate.value||0};hrOpsOps('إعدادات HR','حُددت ساعات الدوام وحساب الرواتب');save();toast('حُفظت إعدادات HR.');render();};
+function hrReportsScreen(){var g=hrGate();if(g)return g;var emps=hrEmployees(),active=hrActiveEmployees(),month=hrMonth(),payTotal=hrPayMonthTotal(month),attRows=emps.map(function(e){var s=hrAttStats(e.id);return [h(e.name),h(hrDeptName(e.dept)),s.total,pct(s.rate),s.l+' / '+s.a,money(hrPayCalc(e.id,month).net)];});var depMap={};emps.forEach(function(e){var d=e.dept||'غير محدد';depMap[d]=depMap[d]||{all:0,act:0};depMap[d].all++;if(e.status==='active')depMap[d].act++;});var depRows=Object.keys(depMap).map(function(d){return [h(d),depMap[d].act,depMap[d].all,pct(depMap[d].all?depMap[d].act/depMap[d].all*100:0)];});var perfRows=hrDeptList().map(function(d){var es=emps.filter(function(e){return (e.dept||'غير محدد')===d;}),vals=(hr().performance||[]).filter(function(p){return es.some(function(e){return e.id===p.eid;});}).map(function(p){return +p.score||0;});return [h(d),vals.length?vals.length:0,vals.length?Math.round(vals.reduce(function(a,b){return a+b;},0)/vals.length)+'٪':'—'];});var leaves=hr().leaves.filter(function(l){return l.status==='approved';});var exp=emps.filter(function(e){return e.contractEnd&&e.contractEnd>=NOW&&e.contractEnd<=addDays(NOW,90);});var alerts=hrAlerts();return page('تقارير الموارد البشرية','لقطة قابلة للتصدير: هيكل القوى العاملة، الحضور، الإجازات، الرواتب، الأداء والامتثال.',hrNav()+tiles([['القوة النشطة',active.length,'من '+emps.length+' موظفًا',''],['الأقسام',hrDeptList().length,'أقسام مسجلة',''],['صافي رواتب الشهر',money(payTotal),htmlMonth(month),''],['إجازات معتمدة',leaves.length,'سجلات إجازات',''],['عقود خلال 90 يومًا',exp.length,'تحتاج استعدادًا',exp.length?'warn':'ok']])+sec('التوزيع حسب القسم',tbl(['القسم','نشط','الكل','نسبة النشاط'],depRows))+sec('حضور الموظفين',tbl(['الموظف','القسم','أيام مسجلة','نسبة الحضور','متأخر/غائب','صافي الراتب'],attRows))+sec('متوسط الأداء حسب القسم',tbl(['القسم','تقييمات','المتوسط'],perfRows))+sec('تنبيهات الامتثال',alerts.length?items(alerts.map(function(a){return item(h(a.t),h(a.sub));})):empty('لا تنبيهات حالياً.'))+sec('سوابق العقود القريبة',exp.length?tbl(['الموظف','الوظيفة','نهاية العقد'],exp.map(function(e){return [h(e.name),h(e.job||''),dStr(e.contractEnd)];})):empty('لا عقود تنتهي خلال 90 يومًا.')),'hr');}
+FORM.hrq=function(f){UI.hr.q=f.q.value||'';UI.hr.dept=f.dept.value||'all';UI.hr.status=f.status.value||'all';render();};
+FORM.hronboard=function(f){if(!hrManage()){toast('ليست لديك صلاحية إدارة HR.');return;}hr().onboarding.push({id:'ho'+Date.now().toString(36),eid:f.eid.value,title:f.title.value.trim(),due:f.due.value||NOW,status:'open',note:f.note.value.trim(),d:NOW});hrOpsOps('مهمة تأهيل',hrEmpName(f.eid.value)+' — '+f.title.value.trim());save();toast('أُضيفت المهمة.');render();};
+ACT.hr_onb_toggle=function(el){if(!hrManage())return;var o=(hr().onboarding||[]).filter(function(x){return x.id===el.dataset.id;})[0];if(!o)return;o.status=o.status==='done'?'open':'done';save();render();};
+ACT.hr_emp_status=function(el){if(!hrManage())return;var e=hrEmp(el.dataset.id);if(!e)return;var order=['active','on_leave','suspended','leaving','inactive'],i=order.indexOf(e.status);e.status=order[(i+1)%order.length];hrOpsOps('تغيير حالة موظف',e.name+' — '+hrStatusName(e.status));save();toast('الحالة الآن: '+hrStatusName(e.status));render();};
+ACT.hr_emp_deactivate=function(el){if(!hrManage())return;var e=hrEmp(el.dataset.id);if(!e)return;e.status=e.status==='inactive'?'active':'inactive';hrOpsOps('إيقاف/تفعيل موظف',e.name+' — '+hrStatusName(e.status));save();toast('تم تغيير حالة الموظف.');render();};
+function hrSelfScreen(){var g=hrGate();if(g)return g;var e=hrMyEmp();if(!e)return page('ملفي وحضوري وراتبي','',empty('لم يجد نظام HR ملف موظف مرتبطًا بحسابك بعد. اطلب من مدير المدرسة ربط حسابك بملفك.')+btn('الرئيسية','data-a="go" data-r="home"'));var date=NOW,a=hrAttOn(e.id,date),pay=hrPayCalc(e.id),perfs=(hr().performance||[]).filter(function(p){return p.eid===e.id;});var attForm='<form class="card" data-f="hrselfattendance"><input type="hidden" name="date" value="'+date+'"><input type="hidden" name="eid" value="'+e.id+'"><h2>حضوري وانصرافي اليوم</h2><p class="hr-small">حضور: '+(a&&a.ci?h(a.ci):'لم يُسجل')+' · انصراف: '+(a&&a.co?h(a.co):'لم يُسجل')+' · تأخير: '+hrLateMin(e.id,date)+' دقيقة</p><div class="hr-actions"><button type="button" class="btn" data-a="hr_att_in" data-id="'+e.id+'">حضور الآن</button><button type="button" class="btn ghost" data-a="hr_att_out" data-id="'+e.id+'">انصراف الآن</button></div><p class="hint">بعد الحضور تجد زرًا للانصراف في اليوم نفسه. إن وُجد خطأ، اطلب تعديل إداري موثق.</p></form>';var leaveForm='<form class="card" data-f="hrleave"><input type="hidden" name="eid" value="'+e.id+'"><h2>طلب إجازة</h2><div class="hr-form-grid">'+fld('النوع',sel('type',HR_LEAVE_TYPES,'annual'))+fld('من','<input class="in" name="start" type="date" min="'+NOW+'" value="'+NOW+'">')+fld('إلى','<input class="in" name="end" type="date" min="'+NOW+'" value="'+addDays(NOW,1)+'">')+fld('السبب','<input class="in" name="reason" maxlength="160" required>')+fld('',''+btn('إرسال الطلب','type="submit"','block'))+'</div></form>';var leaves=sec('إجازاتي',items(hrLeavesFor(e.id).map(function(l){return item(h(hrLeaveName(l.type)),dStr(l.start)+' — '+dStr(l.end)+' · '+l.days+' أيام',pill(l.status,l.status==='approved'?'ok':l.status==='pending'?'warn':'bad')); })));var paySec=sec('راتبي ('+htmlMonth(hrMonth())+')',tbl(['البند','المبلغ'],[['الأساسي',money(pay.base)],['البدلات',money(pay.allow)],['المكافآت',money(pay.bonus)],['السلف',money(pay.loan)],['خصومات',money(pay.ded)],['إجازة دون راتب',money(pay.unpaid)],['خصم التأخير',money(pay.latePen)],['صافي الراتب',money(pay.net)],['حالة المسير',h(pay.status)]]));var perfSec=sec('تقييمي وتطوري',perfs.length?items(perfs.map(function(p){return item(h(p.period||'تقييم'),h(p.goals||'')+(p.plan?' — خطة: '+h(p.plan):''),pill((p.score||0)+'٪',(p.score||0)>=80?'ok':(p.score||0)>=60?'warn':'bad')); })):empty('لا تقييمات بعد.'));return page('ملفي وحضوري وراتبي',h(e.name)+' — '+h(e.job||'موظف')+' · '+h(hrDeptName(e.dept)),card('بيانات الملف',hrDetailKV(e))+attForm+leaveForm+leaves+paySec+perfSec);}
+FORM.hrselfattendance=function(f){var eid=f.eid.value,me=hrMyEmp();if(!me||eid!==me.id){toast('هذه ليست ملفك.');return;}hrAttSaveForm(f,'manual');};
+SCR.admin.hr=hrDashboard;SCR.admin.hremployee=hrEmployeeScreen;SCR.admin.hremployee_new=hrEmployeeScreen;SCR.admin.hrattendance=hrAttScreen;SCR.admin.hrleave=hrLeaveScreen;SCR.admin.hrpayroll=hrPayrollScreen;SCR.admin.hrperformance=hrPerfScreen;SCR.admin.hrreports=hrReportsScreen;SCR.admin.hrsettings=hrSettingsScreen;SCR.teacher.hrmy=hrSelfScreen;
+
+
 /* --- route permission guard: hide nothing the role may not use --- */
 var CM_ONLY={addm:1,appr:1,send:1,offers:1,perms:1,subs:1,log:1,errors:1,loginslides:1,ai:1,push:1};
 var ADMIN_ONLY={settings:1,promote:1,accounts:1,requests:1,payreq:1,importdata:1,activity:1,slides:1,years:1,ann:1,notifs:1};
@@ -5963,6 +6158,8 @@ function routeBlocked(){
   if(r==='gapprove'||r==='approve')return !(ME.role==='admin'||can('lessons.approve'));
   if(r==='timetable')return !(ME.role==='admin'||ME.role==='cm'||can('timetable.manage'));
   if(r==='ccerts'||r==='certs')return (ME.role==='admin'||ME.role==='cm'||ME.role==='teacher'||ME.role==='parent'||ME.role==='student')?false:true;
+  if(r==='hrmy')return !(ME.role==='admin'||ME.role==='teacher');
+  if(/^hr/.test(r))return !(ME.role==='admin'||can('hr.view')||can('hr.manage')||can('hr.attendance')||can('hr.leaves')||can('hr.payroll')||can('hr.performance'));
   if(ADMIN_ONLY[r])return !(ME.role==='admin'||can('settings.manage')||can('users.manage')||can('announcements.manage')||can('slides.manage'));
   if(r==='nsend')return !(ME.role==='admin'||(typeof nfCanTeacher==='function'&&nfCanTeacher()));
   return false;
@@ -6172,6 +6369,7 @@ var QA_GROUPS=[['school','إدارة المدرسة'],['teach','للمعلم'],[
 var QUICK_ADD_ACTIONS=[
   {id:'add-student',t:'إضافة طالب',i:'user',g:'school',r:'newstudent',p:'students.manage'},
   {id:'add-teacher',t:'إضافة معلم',i:'user',g:'school',r:'newteacher',p:'teachers.manage'},
+  {id:'add-employee',t:'إضافة موظف',i:'users',g:'school',r:'hremployee',idv:'new',p:'hr.manage',plan:'hr'},
   {id:'add-class',t:'إضافة فصل',i:'building',g:'school',r:'classes',p:'classes.manage',focus:'[data-f="cls"]'},
   {id:'add-subject',t:'إضافة مادة',i:'book',g:'school',r:'settings',p:'settings.manage',focus:'[data-f="cfgsubj"]'},
   {id:'add-news',t:'نشر خبر',i:'megaphone',g:'school',r:'media',mk:'news',roles:['admin','cm'],extra:function(){return canNews();}},
@@ -6188,6 +6386,7 @@ var QUICK_ADD_ACTIONS=[
   {id:'t-activity',t:'نشاط صفّي بالصور',i:'star',g:'teach',r:'media',mk:'activity',roles:['teacher'],extra:function(){return canAct();}},
   {id:'t-game',t:'إنشاء لعبة',i:'game',g:'teach',r:'gedit',idv:'new',plan:'games',roles:['teacher']},
   {id:'t-hw',t:'واجب / اختبار',i:'list',g:'teach',r:'hw',p:'hw.manage',roles:['teacher'],focus:'[data-f="hwnew"]'},
+  {id:'t-leave',t:'طلب إجازة',i:'cal',g:'teach',r:'hrmy',roles:['teacher'],plan:'hr',extra:function(){return !!hrMyEmp();},focus:'[data-f="hrleave"]'},
   {id:'t-grades',t:'رصد درجة',i:'chart',g:'teach',r:'grades',p:'grades.manage',roles:['teacher'],focus:'[data-f="grades"]'},
   {id:'t-att',t:'تسجيل حضور',i:'check',g:'teach',r:'att',p:'attendance.manage',roles:['teacher']},
   {id:'t-nsend',t:'إشعار لفصله',i:'bell',g:'teach',r:'nsend',roles:['teacher'],extra:function(){return nfCanTeacher();}},
@@ -6847,7 +7046,7 @@ boot();
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='1.4.3';
+var APP_V='1.5.0';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
