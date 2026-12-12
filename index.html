@@ -10254,7 +10254,7 @@ function q(s){ return String(s||'').trim(); }
 window.ssSearch=function(term){
   term=q(term); if(term.length<2||!window.DB)return [];
   var out=[]; var t=term.toLowerCase();
-  function add(kind,name,sub,route,id){ if((name||'').toLowerCase().indexOf(t)>-1||(sub||'').toLowerCase().indexOf(t)>-1) out.push({kind:kind,name:name,sub:sub,route:route,id:id||''}); }
+  function add(kind,name,sub,route,id){ name=String(name||''); sub=String(sub||''); if(name.toLowerCase().indexOf(t)>-1||sub.toLowerCase().indexOf(t)>-1) out.push({kind:kind,name:name,sub:sub,route:route,id:id||''}); }
   (DB.st||[]).forEach(function(s){add('طالب',s.name,('رقم '+s.id+' · '+(CLS(s.cl)?CLS(s.cl).name:'')), 'students','')});
   (DB.te||[]).forEach(function(x){add('معلم',x.name,x.k||'', 'teachers','')});
   (DB.cl||[]).forEach(function(x){add('فصل',x.name,(x.subj||'').toString(), 'classes','')});
