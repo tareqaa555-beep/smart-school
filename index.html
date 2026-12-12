@@ -9615,6 +9615,8 @@ ACT.qa_go=function(el){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&UI.qaOpen)qaClose();});
 
 boot();
+/* Preview-only: expose DB/CLS so the deferred global-search block (ssSearch) can work as intended. */
+try{Object.defineProperty(window,'DB',{configurable:true,get:function(){return DB;}});window.CLS=CLS;}catch(e){}
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(reg){if(reg.sync)reg.sync.register('smart-school-sync').catch(function(){});}).catch(function(){});});}</script>
