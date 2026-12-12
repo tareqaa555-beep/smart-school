@@ -535,6 +535,34 @@ img.avatar,img.id-logo-prev{max-width:100%;height:auto}
 .quick-tiles .qic{font-size:1.5rem}
 </style>
 
+<style id="hdr-redesign">
+/* ===== Header redesign preview (light sticky glass, compact on scroll) ===== */
+.top.hdr2{display:block;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(12px) saturate(1.25);-webkit-backdrop-filter:blur(12px) saturate(1.25);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 6px 22px -14px rgba(11,61,145,.45);padding:.55rem .95rem .65rem;transition:padding .25s var(--ease)}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.hdr2 .brand{min-width:0}
+.hdr2 .logo-badge.sm{width:44px;height:44px;border-radius:12px;box-shadow:0 0 0 1px var(--line);transition:width .25s var(--ease),height .25s var(--ease)}
+.brand-tx{min-width:0;line-height:1.25}
+.brand-tx b{display:block;font-size:1rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw}
+.brand-tx small{display:block;color:var(--muted);font-size:.78rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw;max-height:1.5em;transition:opacity .2s var(--ease),max-height .25s var(--ease)}
+.hdr2 .hd-act{gap:.45rem}
+.hdr2 .ib{min-width:42px;min-height:42px;border-radius:50%;background:var(--soft);color:var(--brand);border:1px solid var(--line)}
+.hdr2 .avatar-btn{width:42px;height:42px}
+.hdr-search{display:flex;align-items:center;gap:.5rem;max-width:760px;margin:.5rem auto 0;width:100%}
+.hdr2 .gsearch-wrap{flex:1 1 auto;min-width:0;max-width:none}
+.hdr2 .gsearch{min-height:44px;border-radius:999px;border:1px solid transparent;background:var(--soft);color:var(--ink);transition:background .18s var(--ease),border-color .18s var(--ease)}
+.hdr2 .gsearch:focus{background:var(--surface);border-color:var(--brand)}
+.hdr-guide{flex:none;min-height:44px;display:inline-flex;align-items:center;gap:.3rem;padding:.4rem .85rem;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--brand);font-weight:900;font-size:.9rem;cursor:pointer;white-space:nowrap}
+.hdr-guide:active{transform:scale(.96)}
+.hdr-guide span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--brand);color:var(--on-brand);font-size:.78rem;font-weight:900}
+body.hdr-compact .top.hdr2{padding-top:.4rem;padding-bottom:.5rem}
+body.hdr-compact .brand-tx small{opacity:0;max-height:0}
+body.hdr-compact .hdr2 .logo-badge.sm{width:36px;height:36px}
+body.hdr-compact .hdr-search{margin-top:.35rem}
+@media(min-width:900px){.brand-tx b,.brand-tx small{max-width:420px}}
+@media(prefers-reduced-motion:reduce){.top.hdr2,.hdr2 .logo-badge.sm,.brand-tx small,.hdr-guide{transition:none!important}}
+@media print{.top.hdr2{position:static;box-shadow:none;background:#fff}}
+</style>
+
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
@@ -1514,11 +1542,12 @@ function shell(body){
   var nav=NAVS[ME.role];
   var isCmRole=ME.role==='cm';
   var _ph=myPhoto();
-  var top='<header class="top"><div class="brand">'+logoBadge('sm')+'<span class="sr">'+h(isCmRole?'Creative Media':schoolName())+'</span><span id="sync-badge" class="sync-badge" aria-live="polite"></span></div><div class="gsearch-wrap"><input id="gsearch" class="gsearch" type="search" placeholder="🔍 ابحث: طالب، معلم، فصل، لعبة…" aria-label="بحث عالمي" autocomplete="off"><div id="gres" class="gres" hidden role="listbox" aria-label="نتائج البحث"></div></div>'
+  var _roleLab=isCmRole?'لوحة مزود الخدمة':(ROLE[ME.role]||ROLE_LAB[ME.role]||ME.role);
+  var top='<header class="top hdr2"><div class="hdr-row"><div class="brand">'+logoBadge('sm')+'<div class="brand-tx"><b>'+h(isCmRole?'Creative Media':schoolName())+'</b><small>'+h(_roleLab)+'</small></div><span id="sync-badge" class="sync-badge" aria-live="polite"></span></div>'
     +'<div class="hd-act"><button type="button" class="avatar-btn" data-a="myaccount" aria-label="حسابي والإعدادات والتفضيلات" title="حسابي">'+(_ph?('<img src="'+_ph+'" alt="صورة المستخدم">'):('<span aria-hidden="true">'+h((myName()||'؟').charAt(0))+'</span>'))+'</button>'
     +'<button class="ib" data-a="theme" aria-label="تبديل الوضع" title="تبديل الوضع">'+ico(isDark()?'sun':'moon')+'</button>'
-    +'<button class="ib" data-a="guide_open" aria-label="المساعد الإرشادي — وين ألقى؟" title="وين ألقى؟" style="font-weight:800;font-size:1.1rem">؟</button>'
-    +'<button class="ib bell" data-a="go" data-r="notif" aria-label="الإشعارات" title="الإشعارات">'+ico('bell')+(bellCount()?'<span class="bdg">'+bellCount()+'</span>':'')+'</button></div></header>';
+    +'<button class="ib bell" data-a="go" data-r="notif" aria-label="الإشعارات" title="الإشعارات">'+ico('bell')+(bellCount()?'<span class="bdg">'+bellCount()+'</span>':'')+'</button></div></div>'
+    +'<div class="hdr-search"><div class="gsearch-wrap"><input id="gsearch" class="gsearch" type="search" placeholder="🔍 ابحث: طالب، معلم، فصل، لعبة…" aria-label="بحث عالمي" autocomplete="off"><div id="gres" class="gres" hidden role="listbox" aria-label="نتائج البحث"></div></div><button type="button" class="hdr-guide" data-a="guide_open" aria-label="المساعد الإرشادي — وين ألقى؟" title="وين ألقى؟"><span aria-hidden="true">؟</span> وين ألقى؟</button></div></header>';
   var navItems=nav.filter(function(n){return !(n.r==='ai'&&ME.role!=='cm'&&!aiEnabled());}).map(function(n){
     var on=n.r===RT||(n.sub&&n.sub.indexOf(RT)>-1);
     return '<a href="#" data-a="go" data-r="'+n.r+'"'+(on?' class="on" aria-current="page"':'')+'>'+ico(n.i)+'<span>'+n.l+'</span></a>';
@@ -10291,6 +10320,9 @@ window.render=function(){
 window.ssCheckUpdate(); window.ssBackupDue();
 setTimeout(window.ssSyncBadge,800);
 })();
+</script>
+<script id="hdr-compact">
+(function(){var t=false;function f(){var c=window.scrollY>64;if(c!==t){t=c;document.body.classList.toggle('hdr-compact',c);}}window.addEventListener('scroll',f,{passive:true});f();})();
 </script>
 
 </body>
