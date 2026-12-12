@@ -589,6 +589,8 @@ main.wrap.ctx-page{padding-top:.55rem}
 .ctx-page .lead{margin:.1rem 0 .55rem;font-size:.88rem;line-height:1.5;color:var(--muted)}
 .ctx-page .exp-bar{margin:.15rem 0 .55rem}
 .ctx-page .chips{margin:.1rem 0 .55rem}
+.hdr2 .hdr-userbtn{width:44px;height:44px;flex:none;transition:width .25s var(--ease),height .25s var(--ease)}
+body.hdr-compact .hdr2 .hdr-userbtn{width:36px;height:36px}
 @media(max-width:520px){
 .top.hdr2{padding-inline:.65rem}
 .hdr2 .logo-badge.sm{width:40px;height:40px}
@@ -598,6 +600,8 @@ main.wrap.ctx-page{padding-top:.55rem}
 .brand-tx b{max-width:36vw;font-size:.95rem}
 .brand-tx small{max-width:36vw;font-size:.74rem}
 body.hdr-compact .hdr2 .logo-badge.sm{width:34px;height:34px}
+.hdr2 .hdr-userbtn{width:40px;height:40px}
+body.hdr-compact .hdr2 .hdr-userbtn{width:34px;height:34px}
 .hdr-info{padding-inline:.65rem}
 }
 </style>
@@ -1606,8 +1610,8 @@ function shell(body){
   else if(RT==='fees'&&['admin','manager','vice_principal'].indexOf(ME.role)>-1)_ctxAct='<button type="button" class="btn ctx-act" data-a="go" data-r="payment">تسجيل دفعة</button>';
   var top;
   if(_isHome){
-    top='<header class="top hdr2"><div class="hdr-row"><div class="brand">'+logoBadge('sm')+'<div class="brand-tx"><b>'+h(isCmRole?'Creative Media':schoolName())+'</b><small>'+h(_greet)+'</small></div></div>'
-    +'<div class="hd-act"><button type="button" class="avatar-btn" data-a="myaccount" aria-label="حسابي والإعدادات والتفضيلات" title="حسابي">'+(_ph?('<img src="'+_ph+'" alt="صورة المستخدم">'):('<span aria-hidden="true">'+h((myName()||'؟').charAt(0))+'</span>'))+'</button>'
+    top='<header class="top hdr2"><div class="hdr-row"><div class="brand"><button type="button" class="avatar-btn hdr-userbtn" data-a="myaccount" aria-label="حسابي والإعدادات والتفضيلات" title="حسابي">'+(_ph?('<img src="'+_ph+'" alt="صورة المستخدم">'):('<span aria-hidden="true">'+h((myName()||'؟').charAt(0))+'</span>'))+'</button><div class="brand-tx"><b>'+h(isCmRole?'Creative Media':schoolName())+'</b><small>'+h(_greet)+'</small></div></div>'
+    +'<div class="hd-act">'
     +'<button class="ib" data-a="theme" aria-label="تبديل الوضع" title="تبديل الوضع">'+ico(isDark()?'sun':'moon')+'</button>'
     +'<button type="button" class="ib" data-a="search_open" aria-label="بحث شامل" title="بحث شامل">'+ico('search')+'</button>'
     +'<button class="ib bell" data-a="go" data-r="notif" aria-label="الإشعارات" title="الإشعارات">'+ico('bell')+(bellCount()?'<span class="bdg">'+bellCount()+'</span>':'')+'</button></div></div></header>';
@@ -10211,7 +10215,7 @@ try{Object.defineProperty(window,'DB',{configurable:true,get:function(){return D
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='2.3.8';
+var APP_V='2.3.9';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
