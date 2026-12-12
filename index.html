@@ -7897,6 +7897,7 @@ function routeBlocked(){
   if(r==='timetable')return !(ME.role==='admin'||ME.role==='cm'||can('timetable.manage'));
   if(r==='ccerts'||r==='certs')return !(ME.role==='admin'||ME.role==='cm'||ME.role==='teacher'||ME.role==='parent'||ME.role==='student'||ME.role==='secretary');
   if(r==='hrmy')return !(ME.role==='admin'||ME.role==='teacher'||['board','accountant','procurement','secretary','psych','vice_principal','manager','class_supervisor'].indexOf(ME.role)>-1);
+  if(r==='students')return !(['admin','vice_principal','manager','secretary','class_supervisor'].indexOf(ME.role)>-1);
   if(['ac','acchart','acjournal','acinvoice','acexp','acloan','acpayroll','accash','acbal','acsettings'].indexOf(r)>-1){if(['procurement','secretary','psych','teacher','student','parent'].indexOf(ME.role)>-1)return true;return !(ME.role==='admin'||ME.role==='accountant'||ME.role==='vice_principal'||ME.role==='manager'||ME.role==='class_supervisor'||ME.role==='board'||can('acct.view')||can('acct.manage')||can('acct.journal')||can('acct.invoice')||can('acct.expense')||can('acct.loan')||can('acct.payroll')||can('acct.reports'));}
   if(['xexam','xexamsetup','xqbank','xetake','xeenter','xeresults','xekpi'].indexOf(r)>-1)return !(ME.role==='admin'||can('exam.view')||can('exam.manage')||can('exam.enter'));
   if(['edumain','educurr','edudist','eduplan','edulesson','edutrack','eduteach','edulevel'].indexOf(r)>-1)return !(ME.role==='admin'||can('edu.view')||can('edu.manage'));
@@ -9872,7 +9873,7 @@ boot();
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='2.3.6';
+var APP_V='2.3.7';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
