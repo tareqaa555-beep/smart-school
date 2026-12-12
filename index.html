@@ -1412,6 +1412,7 @@ var GUIDE_INDEX=[
  {r:'hrattendance',t:'QR بوابة المدرسة — توليد وطباعة ومسح الموظفين',k:['qr البوابه','بوابة المدرسه','qr بوابة','توليد qr','طباعة qr البوابة','امسح qr موظف','وين QR البوابة'],path:'الموارد البشرية ← حضور وانصراف الموظفين ← QR البوابة (توليد وطباعة) + امسح QR موظف أو الرمز اليدوي',roles:['admin','vice_principal','manager','class_supervisor'],plan:'hr',flash:'[data-a="hr_gate_print"]'},
  {r:'hr',t:'إدارة الموارد البشرية',k:['الموارد البشرية','موارد بشرية'],path:'المزيد ← الموارد البشرية (إدارة) ← لوحة الموارد البشرية',roles:['admin','vice_principal','manager','class_supervisor'],plan:'hr'},
  {r:'newstudent',t:'إضافة طالب',k:['إضافة طالب','اضيف طالب','طالب جديد','اضافة طالب','فين اضيف'],path:'الرئيسية ← إضافة طالب (أو زر + ← إضافة طالب)',roles:['admin','vice_principal','manager','secretary','class_supervisor']},
+  {r:'students',t:'الطلاب',k:['فين الطلاب','وين الطلاب','الطلاب','قائمة الطلاب'],path:'الرئيسية ← الطلاب ← إدارة بيانات الطلاب والفصول',roles:['admin','vice_principal','manager','secretary','class_supervisor']},
  {r:'certs',t:'الشهادات',k:['شهادة','شهادتي','فين شهادتي','شهادات','شهادة تقدير'],path:'الرئيسية ← (المزيد) ← الشهادات',roles:['teacher','student','parent','admin','secretary']},
  {r:'payment',t:'الدفع والرسوم',k:['دفع','زر الدفع','رسوم','قسط','سداد','فاتورة','ادفع','فين ادفع'],path:'الشريط السفلي ← الرسوم ← تسجيل دفع / إثبات دفع',roles:['admin','accountant','parent','secretary']},
  {r:'fees',t:'الرسوم والإيصالات',k:['رسومي','فين رسومي','وين رسومي','رسوم ابني','رسوم الابن','رسوم الطالب','قسط ابني','قسطي','ايصالاتي','إيصالاتي','رسوم'],path:'الشريط ← الرسوم ← رسومي وإيصالاتي',roles:['parent','admin','accountant','student','secretary']},
@@ -9871,7 +9872,7 @@ boot();
 <script id="ux-runtime">
 (function(){
 'use strict';
-var APP_V='2.3.5';
+var APP_V='2.3.6';
 window.APP_V=APP_V;
 /* --- error logger (viewable in provider panel cm/cm) --- */
 window.__ssErrs=[]; try{window.__ssErrs=JSON.parse(localStorage.getItem('ss-errors')||'[]');}catch(e){window.__ssErrs=[];}
