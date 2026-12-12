@@ -561,6 +561,45 @@ body.hdr-compact .hdr-search{margin-top:.35rem}
 @media(min-width:900px){.brand-tx b,.brand-tx small{max-width:420px}}
 @media(prefers-reduced-motion:reduce){.top.hdr2,.hdr2 .logo-badge.sm,.brand-tx small,.hdr-guide{transition:none!important}}
 @media print{.top.hdr2{position:static;box-shadow:none;background:#fff}}
+/* ===== Hybrid header preview: A home / B inner pages / C slim info line ===== */
+.top.hdr2{backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15)}
+.hdr-info{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;padding:.45rem .95rem;font-size:.8rem;font-weight:700;color:var(--muted);background:color-mix(in srgb,var(--surface) 88%,transparent);border-bottom:1px solid var(--line)}
+.hdr-info .sync-badge{background:var(--soft);color:var(--brand);border:1px solid var(--line)}
+.hdr-info .sync-badge.pend{background:#FFF3D6;color:#8A4B00;border-color:transparent}
+.hdr-info .sync-badge.fail{background:#FADBD8;color:#A3322A;border-color:transparent}
+.search-ov{position:fixed;inset:0;z-index:9998;background:color-mix(in srgb,var(--surface) 97%,transparent);overflow:auto;padding:1rem .9rem}
+.search-ov[hidden]{display:none!important}
+.search-box{max-width:680px;margin:0 auto}
+.search-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.8rem}
+.search-hint{color:var(--muted);font-size:.85rem;font-weight:700;margin-top:.6rem}
+.ctx-tx{min-width:0;line-height:1.25;flex:1}
+.ctx-tx b{display:block;font-size:1.02rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx-tx small{display:block;color:var(--muted);font-size:.76rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx-act{flex:none;min-height:44px;border-radius:999px}
+.ctx-back{flex:none;display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.5rem .85rem;border-radius:999px;background:color-mix(in srgb,var(--brand) 14%,var(--surface));color:var(--brand);border:1.5px solid color-mix(in srgb,var(--brand) 55%,transparent);box-shadow:0 2px 8px rgba(11,61,145,.16);font-weight:900;font-size:.95rem;cursor:pointer;line-height:1}
+.ctx-back:hover{background:color-mix(in srgb,var(--brand) 20%,var(--surface))}
+.ctx-back:active{transform:translateY(1px)}
+.ctx-back .bck-arr{font-size:1.2rem;line-height:1;font-weight:900}
+.search-ov{overflow-x:hidden}
+.search-box{width:100%;min-width:0}
+main.wrap.ctx-page{padding-top:.55rem}
+.ctx-page .sec:first-child{margin-top:0}
+.ctx-page .sec>h1{display:none!important}
+.ctx-page .sec>.link{display:none!important}
+.ctx-page .lead{margin:.1rem 0 .55rem;font-size:.88rem;line-height:1.5;color:var(--muted)}
+.ctx-page .exp-bar{margin:.15rem 0 .55rem}
+.ctx-page .chips{margin:.1rem 0 .55rem}
+@media(max-width:520px){
+.top.hdr2{padding-inline:.65rem}
+.hdr2 .logo-badge.sm{width:40px;height:40px}
+.hdr2 .ib{min-width:38px;min-height:38px}
+.hdr2 .avatar-btn{width:38px;height:38px}
+.hdr2 .hd-act{gap:.35rem}
+.brand-tx b{max-width:36vw;font-size:.95rem}
+.brand-tx small{max-width:36vw;font-size:.74rem}
+body.hdr-compact .hdr2 .logo-badge.sm{width:34px;height:34px}
+.hdr-info{padding-inline:.65rem}
+}
 </style>
 
 </head>
@@ -640,6 +679,7 @@ var ICON={
   sun:'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4',
   out:'M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15M10 8l-4 4 4 4M6 12h10',
   plus:'M12 5v14M5 12h14',
+  search:'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.6 15.6L21 21',
   chl:'M15 6l-6 6 6 6',
   grad:'M2.5 9.5L12 5l9.5 4.5L12 14zM6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5',
   bus:'M5 17.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10.5a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 17.5zM5 11.5h14M8.5 21v-2M15.5 21v-2M8.5 15h.01M15.5 15h.01',
@@ -1534,6 +1574,17 @@ function guideOverlayHTML(){
 }
 ACT.guide_open=function(){UI.guide=true;UI.guideQ='';UI.guideRes=null;render();};
 ACT.guide_close=function(){UI.guide=false;render();};
+ACT.search_open=function(){var o=document.getElementById('search-ov');if(o){o.hidden=false;var i=document.getElementById('gsearch');if(i)setTimeout(function(){try{i.focus();}catch(e){}},60);}};
+ACT.search_close=function(){var o=document.getElementById('search-ov');if(o)o.hidden=true;};
+ACT.att_all_ctx=function(){try{var c=(typeof curCls==='function')?curCls():null;if(c&&typeof ACT.att_all==='function'){ACT.att_all({dataset:{cid:c.id}});return;}}catch(e){}toast('اختر فصلًا من صفحة الحضور أولًا','info');};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var o=document.getElementById('search-ov');if(o)o.hidden=true;}});
+function searchOvHTML(){
+  return '<div id="search-ov" class="search-ov" hidden role="dialog" aria-modal="true" aria-label="البحث الشامل"><div class="search-box">'
+  +'<div class="search-top"><button type="button" class="ctx-back" data-a="search_close" aria-label="رجوع"><span class="bck-arr" aria-hidden="true">→</span>رجوع</button><b style="font-size:1.05rem">بحث شامل</b><button type="button" class="hdr-guide" data-a="guide_open" aria-label="المساعد الإرشادي — وين ألقى؟" title="وين ألقى؟"><span aria-hidden="true">؟</span> وين ألقى؟</button></div>'
+  +'<div class="gsearch-wrap"><input id="gsearch" class="gsearch" type="search" placeholder="ابحث: طالب، معلم، فصل، لعبة…" aria-label="بحث عالمي" autocomplete="off"><div id="gres" class="gres" hidden role="listbox" aria-label="نتائج البحث"></div></div>'
+  +'<p class="search-hint">اكتب اسم طالب أو معلم أو فصل، واختر النتيجة للفتح مباشرة.</p>'
+  +'</div></div>';
+}
 ACT.guide_chip=function(el){UI.guideQ=el.dataset.q;UI.guideRes=guideFind(el.dataset.q);render();var inp=document.querySelector('.guide-box input[name=q]');if(inp)inp.focus();};
 FORM.guide=function(f){UI.guideQ=f.q.value;UI.guideRes=guideFind(f.q.value);render();};
 ACT.guide_go=function(el){var r=el.dataset.r,fl=el.dataset.flash;UI.guide=false;RT=r;render();window.scrollTo(0,0);setTimeout(function(){var t=fl?document.querySelector(fl):null;if(!t)t=document.querySelector('main .card,main .btn,main');if(t){t.classList.add('guide-flash');try{t.scrollIntoView({block:'center'});}catch(e){}setTimeout(function(){t.classList.remove('guide-flash');},2600);} },120);};
@@ -1543,18 +1594,35 @@ function shell(body){
   var isCmRole=ME.role==='cm';
   var _ph=myPhoto();
   var _roleLab=isCmRole?'لوحة مزود الخدمة':(ROLE[ME.role]||ROLE_LAB[ME.role]||ME.role);
-  var top='<header class="top hdr2"><div class="hdr-row"><div class="brand">'+logoBadge('sm')+'<div class="brand-tx"><b>'+h(isCmRole?'Creative Media':schoolName())+'</b><small>'+h(_roleLab)+'</small></div><span id="sync-badge" class="sync-badge" aria-live="polite"></span></div>'
+  var _isHome=(RT==='home');
+  var _hr=new Date().getHours();
+  var _greet=isCmRole?'لوحة مزود الخدمة':((_hr<12?'صباح الخير':'مساء الخير')+'، '+(myName()||_roleLab));
+  var _titles={att:'الحضور والغياب',students:'الطلاب',newstudent:'طالب جديد',fees:'الرسوم',payment:'تسجيل دفعة',receipt:'إيصال الدفع',teachers:'المعلمون',newteacher:'معلم جديد',classes:'الفصول',tt:'الجدول المدرسي',notif:'الإشعارات',notifs:'الإشعارات',msgs:'الرسائل',settings:'الإعدادات',reports:'التقارير',games:'الألعاب التعليمية',gplay:'لعبة تعليمية',certs:'الشهادات',me:'حسابي وإعداداتي',grades:'الدرجات',hw:'الواجبات',media:'المركز الإعلامي',hr:'الموارد البشرية',mytasks:'مهامي ومذكرتي',more:'المزيد',approve:'الاعتماد',parents:'أولياء الأمور',timetable:'الجدول المدرسي',xqbank:'بنك الأسئلة',xexam:'الاختبارات والنتائج',xexamsetup:'إعداد الاختبارات',xetake:'الاختبار الإلكتروني',xeenter:'رصد الدرجات',xeresults:'النتائج والمعدلات',xekpi:'تحليل الأداء',ann:'الإعلانات',years:'السنوات الدراسية',report:'تقرير الحضور',print:'تقرير الفصل للطباعة',mreport:'التقرير الشهري للطالب',honor:'لوحة الشرف للفصل',cal:'رزنامة المدرسة',ratings:'تقييمات المعلمين',lessons:'تحضير الدروس',lesson:'درس جديد',gapprove:'طلبات الاعتماد',thread:'المحادثة',newmsg:'رسالة جديدة',nsend:'إرسال إشعار لفصلي',notes:'ملاحظات الطلاب للتقرير',verifycert:'التحقق من شهادة',certview:'عرض الشهادة'};
+  var _ctxTitle=_titles[RT]||schoolName();
+  if(!_titles[RT]&&nav){for(var _ni=0;_ni<nav.length;_ni++){var _n=nav[_ni];if(_n.r==='more')continue;if(_n.r===RT||(_n.sub&&_n.sub.indexOf(RT)>-1)){_ctxTitle=_n.l;break;}}}
+  var _ctxAct='';
+  if(RT==='att'&&ME.role==='teacher')_ctxAct='<button type="button" class="btn ctx-act" data-a="att_all_ctx">تسجيل الكل</button>';
+  else if(RT==='students'&&['admin','manager','vice_principal','secretary','class_supervisor'].indexOf(ME.role)>-1)_ctxAct='<button type="button" class="btn ctx-act" data-a="go" data-r="newstudent">إضافة طالب</button>';
+  else if(RT==='fees'&&['admin','manager','vice_principal'].indexOf(ME.role)>-1)_ctxAct='<button type="button" class="btn ctx-act" data-a="go" data-r="payment">تسجيل دفعة</button>';
+  var top;
+  if(_isHome){
+    top='<header class="top hdr2"><div class="hdr-row"><div class="brand">'+logoBadge('sm')+'<div class="brand-tx"><b>'+h(isCmRole?'Creative Media':schoolName())+'</b><small>'+h(_greet)+'</small></div></div>'
     +'<div class="hd-act"><button type="button" class="avatar-btn" data-a="myaccount" aria-label="حسابي والإعدادات والتفضيلات" title="حسابي">'+(_ph?('<img src="'+_ph+'" alt="صورة المستخدم">'):('<span aria-hidden="true">'+h((myName()||'؟').charAt(0))+'</span>'))+'</button>'
     +'<button class="ib" data-a="theme" aria-label="تبديل الوضع" title="تبديل الوضع">'+ico(isDark()?'sun':'moon')+'</button>'
-    +'<button class="ib bell" data-a="go" data-r="notif" aria-label="الإشعارات" title="الإشعارات">'+ico('bell')+(bellCount()?'<span class="bdg">'+bellCount()+'</span>':'')+'</button></div></div>'
-    +'<div class="hdr-search"><div class="gsearch-wrap"><input id="gsearch" class="gsearch" type="search" placeholder="🔍 ابحث: طالب، معلم، فصل، لعبة…" aria-label="بحث عالمي" autocomplete="off"><div id="gres" class="gres" hidden role="listbox" aria-label="نتائج البحث"></div></div><button type="button" class="hdr-guide" data-a="guide_open" aria-label="المساعد الإرشادي — وين ألقى؟" title="وين ألقى؟"><span aria-hidden="true">؟</span> وين ألقى؟</button></div></header>';
+    +'<button type="button" class="ib" data-a="search_open" aria-label="بحث شامل" title="بحث شامل">'+ico('search')+'</button>'
+    +'<button class="ib bell" data-a="go" data-r="notif" aria-label="الإشعارات" title="الإشعارات">'+ico('bell')+(bellCount()?'<span class="bdg">'+bellCount()+'</span>':'')+'</button></div></div></header>';
+  }else{
+    top='<header class="top hdr2"><div class="hdr-row"><button type="button" class="ctx-back" data-a="go" data-r="home" aria-label="رجوع للرئيسية"><span class="bck-arr" aria-hidden="true">→</span>رجوع</button><div class="ctx-tx"><b>'+h(_ctxTitle)+'</b><small>'+h(dFull(NOW))+' · '+h(_roleLab)+'</small></div>'+_ctxAct+'</div></header>';
+  }
+  var infoLine=_isHome?('<div class="hdr-info"><span>'+h(dFull(NOW))+'</span><span aria-hidden="true">·</span><span>'+h(_roleLab)+'</span><span id="sync-badge" class="sync-badge" aria-live="polite">محفوظ على جهازك</span></div>'):'';
+  if(_isHome)setTimeout(function(){try{if(window.ssSyncBadge)window.ssSyncBadge();}catch(e){}},0);
   var navItems=nav.filter(function(n){return !(n.r==='ai'&&ME.role!=='cm'&&!aiEnabled());}).map(function(n){
     var on=n.r===RT||(n.sub&&n.sub.indexOf(RT)>-1);
     return '<a href="#" data-a="go" data-r="'+n.r+'"'+(on?' class="on" aria-current="page"':'')+'>'+ico(n.i)+'<span>'+n.l+'</span></a>';
   });
   var bn='<nav class="bnav" aria-label="القائمة">'+navItems.join('')+'</nav>';
   var fab='<button type="button" class="qfab" data-a="qadd" aria-label="إضافة سريعة — كل إنشاء جديد" aria-haspopup="dialog" aria-expanded="false">'+ico('plus')+'</button>';
-  return '<div class="demo">Smart School — نموذج تجريبي، بيانات وهمية</div>'+top+'<main class="wrap">'+body+'</main>'+bn+fab+qaSheetHTML()+guideOverlayHTML();
+  return '<div class="demo">Smart School — نموذج تجريبي، بيانات وهمية</div>'+top+infoLine+searchOvHTML()+'<main class="wrap'+(_isHome?'':' ctx-page')+'">'+body+'</main>'+bn+fab+qaSheetHTML()+guideOverlayHTML();
 }
 function render(){
   var app=$('app');
@@ -10174,8 +10242,8 @@ window.ssSyncBadge=function(){
   var n=pendingCount();
   try{ var fails=JSON.parse(localStorage.getItem('ss-sync-fails')||'[]'); }catch(e){ var fails=[]; }
   if(fails.length){ b.className='sync-badge fail'; b.innerHTML='تعذرت المزامنة ('+fails.length+') <button type="button" class="link" id="sync-retry" style="color:inherit">إعادة المحاولة</button>'; var r=document.getElementById('sync-retry'); if(r)r.onclick=function(){ try{localStorage.removeItem('ss-sync-fails');}catch(e){} window.dispatchEvent(new Event('online')); window.ssSyncBadge(); toast('جارٍ إعادة محاولة المزامنة…','info'); }; }
-  else if(n>0||!navigator.onLine){ b.className='sync-badge pend'; b.textContent='سيُرفع عند الاتصال ('+n+')'; }
-  else { b.className='sync-badge'; b.textContent='متزامن ✓'; }
+  else if(n>0||!navigator.onLine){ b.className='sync-badge pend'; b.textContent='محفوظ على جهازك · سيُرفع عند الاتصال ('+n+')'; }
+  else { b.className='sync-badge'; b.textContent='محفوظ ومتزامن ✓'; }
 };
 window.addEventListener('online',window.ssSyncBadge); window.addEventListener('offline',window.ssSyncBadge);
 
@@ -10239,7 +10307,7 @@ var TOUR=[
   {t:'١) الرئيسية',b:'من هنا تبدأ: بطاقتك وأهم أرقامك وأزرارك السريعة حسب دورك.'},
   {t:'٢) المزيد',b:'كل خدمات المدرسة هناك — روابط وصلاحيات حسب دورك وبطاقتك فقط.'},
   {t:'٣) زر +',b:'اختصار سريع لكل إضافة جديدة: طالب، موظف، قيد، فاتورة، خبر… حسب صلاحيتك.'},
-  {t:'٤) المساعد ؟',b:'زر ؟ في الهيدر يفتح «وين ألقى؟» — اسأل بالعربي وسأفتح لك الشاشة فورًا.'}
+  {t:'٤) المساعد ؟',b:'زر البحث في الهيدر يفتح البحث الشامل، وفيه زر ؟ «وين ألقى؟» — اسأل بالعربي وسأفتح لك الشاشة فورًا.'}
 ];
 var tourIdx=0;
 window.ssTourShow=function(){ tourIdx=0; tourRender(); };
