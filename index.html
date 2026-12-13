@@ -1601,6 +1601,8 @@ function shell(body){
   var _isHome=(RT==='home');
   var _hr=new Date().getHours();
   var _greet=isCmRole?'لوحة مزود الخدمة':((_hr<12?'صباح الخير':'مساء الخير')+'، '+(myName()||_roleLab));
+  var _hasFace=!isCmRole&&typeof ssFaceHTML==='function';
+  var _greetLine=_hasFace?(ssFaceHTML()+'<span class="ss-greet-text">'+h(_greet)+'</span>'):h(_greet);
   var _titles={att:'الحضور والغياب',students:'الطلاب',newstudent:'طالب جديد',fees:'الرسوم',payment:'تسجيل دفعة',receipt:'إيصال الدفع',teachers:'المعلمون',newteacher:'معلم جديد',classes:'الفصول',tt:'الجدول المدرسي',notif:'الإشعارات',notifs:'الإشعارات',msgs:'الرسائل',settings:'الإعدادات',reports:'التقارير',games:'الألعاب التعليمية',gplay:'لعبة تعليمية',certs:'الشهادات',me:'حسابي وإعداداتي',grades:'الدرجات',hw:'الواجبات',media:'المركز الإعلامي',hr:'الموارد البشرية',mytasks:'مهامي ومذكرتي',more:'المزيد',approve:'الاعتماد',parents:'أولياء الأمور',timetable:'الجدول المدرسي',xqbank:'بنك الأسئلة',xexam:'الاختبارات والنتائج',xexamsetup:'إعداد الاختبارات',xetake:'الاختبار الإلكتروني',xeenter:'رصد الدرجات',xeresults:'النتائج والمعدلات',xekpi:'تحليل الأداء',ann:'الإعلانات',years:'السنوات الدراسية',report:'تقرير الحضور',print:'تقرير الفصل للطباعة',mreport:'التقرير الشهري للطالب',honor:'لوحة الشرف للفصل',cal:'رزنامة المدرسة',ratings:'تقييمات المعلمين',lessons:'تحضير الدروس',lesson:'درس جديد',gapprove:'طلبات الاعتماد',thread:'المحادثة',newmsg:'رسالة جديدة',nsend:'إرسال إشعار لفصلي',notes:'ملاحظات الطلاب للتقرير',verifycert:'التحقق من شهادة',certview:'عرض الشهادة'};
   var _ctxTitle=_titles[RT]||schoolName();
   if(!_titles[RT]&&nav){for(var _ni=0;_ni<nav.length;_ni++){var _n=nav[_ni];if(_n.r==='more')continue;if(_n.r===RT||(_n.sub&&_n.sub.indexOf(RT)>-1)){_ctxTitle=_n.l;break;}}}
@@ -1610,7 +1612,7 @@ function shell(body){
   else if(RT==='fees'&&['admin','manager','vice_principal'].indexOf(ME.role)>-1)_ctxAct='<button type="button" class="btn ctx-act" data-a="go" data-r="payment">تسجيل دفعة</button>';
   var top;
   if(_isHome){
-    top='<header class="top hdr2"><div class="hdr-row"><div class="brand"><button type="button" class="avatar-btn hdr-userbtn" data-a="myaccount" aria-label="حسابي والإعدادات والتفضيلات" title="حسابي">'+(_ph?('<img src="'+_ph+'" alt="صورة المستخدم">'):('<span aria-hidden="true">'+h((myName()||'؟').charAt(0))+'</span>'))+'</button><div class="brand-tx"><b>'+h(isCmRole?'Creative Media':schoolName())+'</b><small>'+h(_greet)+'</small></div></div>'
+    top='<header class="top hdr2"><div class="hdr-row"><div class="brand"><button type="button" class="avatar-btn hdr-userbtn" data-a="myaccount" aria-label="حسابي والإعدادات والتفضيلات" title="حسابي">'+(_ph?('<img src="'+_ph+'" alt="صورة المستخدم">'):('<span aria-hidden="true">'+h((myName()||'؟').charAt(0))+'</span>'))+'</button><div class="brand-tx"><b>'+h(isCmRole?'Creative Media':schoolName())+'</b><small'+(_hasFace?' class="ss-greet-line"':'')+'>'+_greetLine+'</small></div></div>'
     +'<div class="hd-act">'
     +'<button class="ib" data-a="theme" aria-label="تبديل الوضع" title="تبديل الوضع">'+ico(isDark()?'sun':'moon')+'</button>'
     +'<button type="button" class="ib" data-a="search_open" aria-label="بحث شامل" title="بحث شامل">'+ico('search')+'</button>'
@@ -10415,6 +10417,27 @@ html{background:var(--bg)}
 .ss-sound-row input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--brand);cursor:pointer}
 .ss-sound-row .hint{margin:.35rem 0 0}
 
+/* Header face (preview): tiny expressive symbol in Home greeting line only */
+.ss-greet-line{display:flex;align-items:center;gap:.35rem;overflow:visible;max-height:none}
+.ss-greet-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ss-hdr-face{flex:0 0 auto;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--brand) 55%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--brand) 16%,var(--surface)),var(--soft));box-shadow:0 3px 8px color-mix(in srgb,var(--brand) 20%,transparent),inset 0 1px 0 rgba(255,255,255,.5);display:inline-grid;place-items:center;cursor:pointer;color:var(--brand);-webkit-tap-highlight-color:transparent;transition:transform .16s ease}
+.ss-hdr-face svg{width:24px;height:24px;display:block}
+.ss-hdr-face:active{transform:scale(.94)}
+.ss-eye{transform-box:fill-box;transform-origin:center;animation:ssFaceBlink 5.4s ease-in-out infinite}
+@keyframes ssFaceBlink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}97%{transform:scaleY(1)}}
+.ss-mouth{transition:opacity .18s ease}
+.ss-mouth-smile,.ss-mouth-talk{opacity:0}
+.ss-hdr-face.is-smiling .ss-mouth-rest{opacity:0}
+.ss-hdr-face.is-smiling .ss-mouth-smile{opacity:1}
+.ss-hdr-face.is-talking .ss-mouth-rest,.ss-hdr-face.is-talking .ss-mouth-smile{opacity:0}
+.ss-hdr-face.is-talking .ss-mouth-talk{opacity:1;animation:ssFaceTalk .26s ease-in-out infinite alternate}
+.ss-mouth-talk{transform-box:fill-box;transform-origin:center}
+@keyframes ssFaceTalk{from{transform:scaleY(.55)}to{transform:scaleY(1.15)}}
+.ss-hdr-face.is-static,.ss-hdr-face.is-static *{animation:none!important;transition:none!important}
+.ss-hdr-face.is-static:active{transform:none!important}
+@media (prefers-reduced-motion:reduce){.ss-hdr-face{transition:none!important}.ss-hdr-face:active{transform:none!important}.ss-hdr-face .ss-eye,.ss-hdr-face.is-talking .ss-mouth-talk{animation:none!important}}
+@media print{.ss-hdr-face{display:none!important}}
+
 /* Section headings (preview): icon chip + bold text + real count/subtitle when available; text never removed */
 .ss-sec-h2{display:flex;align-items:flex-start;gap:.6rem;font-size:1.15rem;font-weight:800;line-height:1.3;margin:0 0 .4rem;color:var(--ink)}
 .ss-h2-chip{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:linear-gradient(180deg,var(--surface),var(--soft));color:var(--brand);border:1.5px solid var(--line);border-color:color-mix(in srgb,var(--brand) 55%,var(--line));box-shadow:0 4px 12px rgba(31,95,168,.16),0 1px 2px rgba(31,95,168,.10),inset 0 1px 0 rgba(255,255,255,.55);box-shadow:0 4px 12px color-mix(in srgb,var(--brand) 18%,transparent),0 1px 2px color-mix(in srgb,var(--brand) 12%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent);display:inline-flex;align-items:center;justify-content:center;margin-top:1px;animation:ssChipIdle 4.2s ease-in-out infinite;will-change:transform}
@@ -10583,6 +10606,7 @@ function ssTone(freq,when,dur,peak){
 function ssPlay(kind){
   if(!ssSoundOn()){__ssLog.push({kind:kind,at:Date.now(),ctx:__ssAC?__ssAC.state:'none',played:false,reason:'off'});return false;}
   ssVibrateEffect(kind);
+  if(kind==='success')ssFaceReact('success');
   var ac=ssEnsureCtx();
   if(!ac){__ssLog.push({kind:kind,at:Date.now(),ctx:'none',played:false,reason:'no-audio'});return false;}
   try{
@@ -10616,6 +10640,56 @@ function ssToastSound(){
   __ssLastKey=key;__ssLastAt=now;
   ssPlay(kind);
 }
+var __ssFaceLog=[];try{window.__ssFaceLog=__ssFaceLog;}catch(e){}
+function ssFaceMood(){
+  try{
+    var now=Date.now();
+    if(window.__ssFaceTalkUntil&&now<window.__ssFaceTalkUntil)return 'is-talking';
+    if(window.__ssFaceSmileUntil&&now<window.__ssFaceSmileUntil)return 'is-smiling';
+  }catch(e){}
+  return '';
+}
+function ssFaceIsStatic(){try{return !ssSoundOn()||reduced();}catch(e){return false;}}
+function ssFaceHTML(){
+  var mood=ssFaceMood(),stat=ssFaceIsStatic()?' is-static':'';
+  return '<button type="button" class="ss-hdr-face'+(mood?' '+mood:'')+stat+'" data-a="guide_open" aria-label="المساعد الإرشادي — وين ألقى؟" title="وين ألقى؟">'
+    +'<svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">'
+    +'<circle cx="14" cy="14" r="12.5" fill="var(--surface)" stroke="color-mix(in srgb,var(--brand) 35%,var(--line))" stroke-width="1"/>'
+    +'<circle cx="8.6" cy="17.6" r="1.7" fill="var(--gold,#E8940A)" opacity=".35"/>'
+    +'<circle cx="19.4" cy="17.6" r="1.7" fill="var(--gold,#E8940A)" opacity=".35"/>'
+    +'<ellipse class="ss-eye" cx="10.2" cy="12.4" rx="1.25" ry="1.9" fill="var(--brand)"/>'
+    +'<ellipse class="ss-eye" cx="17.8" cy="12.4" rx="1.25" ry="1.9" fill="var(--brand)"/>'
+    +'<path class="ss-mouth ss-mouth-rest" d="M10.2 16.8 Q14 19 17.8 16.8" fill="none" stroke="var(--brand)" stroke-width="1.6" stroke-linecap="round"/>'
+    +'<path class="ss-mouth ss-mouth-smile" d="M9.2 16 Q14 20.4 18.8 16" fill="none" stroke="var(--brand)" stroke-width="1.7" stroke-linecap="round"/>'
+    +'<ellipse class="ss-mouth ss-mouth-talk" cx="14" cy="17.8" rx="2.1" ry="1.5" fill="var(--brand)"/>'
+    +'</svg></button>';
+}
+function ssFaceReact(kind){
+  var now=Date.now(),applied=false,reason='';
+  try{
+    if(!ssSoundOn())reason='off';
+    else if(reduced())reason='reduced';
+    else if(kind==='guide'){window.__ssFaceTalkUntil=now+1800;window.__ssFaceSmileUntil=now+3200;applied=true;}
+    else if(kind==='success'){window.__ssFaceSmileUntil=now+1500;applied=true;}
+    else reason='unknown-kind';
+  }catch(e){reason='error';}
+  try{
+    var f=document.querySelector('.ss-hdr-face');
+    if(f&&applied){
+      f.classList.remove('is-talking','is-smiling');
+      f.classList.add(kind==='guide'?'is-talking':'is-smiling');
+    }
+  }catch(e){}
+  try{__ssFaceLog.push({kind:kind,at:now,applied:applied,reason:reason||'ok',mood:ssFaceMood()});if(__ssFaceLog.length>50)__ssFaceLog.splice(0,__ssFaceLog.length-50);}catch(e){}
+  return applied;
+}
+function ssFaceSyncStatic(){
+  try{
+    var f=document.querySelector('.ss-hdr-face');if(!f)return;
+    f.classList.toggle('is-static',ssFaceIsStatic());
+    if(ssFaceIsStatic())f.classList.remove('is-talking','is-smiling');
+  }catch(e){}
+}
 function ssSoundRowHTML(){
   var on=ssSoundOn();
   return '<div class="ss-sound-row" id="ss-sound-row"><label><input type="checkbox" id="ss-sound-toggle"'+(on?' checked':'')+'> المؤثرات الصوتية والاهتزاز</label>'
@@ -10633,7 +10707,7 @@ function ssInjectSoundToggle(){
         cards[i].appendChild(d.firstChild);
         var cb=document.getElementById('ss-sound-toggle');
         if(cb)cb.addEventListener('change',function(){
-          try{localStorage.setItem('ss-sound',this.checked?'1':'0');}catch(e){}
+          try{localStorage.setItem('ss-sound',this.checked?'1':'0');}catch(e){}try{ssFaceSyncStatic();}catch(e){}
           var st=document.getElementById('ss-sound-state');
           if(st)st.textContent='الحالة: '+(this.checked?'مفعّلة':'موقوفة')+'.';
           if(this.checked)ssEnsureCtx();
@@ -10653,6 +10727,7 @@ function ssStartSound(){
     new MutationObserver(function(){ssInjectSoundToggle();}).observe(document.body,{childList:true,subtree:true});
   }catch(e){}
 }
+try{var __ssOrigGuideOpen=ACT.guide_open;ACT.guide_open=function(){ssFaceReact('guide');return __ssOrigGuideOpen.apply(this,arguments);};}catch(e){}
 ssStartSound();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
