@@ -1601,8 +1601,8 @@ function shell(body){
   var _isHome=(RT==='home');
   var _hr=new Date().getHours();
   var _greet=isCmRole?'لوحة مزود الخدمة':((_hr<12?'صباح الخير':'مساء الخير')+'، '+(myName()||_roleLab));
-  var _hasFace=!isCmRole&&typeof ssFaceHTML==='function';
-  var _greetLine=_hasFace?(ssFaceHTML()+'<span class="ss-greet-text">'+h(_greet)+'</span>'):h(_greet);
+  var _hasFace=!isCmRole&&typeof window!=='undefined'&&typeof window.ssFaceHTML==='function';
+  var _greetLine=_hasFace?(window.ssFaceHTML()+'<span class="ss-greet-text">'+h(_greet)+'</span>'):h(_greet);
   var _titles={att:'الحضور والغياب',students:'الطلاب',newstudent:'طالب جديد',fees:'الرسوم',payment:'تسجيل دفعة',receipt:'إيصال الدفع',teachers:'المعلمون',newteacher:'معلم جديد',classes:'الفصول',tt:'الجدول المدرسي',notif:'الإشعارات',notifs:'الإشعارات',msgs:'الرسائل',settings:'الإعدادات',reports:'التقارير',games:'الألعاب التعليمية',gplay:'لعبة تعليمية',certs:'الشهادات',me:'حسابي وإعداداتي',grades:'الدرجات',hw:'الواجبات',media:'المركز الإعلامي',hr:'الموارد البشرية',mytasks:'مهامي ومذكرتي',more:'المزيد',approve:'الاعتماد',parents:'أولياء الأمور',timetable:'الجدول المدرسي',xqbank:'بنك الأسئلة',xexam:'الاختبارات والنتائج',xexamsetup:'إعداد الاختبارات',xetake:'الاختبار الإلكتروني',xeenter:'رصد الدرجات',xeresults:'النتائج والمعدلات',xekpi:'تحليل الأداء',ann:'الإعلانات',years:'السنوات الدراسية',report:'تقرير الحضور',print:'تقرير الفصل للطباعة',mreport:'التقرير الشهري للطالب',honor:'لوحة الشرف للفصل',cal:'رزنامة المدرسة',ratings:'تقييمات المعلمين',lessons:'تحضير الدروس',lesson:'درس جديد',gapprove:'طلبات الاعتماد',thread:'المحادثة',newmsg:'رسالة جديدة',nsend:'إرسال إشعار لفصلي',notes:'ملاحظات الطلاب للتقرير',verifycert:'التحقق من شهادة',certview:'عرض الشهادة'};
   var _ctxTitle=_titles[RT]||schoolName();
   if(!_titles[RT]&&nav){for(var _ni=0;_ni<nav.length;_ni++){var _n=nav[_ni];if(_n.r==='more')continue;if(_n.r===RT||(_n.sub&&_n.sub.indexOf(RT)>-1)){_ctxTitle=_n.l;break;}}}
@@ -10683,6 +10683,7 @@ function ssFaceReact(kind){
   try{__ssFaceLog.push({kind:kind,at:now,applied:applied,reason:reason||'ok',mood:ssFaceMood()});if(__ssFaceLog.length>50)__ssFaceLog.splice(0,__ssFaceLog.length-50);}catch(e){}
   return applied;
 }
+try{window.ssFaceHTML=ssFaceHTML;window.__ssFaceReact=ssFaceReact;}catch(e){}
 function ssFaceSyncStatic(){
   try{
     var f=document.querySelector('.ss-hdr-face');if(!f)return;
