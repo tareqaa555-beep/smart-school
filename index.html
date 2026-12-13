@@ -10547,6 +10547,21 @@ try{document.addEventListener('pointerdown',function(e){try{if(reduced())return;
 var __ssAC=null,__ssLog=[];
 try{window.__ssSoundPlayed=__ssLog;}catch(e){}
 function ssSoundOn(){try{return localStorage.getItem('ss-sound')!=='0';}catch(e){return true;}}
+var __ssVibLog=[];try{window.__ssVibPlayed=__ssVibLog;}catch(e){}
+function ssVibrate(pattern,kind){
+  try{
+    if(!ssSoundOn()){__ssVibLog.push({kind:kind,pattern:pattern,at:Date.now(),called:false,reason:'off'});return false;}
+    if(reduced()){__ssVibLog.push({kind:kind,pattern:pattern,at:Date.now(),called:false,reason:'reduced'});return false;}
+    if(!navigator||typeof navigator.vibrate!=='function'){__ssVibLog.push({kind:kind,pattern:pattern,at:Date.now(),called:false,reason:'unsupported'});return false;}
+    var ok=navigator.vibrate(pattern);
+    __ssVibLog.push({kind:kind,pattern:pattern,at:Date.now(),called:true,result:!!ok});
+    if(__ssVibLog.length>50)__ssVibLog.splice(0,__ssVibLog.length-50);
+    return !!ok;
+  }catch(e){try{__ssVibLog.push({kind:kind,pattern:pattern,at:Date.now(),called:false,reason:'error'});}catch(_){}return false;}
+}
+function ssVibrateEffect(kind){if(kind==='error')return ssVibrate([18,20,18],'error');return ssVibrate([12,20,12],kind||'notify');}
+var __ssLastTapVib=0;
+try{document.addEventListener('pointerdown',function(e){try{if(!ssSoundOn()||reduced())return;var t=e.target;if(!t||!t.closest)return;if(t.closest('input,textarea,select'))return;var m=t.closest('.qfab,.bnav a,.bnav button,.qk>*,.quick-tiles>*,.tiles .tile,.mg-tile,.btn,.accts button.card');if(!m)return;var now=Date.now();if(now-__ssLastTapVib<80)return;__ssLastTapVib=now;ssVibrate(10,'tap');}catch(err){}},{passive:true});}catch(e){}
 function ssEnsureCtx(){
   if(!__ssAC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{__ssAC=new C();}catch(e){return null;}}
   if(__ssAC&&__ssAC.state==='suspended'){try{var r=__ssAC.resume();if(r&&r.catch)r.catch(function(){});}catch(e){}}
@@ -10567,6 +10582,7 @@ function ssTone(freq,when,dur,peak){
 }
 function ssPlay(kind){
   if(!ssSoundOn()){__ssLog.push({kind:kind,at:Date.now(),ctx:__ssAC?__ssAC.state:'none',played:false,reason:'off'});return false;}
+  ssVibrateEffect(kind);
   var ac=ssEnsureCtx();
   if(!ac){__ssLog.push({kind:kind,at:Date.now(),ctx:'none',played:false,reason:'no-audio'});return false;}
   try{
@@ -10602,8 +10618,8 @@ function ssToastSound(){
 }
 function ssSoundRowHTML(){
   var on=ssSoundOn();
-  return '<div class="ss-sound-row" id="ss-sound-row"><label><input type="checkbox" id="ss-sound-toggle"'+(on?' checked':'')+'> المؤثرات الصوتية</label>'
-    +'<p class="hint">'+'نغمة خفيفة للإشعارات المهمة والنجاح فقط، دون صوت للتنقّل. تعمل والتطبيق مفتوح فقط — إشعارات النظام/Push عند الإغلاق منفصلة.</p>'
+  return '<div class="ss-sound-row" id="ss-sound-row"><label><input type="checkbox" id="ss-sound-toggle"'+(on?' checked':'')+'> المؤثرات الصوتية والاهتزاز</label>'
+    +'<p class="hint">'+'نغمة خفيفة للنجاح والإشعارات المهمة، واهتزاز خفيف جدًا عند الضغط على الأزرار الرئيسية، دون صوت للتنقّل. يعمل والتطبيق مفتوح فقط — عند الإغلاق اهتزاز/صوت النظام وإشعارات Push منفصلة.</p>'
     +'<p class="hint" id="ss-sound-state">الحالة: '+(on?'مفعّلة':'موقوفة')+'.</p></div>';
 }
 function ssInjectSoundToggle(){
