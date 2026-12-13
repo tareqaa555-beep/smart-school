@@ -10411,6 +10411,10 @@ setTimeout(window.ssSyncBadge,800);
 @media (prefers-reduced-motion:reduce){.im-pre{opacity:1!important;transform:none!important}.im-in{transition:none!important}[data-im]{transition:none!important}[data-im]:active{transform:none!important}}
 html{background:var(--bg)}
 @media (max-width:899px){body{padding-bottom:calc(6.5rem + env(safe-area-inset-bottom,0px))!important}body:not(:has(.bnav)){padding-bottom:0!important}.wrap{padding-bottom:1rem!important}}
+.ss-sound-row{margin-top:.6rem;padding:.65rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.ss-sound-row label{display:flex;gap:.55rem;align-items:center;font-weight:700;cursor:pointer;font-size:.98rem}
+.ss-sound-row input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--brand);cursor:pointer}
+.ss-sound-row .hint{margin:.35rem 0 0}
 </style>
 
 <script id="icon-motion-preview-js">
@@ -10428,6 +10432,107 @@ if(root&&root.nodeType===1){if(root.matches&&root.matches(SEL))consider(root);if
 else{document.querySelectorAll(SEL).forEach(consider);}}
 function start(){scan(document);try{var mo=new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n);});});});mo.observe(document.body,{childList:true,subtree:true});}catch(e){}
 setTimeout(function(){document.querySelectorAll('.im-pre').forEach(function(el){var r=el.getBoundingClientRect();if(r.top<window.innerHeight&&r.bottom>0)reveal(el);});},1800);}
+
+/* ===== Light in-app sounds (preview branch only; Web Audio, no audio files) =====
+   Default: ON, but limited — success pulse, soft error tone, and a single soft
+   tone for important in-app notifications only. No sound on taps/navigation.
+   Browsers require a first user gesture before audio can start, so the
+   AudioContext is created/resumed lazily on first interaction. Sound works
+   only while the app is open; closed-app notifications remain system/Push. */
+var __ssAC=null,__ssLog=[];
+try{window.__ssSoundPlayed=__ssLog;}catch(e){}
+function ssSoundOn(){try{return localStorage.getItem('ss-sound')!=='0';}catch(e){return true;}}
+function ssEnsureCtx(){
+  if(!__ssAC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{__ssAC=new C();}catch(e){return null;}}
+  if(__ssAC&&__ssAC.state==='suspended'){try{var r=__ssAC.resume();if(r&&r.catch)r.catch(function(){});}catch(e){}}
+  return __ssAC;
+}
+['pointerdown','touchend','click','keydown'].forEach(function(ev){
+  document.addEventListener(ev,function(){ssEnsureCtx();},{passive:true});
+});
+function ssTone(freq,when,dur,peak){
+  var t=__ssAC.currentTime+when;
+  var o=__ssAC.createOscillator(),g=__ssAC.createGain();
+  o.type='sine';o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0011),t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(__ssAC.destination);
+  o.start(t);o.stop(t+dur+0.03);
+}
+function ssPlay(kind){
+  if(!ssSoundOn()){__ssLog.push({kind:kind,at:Date.now(),ctx:__ssAC?__ssAC.state:'none',played:false,reason:'off'});return false;}
+  var ac=ssEnsureCtx();
+  if(!ac){__ssLog.push({kind:kind,at:Date.now(),ctx:'none',played:false,reason:'no-audio'});return false;}
+  try{
+    if(kind==='success'){ssTone(659.25,0,0.14,0.07);ssTone(987.77,0.07,0.18,0.06);}
+    else if(kind==='error'){ssTone(392,0,0.16,0.06);ssTone(311.13,0.1,0.22,0.055);}
+    else{ssTone(880,0,0.14,0.06);}
+  }catch(e){__ssLog.push({kind:kind,at:Date.now(),ctx:ac.state,played:false,reason:'error'});return false;}
+  __ssLog.push({kind:kind,at:Date.now(),ctx:ac.state,played:true});
+  if(__ssLog.length>50)__ssLog.splice(0,__ssLog.length-50);
+  return true;
+}
+var __ssLastKey='',__ssLastAt=0;
+function ssClassifyInfo(txt){
+  if(/تم تسجيل (الحضور|الانصراف) بـ QR/.test(txt))return 'success';
+  if(/⚠|غير صالح|غير صحيح|تعذر|خطأ|فشل|لا يمكن|لمدرسة أخرى|غير موجود|رُفض|رمز.*(غير|خاطئ)/.test(txt))return 'error';
+  if(/أُرسل الإشعار|أُشعر الجميع|أُشعِر|إشعار داخلي/.test(txt))return 'notify';
+  return '';
+}
+function ssToastSound(){
+  var el=document.getElementById('toast');if(!el)return;
+  var cls=el.className||'';
+  if(cls.indexOf('on')<0)return;
+  var txt=(el.textContent||'').trim();
+  var kind='';
+  if(cls.indexOf('toast-success')>=0)kind='success';
+  else if(cls.indexOf('toast-error')>=0)kind='error';
+  else if(cls.indexOf('toast-info')>=0)kind=ssClassifyInfo(txt);
+  if(!kind)return;
+  var key=kind+'|'+txt,now=Date.now();
+  if(key===__ssLastKey&&now-__ssLastAt<1500)return;
+  __ssLastKey=key;__ssLastAt=now;
+  ssPlay(kind);
+}
+function ssSoundRowHTML(){
+  var on=ssSoundOn();
+  return '<div class="ss-sound-row" id="ss-sound-row"><label><input type="checkbox" id="ss-sound-toggle"'+(on?' checked':'')+'> المؤثرات الصوتية</label>'
+    +'<p class="hint">'+(on?'مفعّلة الآن: ':'')+'نغمة خفيفة للإشعارات المهمة والنجاح فقط، دون صوت للتنقّل. تعمل والتطبيق مفتوح فقط — إشعارات النظام/Push عند الإغلاق منفصلة.</p>'
+    +'<p class="hint" id="ss-sound-state">الحالة: '+(on?'مفعّلة':'موقوفة')+'.</p></div>';
+}
+function ssInjectSoundToggle(){
+  try{
+    if(document.getElementById('ss-sound-row'))return;
+    var cards=document.querySelectorAll('section.card');
+    for(var i=0;i<cards.length;i++){
+      var h=cards[i].querySelector('h2');
+      if(h&&h.textContent.trim()==='تفضيلات الاستخدام'){
+        var d=document.createElement('div');d.innerHTML=ssSoundRowHTML();
+        cards[i].appendChild(d.firstChild);
+        var cb=document.getElementById('ss-sound-toggle');
+        if(cb)cb.addEventListener('change',function(){
+          try{localStorage.setItem('ss-sound',this.checked?'1':'0');}catch(e){}
+          var st=document.getElementById('ss-sound-state');
+          if(st)st.textContent='الحالة: '+(this.checked?'مفعّلة':'موقوفة')+'.';
+          if(this.checked)ssEnsureCtx();
+        });
+        return;
+      }
+    }
+  }catch(e){}
+}
+function ssStartSound(){
+  ssInjectSoundToggle();
+  try{
+    var t=document.getElementById('toast');
+    if(t)new MutationObserver(function(){ssToastSound();}).observe(t,{childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+  }catch(e){}
+  try{
+    new MutationObserver(function(){ssInjectSoundToggle();}).observe(document.body,{childList:true,subtree:true});
+  }catch(e){}
+}
+ssStartSound();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
