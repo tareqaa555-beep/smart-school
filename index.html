@@ -10498,7 +10498,7 @@ function ssToastSound(){
 function ssSoundRowHTML(){
   var on=ssSoundOn();
   return '<div class="ss-sound-row" id="ss-sound-row"><label><input type="checkbox" id="ss-sound-toggle"'+(on?' checked':'')+'> المؤثرات الصوتية</label>'
-    +'<p class="hint">'+(on?'مفعّلة الآن: ':'')+'نغمة خفيفة للإشعارات المهمة والنجاح فقط، دون صوت للتنقّل. تعمل والتطبيق مفتوح فقط — إشعارات النظام/Push عند الإغلاق منفصلة.</p>'
+    +'<p class="hint">'+'نغمة خفيفة للإشعارات المهمة والنجاح فقط، دون صوت للتنقّل. تعمل والتطبيق مفتوح فقط — إشعارات النظام/Push عند الإغلاق منفصلة.</p>'
     +'<p class="hint" id="ss-sound-state">الحالة: '+(on?'مفعّلة':'موقوفة')+'.</p></div>';
 }
 function ssInjectSoundToggle(){
