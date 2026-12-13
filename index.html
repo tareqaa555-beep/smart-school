@@ -1576,7 +1576,7 @@ function guideOverlayHTML(){
  +ans
  +'</div></div>';
 }
-ACT.guide_open=function(){UI.guide=true;UI.guideQ='';UI.guideRes=null;render();};
+ACT.guide_open=function(){try{if(window.__ssFaceReact)window.__ssFaceReact('guide');}catch(e){}UI.guide=true;UI.guideQ='';UI.guideRes=null;render();};
 ACT.guide_close=function(){UI.guide=false;render();};
 ACT.search_open=function(){var o=document.getElementById('search-ov');if(o){o.hidden=false;var i=document.getElementById('gsearch');if(i)setTimeout(function(){try{i.focus();}catch(e){}},60);}};
 ACT.search_close=function(){var o=document.getElementById('search-ov');if(o)o.hidden=true;};
@@ -10418,7 +10418,7 @@ html{background:var(--bg)}
 .ss-sound-row .hint{margin:.35rem 0 0}
 
 /* Header face (preview): tiny expressive symbol in Home greeting line only */
-.ss-greet-line{display:flex;align-items:center;gap:.35rem;overflow:visible;max-height:none}
+.ss-greet-line{display:flex;align-items:center;gap:.35rem;overflow:visible;max-height:none} .brand-tx small.ss-greet-line{display:flex;align-items:center;gap:.35rem;overflow:visible;max-height:none;min-height:28px;line-height:1.2} body.hdr-compact .ss-hdr-face{display:none!important} body.hdr-compact .brand-tx small.ss-greet-line{overflow:hidden}
 .ss-greet-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ss-hdr-face{flex:0 0 auto;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--brand) 55%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--brand) 16%,var(--surface)),var(--soft));box-shadow:0 3px 8px color-mix(in srgb,var(--brand) 20%,transparent),inset 0 1px 0 rgba(255,255,255,.5);display:inline-grid;place-items:center;cursor:pointer;color:var(--brand);-webkit-tap-highlight-color:transparent;transition:transform .16s ease}
 .ss-hdr-face svg{width:24px;height:24px;display:block}
@@ -10728,7 +10728,7 @@ function ssStartSound(){
     new MutationObserver(function(){ssInjectSoundToggle();}).observe(document.body,{childList:true,subtree:true});
   }catch(e){}
 }
-try{var __ssOrigGuideOpen=ACT.guide_open;ACT.guide_open=function(){ssFaceReact('guide');return __ssOrigGuideOpen.apply(this,arguments);};}catch(e){}
+
 ssStartSound();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
