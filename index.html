@@ -10402,10 +10402,10 @@ setTimeout(window.ssSyncBadge,800);
 <style id="icon-motion-preview">
 /* ===== Icon motion preview — branch preview/icon-motion only (additive; transform/opacity only) ===== */
 [data-im]{-webkit-tap-highlight-color:transparent}
-.im-pre{opacity:0!important;transform:translateY(8px) scale(.96)!important}
-.im-in{opacity:1!important;transform:none!important;transition:opacity .26s cubic-bezier(.22,.61,.36,1) var(--im-d,0ms),transform .26s cubic-bezier(.22,.61,.36,1) var(--im-d,0ms)!important}
-.quick-tiles>*[data-im],.mg-tile[data-im],.qa-item[data-im],.tile[data-im]{transition:transform .13s ease-out,box-shadow .15s ease-out}
-.accts button.card[data-im]{transition:transform .13s ease-out,border-color .2s var(--ease),box-shadow .15s ease-out}
+.im-pre{opacity:0!important;transform:translateY(16px) scale(.97)!important}
+.im-in{opacity:1!important;transform:none!important;transition:opacity .72s cubic-bezier(.22,1,.36,1) var(--im-d,0ms),transform .72s cubic-bezier(.22,1,.36,1) var(--im-d,0ms)!important}
+.quick-tiles>*[data-im],.mg-tile[data-im],.qa-item[data-im],.tile[data-im]{transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s ease-out}
+.accts button.card[data-im]{transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .2s var(--ease),box-shadow .18s ease-out}
 [data-im]:active{transform:scale(.97)!important}
 @media (prefers-reduced-motion:reduce){.im-pre{opacity:1!important;transform:none!important}.im-in{transition:none!important}[data-im]{transition:none!important}[data-im]:active{transform:none!important}}
 html{background:var(--bg)}
@@ -10416,32 +10416,56 @@ html{background:var(--bg)}
 .ss-sound-row .hint{margin:.35rem 0 0}
 
 /* Section headings (preview): icon chip + bold text + real count/subtitle when available; text never removed */
-.ss-sec-h2{display:flex;align-items:flex-start;gap:.55rem;font-size:1.12rem;font-weight:800;line-height:1.35;margin:0 0 .5rem;color:var(--ink)}
-.ss-h2-chip{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:var(--soft);color:var(--brand);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
-.ss-h2-chip svg{width:18px;height:18px}
+.ss-sec-h2{display:flex;align-items:flex-start;gap:.6rem;font-size:1.15rem;font-weight:800;line-height:1.3;margin:0 0 .4rem;color:var(--ink)}
+.ss-h2-chip{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:linear-gradient(180deg,var(--surface),var(--soft));color:var(--brand);border:1.5px solid var(--line);border-color:color-mix(in srgb,var(--brand) 55%,var(--line));box-shadow:0 4px 12px rgba(31,95,168,.16),0 1px 2px rgba(31,95,168,.10),inset 0 1px 0 rgba(255,255,255,.55);box-shadow:0 4px 12px color-mix(in srgb,var(--brand) 18%,transparent),0 1px 2px color-mix(in srgb,var(--brand) 12%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent);display:inline-flex;align-items:center;justify-content:center;margin-top:1px;animation:ssChipIdle 4.2s ease-in-out infinite;will-change:transform}
+.ss-h2-chip svg{width:20px;height:20px}
+@keyframes ssChipIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 .ss-h2-main{min-width:0;display:flex;flex-direction:column}
 .ss-h2-text{overflow-wrap:anywhere}
 .ss-h2-sub{font-size:.78rem;font-weight:600;color:var(--muted);line-height:1.45;margin-top:.08rem;overflow-wrap:anywhere}
 /* Rows/cards motion (same calm motion as icons): full-width rows scale gently, no layout shift */
 .items>.item[data-im],.qk>*[data-im],.day[data-im]{transform-origin:center}
-.card[data-im] .item.im-pre{transform:translateY(4px) scale(.985)!important}
+.card[data-im] .item.im-pre{transform:translateY(8px) scale(.99)!important}
 .items>.item[data-im]:active,.qk>*[data-im]:active,.day[data-im]:active{transform:scale(.98)!important}
 .card[data-im]:active{transform:none!important}
 .accts button.card[data-im]:active{transform:scale(.97)!important}
-@media (prefers-reduced-motion:reduce){.ss-sec-h2{transition:none!important}}
+/* + button (preview): spring press 0.92, rotate-to-x on its real .open toggle state, one-time halo, sheet-item stagger, idle shadow breathing (shadow only) */
+.qfab{transition:opacity .18s var(--ease),transform .3s cubic-bezier(.34,1.56,.64,1);animation:ssFabIdle 4s ease-in-out infinite}
+@keyframes ssFabIdle{0%,100%{box-shadow:0 12px 22px -8px rgba(11,61,145,.45)}50%{box-shadow:0 10px 26px -6px rgba(11,61,145,.66)}}
+body.qa-on .qfab{animation-play-state:paused}
+body.ss-hold .qfab{animation-play-state:paused}
+.qfab .ico{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.qfab.open .ico{transform:rotate(45deg)}
+.ss-fab-halo{position:fixed;z-index:29;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;border:2px solid rgba(47,107,179,.5);border-color:color-mix(in srgb,var(--brand) 45%,transparent);pointer-events:none;animation:ssHalo .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes ssHalo{from{transform:scale(.6);opacity:.75}to{transform:scale(2.1);opacity:0}}
+.qa-item{transform-origin:50% 100%}
+body.qa-on .qa-item{animation:ssQaIn .45s cubic-bezier(.22,1,.36,1) both}
+body.qa-on .qa-grid .qa-item:nth-child(1){animation-delay:.04s}
+body.qa-on .qa-grid .qa-item:nth-child(2){animation-delay:.09s}
+body.qa-on .qa-grid .qa-item:nth-child(3){animation-delay:.14s}
+body.qa-on .qa-grid .qa-item:nth-child(4){animation-delay:.19s}
+body.qa-on .qa-grid .qa-item:nth-child(5){animation-delay:.24s}
+body.qa-on .qa-grid .qa-item:nth-child(6){animation-delay:.29s}
+body.qa-on .qa-grid .qa-item:nth-child(7){animation-delay:.34s}
+body.qa-on .qa-grid .qa-item:nth-child(8){animation-delay:.39s}
+body.qa-on .qa-grid .qa-item:nth-child(n+9){animation-delay:.44s}
+@keyframes ssQaIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ss-sec-h2{transition:none!important}.ss-h2-chip{animation:none!important}.qfab{animation:none!important}body.qa-on .qa-item{animation:none!important}.ss-fab-halo{display:none!important}}
 </style>
 
 <script id="icon-motion-preview-js">
 (function(){
 "use strict";
-var SEL='.quick-tiles>*,.tiles .tile,.mg-tile,.qa-item,.accts button.card,.qk>*,.items>.item,.day,.card,.sec>h2';
+var SEL='.quick-tiles>*,.tiles .tile,.mg-tile,.accts button.card,.qk>*,.items>.item,.day,.card,.sec>h2';
 function reduced(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
 function cleanup(el){el.classList.remove('im-pre','im-in');el.style.removeProperty('--im-d');}
-function reveal(el){if(!el.classList.contains('im-pre'))return;el.classList.add('im-in');var d=parseFloat(el.style.getPropertyValue('--im-d'))||0;setTimeout(function(){cleanup(el);},d+340);}
+function reveal(el){if(!el.classList.contains('im-pre'))return;el.setAttribute('data-im-done','1');el.setAttribute('data-im-out','0');el.classList.add('im-in');var d=parseFloat(el.style.getPropertyValue('--im-d'))||0;setTimeout(function(){cleanup(el);},d+780);}
+function replay(el){if(reduced()||!el||el.classList.contains('im-pre'))return;var idx=parseInt(el.getAttribute('data-im-idx')||'0',10)||0;el.classList.remove('im-in');el.classList.remove('im-pre');void el.offsetWidth;el.style.setProperty('--im-d',(Math.min(idx,8)*64)+'ms');el.classList.add('im-pre');el.setAttribute('data-im-out','0');setTimeout(function(){reveal(el);},24);}
 var io=null;
-if(!reduced()&&'IntersectionObserver' in window){io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){io.unobserve(en.target);reveal(en.target);}});},{threshold:0.06,rootMargin:'0px 0px -2% 0px'});}
-function tag(el,idx,skip){if(!el||el.hasAttribute('data-im'))return;el.setAttribute('data-im','1');el.style.setProperty('--im-d',(Math.min(idx,7)*38)+'ms');if(skip||reduced()){return;}el.classList.add('im-pre');if(io)io.observe(el);else reveal(el);}
-var __ssSeenSigs={};
+if(!reduced()&&'IntersectionObserver' in window){io=new IntersectionObserver(function(es){es.forEach(function(en){var el=en.target;if(en.isIntersecting){if(el.classList.contains('im-pre'))reveal(el);else if(el.getAttribute('data-im-done')==='1'&&el.getAttribute('data-im-out')==='1')replay(el);}else if(el.getAttribute('data-im-done')==='1'){el.setAttribute('data-im-out','1');}});},{threshold:0.06,rootMargin:'0px 0px -2% 0px'});}
+function tag(el,idx,skip){if(!el||el.hasAttribute('data-im'))return;el.setAttribute('data-im','1');el.setAttribute('data-im-idx',String(Math.min(idx,8)));el.style.setProperty('--im-d',(Math.min(idx,8)*64)+'ms');if(skip||reduced()){return;}el.classList.add('im-pre');if(io)io.observe(el);else reveal(el);}
+var __ssSeenSigs={};var __ssScreenKey='';
+function ssScreenKey(){try{var hs=document.querySelectorAll('.sec>h2');var p=[];hs.forEach(function(h){var t=h.querySelector('.ss-h2-text');p.push(((t?t.textContent:h.textContent)||'').trim());});return p.join('|');}catch(e){return '';}}
 var __SS_HEAD_FALLBACK={bell:'M6 8.5a6 6 0 0 1 12 0c0 6.5 2.5 8 2.5 8h-17s2.5-1.5 2.5-8zM10.3 20.5a1.9 1.9 0 0 0 3.4 0',spark:'M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9zM19 15l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z',list:'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01',check:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 12.5l2.4 2.4 4.6-4.8',cal:'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V20a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20zM4 9.5h16M8.5 2.5v3M15.5 2.5v3',wallet:'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h14V9H5a2 2 0 0 1-2-2zM16 14.5h.01',users:'M16 19.5v-1a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 19.5v-1a3.5 3.5 0 0 0-2.6-3.4M15.2 4.2a3.5 3.5 0 0 1 0 6.6',book:'M4 4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',chart:'M4 20V10M10 20V4M16 20v-7M2.5 20h19',gear:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0',megaphone:'M3.5 10v4a1 1 0 0 0 1 1H8l6 4V5L8 9H4.5a1 1 0 0 0-1 1zM17.5 8.5a5 5 0 0 1 0 7',msg:'M20.5 11.5a8 8 0 0 1-11.8 7L4 19.5l1-4.2A8 8 0 1 1 20.5 11.5z',search:'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.6 15.6L21 21',grad:'M2.5 9.5L12 5l9.5 4.5L12 14zM6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5',game:'M7 8.5h10a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5-1.4 0-2.5-.8-3.5-2H10.5c-1 1.2-2.1 2-3.5 2-2.8 0-5-2.2-5-5a5 5 0 0 1 5-5zM8 10.5v4M6 12.5h4M16.5 10.5h.01M18.5 13.5h.01',bus:'M5 17.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10.5a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 17.5zM5 11.5h14M8.5 21v-2M15.5 21v-2M8.5 15h.01M15.5 15h.01',star:'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z',building:'M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M2 21h20M8 8h2M8 12h2M8 16h2',home:'M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z'};
 function ssHeadIconName(t){
   if(/تنبيه/.test(t))return 'bell';
@@ -10467,6 +10491,7 @@ function ssHeadIconName(t){
 }
 function ssHeadPath(n){try{if(window.ICON&&window.ICON[n])return window.ICON[n];}catch(e){}return __SS_HEAD_FALLBACK[n]||__SS_HEAD_FALLBACK.list;}
 function ssTransformHeadings(root){
+  var __n=0;
   try{
     var list=[];
     if(root&&root.nodeType===1&&root.matches&&root.matches('.sec>h2'))list.push(root);
@@ -10483,7 +10508,7 @@ function ssTransformHeadings(root){
         var m=raw.match(/^(.*?)\s*\(\s*(\d+)\s*\)\s*$/);
         if(m&&m[1].trim()){main=m[1].trim();sub='العدد '+m[2];}
       }
-      h2.setAttribute('data-ss-head','1');h2.classList.add('ss-sec-h2');
+      h2.setAttribute('data-ss-head','1');__n++;h2.classList.add('ss-sec-h2');
       var chip=document.createElement('span');chip.className='ss-h2-chip';chip.setAttribute('aria-hidden','true');
       chip.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ssHeadPath(ssHeadIconName(main))+'"/></svg>';
       var wrap=document.createElement('span');wrap.className='ss-h2-main';
@@ -10491,7 +10516,8 @@ function ssTransformHeadings(root){
       if(sub){var sb=document.createElement('span');sb.className='ss-h2-sub';sb.textContent=sub;wrap.appendChild(sb);}
       h2.textContent='';h2.appendChild(chip);h2.appendChild(wrap);
     });
-  }catch(e){}
+  }catch(e){return 0;}
+  return __n;
 }
 function ssSigOf(el){
   try{
@@ -10503,12 +10529,15 @@ function ssSigOf(el){
     return hd+'|'+txt.trim().replace(/\s+/g,' ').slice(0,140)+'|'+String(el.className||'');
   }catch(e){return '';}
 }
-function scan(root){ssTransformHeadings(root&&root.nodeType===9?document:root);var before={};for(var _k in __ssSeenSigs)before[_k]=1;var counts=new Map();function consider(el){try{if(el.matches&&el.matches('input,textarea,select'))return;if(el.closest&&el.closest('.bnav'))return;}catch(e){}var par=el.parentElement;var i=counts.get(par)||0;counts.set(par,i+1);var _sig=ssSigOf(el);var _skip=!!(_sig&&before[_sig]);if(_sig)__ssSeenSigs[_sig]=1;tag(el,i,_skip);}
+function scan(root){var __nh=ssTransformHeadings(root&&root.nodeType===9?document:root);if(__nh>0){var __k=ssScreenKey();if(__k&&__k!==__ssScreenKey){__ssSeenSigs={};__ssScreenKey=__k;}}var before={};for(var _k in __ssSeenSigs)before[_k]=1;var counts=new Map();function consider(el){try{if(el.matches&&el.matches('input,textarea,select'))return;if(el.closest&&el.closest('.bnav'))return;}catch(e){}var par=el.parentElement;var i=counts.get(par)||0;counts.set(par,i+1);var _sig=ssSigOf(el);var _skip=!!(_sig&&before[_sig]);if(_sig)__ssSeenSigs[_sig]=1;tag(el,i,_skip);}
 if(root&&root.nodeType===1){if(root.matches&&root.matches(SEL))consider(root);if(root.querySelectorAll)root.querySelectorAll(SEL).forEach(consider);}
 else{document.querySelectorAll(SEL).forEach(consider);}}
 function start(){scan(document);try{var mo=new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n);});});});mo.observe(document.body,{childList:true,subtree:true});}catch(e){}
 setTimeout(function(){document.querySelectorAll('.im-pre').forEach(function(el){var r=el.getBoundingClientRect();if(r.top<window.innerHeight&&r.bottom>0)reveal(el);});},1800);}
 
+/* + button halo (preview): one expanding ring at the FAB on press; idle pauses while tab hidden */
+try{document.addEventListener('visibilitychange',function(){document.body.classList.toggle('ss-hold',!!document.hidden);});}catch(e){}
+try{document.addEventListener('pointerdown',function(e){try{if(reduced())return;var t=e.target;var f=t&&t.closest?t.closest('.qfab'):null;if(!f)return;var r=f.getBoundingClientRect();var h=document.createElement('span');h.className='ss-fab-halo';h.setAttribute('aria-hidden','true');h.style.left=(r.left+r.width/2)+'px';h.style.top=(r.top+r.height/2)+'px';document.body.appendChild(h);setTimeout(function(){if(h.parentNode)h.parentNode.removeChild(h);},650);}catch(err){}},{passive:true});}catch(e){}
 /* ===== Light in-app sounds (preview branch only; Web Audio, no audio files) =====
    Default: ON, but limited — success pulse, soft error tone, and a single soft
    tone for important in-app notifications only. No sound on taps/navigation.
