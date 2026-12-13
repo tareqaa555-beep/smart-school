@@ -10,7 +10,7 @@
 <meta name="hyv-layout" content="wide">
 <meta name="hyv-look" content="own">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0B3D91">
+<meta name="theme-color" content="#F4F5F7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -314,7 +314,7 @@ h1{padding-inline-start:.65rem;border-inline-start:5px solid var(--gold-hi);bord
 .barrow .bar{flex:1}
 .barrow b{flex:none;min-width:76px;text-align:end;font-variant-numeric:tabular-nums}
 </style>
-<meta name="theme-color" content="#0B3D91">
+<meta name="theme-color" content="#F4F5F7">
 <script src="offline.js" defer></script>
 <script src="supabase-config.js" defer></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -10409,6 +10409,8 @@ setTimeout(window.ssSyncBadge,800);
 .accts button.card[data-im]{transition:transform .13s ease-out,border-color .2s var(--ease),box-shadow .15s ease-out}
 [data-im]:active{transform:scale(.97)!important}
 @media (prefers-reduced-motion:reduce){.im-pre{opacity:1!important;transform:none!important}.im-in{transition:none!important}[data-im]{transition:none!important}[data-im]:active{transform:none!important}}
+html{background:var(--bg)}
+@media (max-width:899px){body{padding-bottom:calc(6.5rem + env(safe-area-inset-bottom,0px))!important}body:not(:has(.bnav)){padding-bottom:0!important}.wrap{padding-bottom:1rem!important}}
 </style>
 
 <script id="icon-motion-preview-js">
